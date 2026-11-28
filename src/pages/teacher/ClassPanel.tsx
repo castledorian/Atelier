@@ -10,8 +10,10 @@ import StudentProfile from '../StudentProfile';
 import { Tip } from '../../components/Tip';
 import { Card, Pill, Stat } from '../../components/ui';
 import type { Tone } from '../../components/ui';
-import { classIsActive, deltaOf, flagOf, focusGame } from '../../game/studentView';
+import { classIsActive, flagOf, hardestOf, STATUS_ORDER, statusOf } from '../../game/studentView';
+import type { Status } from '../../game/studentView';
 import { WeakPoints } from '../../components/WeakPoints';
+import { ClassErrors } from '../../components/ClassErrors';
 import type { Flag } from '../../game/studentView';
 import { endOfYearReminder, RETENTION_MONTHS } from '../../server/retention';
 import { SortTh, useSort, useSorted } from '../../components/SortTable';
@@ -22,12 +24,16 @@ import { nice } from './shared';
 import type { Act } from './shared';
 
 /** Colonnes triables du tableau des élèves. */
-type OverKey = 'name' | 'flag' | 'games' | 'acc' | 'weak' | 'last';
+type OverKey = 'name' | 'status' | 'hard' | 'last';
 type Row = Overview & { ins: T.Insight | null };
 
 const FLAG_ORDER: Record<Flag, number> = { struggling: 0, inactive: 1, never: 2, steady: 3, rising: 4 };
 const FLAG_TONE: Record<Flag, Tone> = { struggling: 'bad', inactive: 'warn', never: 'mute', steady: 'good', rising: 'good' };
+const STATUS_TONE: Record<Status, Tone> = { review: 'bad', ok: 'good', pause: 'warn', few: 'mute', never: 'mute' };
 const NOW = () => Date.now();
+
+/** « 8 nov. » : le jour suffit pour savoir si l'élève joue en ce moment. */
+const shortDate = (t: number) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 
 const gameLabel = (g: string) => (GAME_NAMES as Record<string, string>)[g] ?? g;
 
@@ -35,18 +41,20 @@ function rowFlag(r: Row, classActive: boolean) {
   return flagOf(r.ins ?? { last_played: r.last_played }, NOW(), gameLabel, classActive);
 }
 
+function rowStatus(r: Row, classActive: boolean) {
+  return statusOf(rowFlag(r, classActive), r.last_played, r.ins?.games, NOW());
+}
+
 function overValue(r: Row, key: OverKey, classActive: boolean): SortValue {
   switch (key) {
     case 'name':
       return r.name;
-    case 'flag':
-      return FLAG_ORDER[rowFlag(r, classActive).flag];
-    case 'games':
-      return r.games;
-    case 'acc':
-      return focusGame(r.ins?.games)?.acc_recent ?? null;
-    case 'weak':
-      return r.ins?.weak?.err ?? null;
+    case 'status':
+      return STATUS_ORDER[rowStatus(r, classActive).status];
+    case 'hard': {
+      const g = hardestOf(r.ins?.games, r.ins?.weak).game;
+      return g ? gameLabel(g) : null;
+    }
     case 'last':
       return r.last_played;
   }
@@ -77,7 +85,7 @@ export function ClassPanel({
     const byId = new Map((insights ?? []).map((i) => [i.id, i]));
     return rawRows.map((r) => ({ ...r, ins: byId.get(r.id) ?? null }));
   }, [rawRows, insights]);
-  const { sort, toggle } = useSort<OverKey>('name', 'asc');
+  const { sort, toggle, setSort } = useSort<OverKey>('status', 'asc');
   const classActive = useMemo(() => classIsActive((rows ?? []).map((r) => r.last_played), NOW()), [rows]);
   const sortValue = useCallback((r: Row, k: OverKey) => overValue(r, k, classActive), [classActive]);
   const shown = useSorted<Row, OverKey>(rows, sort, sortValue);
@@ -325,114 +333,131 @@ export function ClassPanel({
                 </Card>
               )}
               {classErr && (
-                <WeakPoints
-                  rows={classErr}
-                  title="Ce que la classe rate le plus"
-                  note="Familles de calculs, règles et mots ratés au moins une fois sur quatre, par au moins 2 élèves. Les mauvaises réponses les plus choisies aident à repérer la confusion à travailler."
-                />
+                <>
+                  <ClassErrors rows={classErr} />
+                  <WeakPoints
+                    rows={classErr.filter((r) => r.kind === 'item')}
+                    title="Exercices précis les plus ratés"
+                    note="Calculs, mots et phrases ratés au moins une fois sur quatre, par au moins 2 élèves. Les mauvaises réponses les plus choisies aident à repérer la confusion à travailler."
+                  />
+                </>
               )}
               <p className="text-[15px]">
                 Clique sur un prénom pour ouvrir sa fiche.
-                <Tip label="Lire le tableau">« Réussite » : le jeu où l’élève réussit le moins en ce moment (moyenne de ses 5 dernières parties à ce jeu, 3 au minimum ; Frappe ! n’est pas compté, sa précision de frappe n’est pas une réussite). Flèche : hausse ou baisse par rapport aux 5 parties d’avant. L’export CSV contient tout.</Tip>
+                <Tip label="Lire le tableau">« À revoir » : la réussite récente à un jeu est basse (moyenne des 5 dernières parties à ce jeu, 3 au minimum). « Réussite » : les jeux assez joués se passent bien. « Jeu à travailler » : le jeu où l’élève réussit le moins, avec le type d’exercice qu’il rate le plus. Frappe ! n’est pas compté : sa précision de frappe n’est pas une réussite. L’export CSV contient tous les chiffres.</Tip>
               </p>
-              <div className="tbl-wrap">
-                <table className="scores tbl">
-                  <caption className="sr-only">Élèves de la classe : repère, parties, réussite récente, point à revoir, dernière partie. Cliquez sur un prénom pour ouvrir sa fiche.</caption>
+              <div className="tbl-wrap stu-wrap">
+                <div className="stu-sort">
+                  <label htmlFor="stu-sort">Trier par</label>
+                  <select
+                    id="stu-sort"
+                    className="field"
+                    value={sort.key}
+                    onChange={(e) => {
+                      const k = e.target.value as OverKey;
+                      setSort({ key: k, dir: k === 'last' ? 'desc' : 'asc' });
+                    }}
+                  >
+                    <option value="name">Prénom</option>
+                    <option value="status">À revoir d’abord</option>
+                    <option value="hard">Jeu à travailler</option>
+                    <option value="last">Dernière partie</option>
+                  </select>
+                </div>
+                <table className="scores tbl stu-tbl">
+                  <caption className="sr-only">Élèves de la classe : situation (à revoir ou réussite), jeu à travailler, dernière partie, code et actions. Cliquez sur un prénom pour ouvrir sa fiche.</caption>
                   <thead>
                     <tr>
                       <SortTh col="name" sort={sort} onSort={toggle}>
                         Élève
                       </SortTh>
-                      <SortTh col="flag" sort={sort} onSort={toggle}>
-                        Repère
+                      <SortTh col="status" sort={sort} onSort={toggle}>
+                        Situation
                       </SortTh>
-                      <SortTh col="games" sort={sort} onSort={toggle} numeric className="num c-mid">
-                        Parties
+                      <SortTh col="hard" sort={sort} onSort={toggle}>
+                        Jeu à travailler
                       </SortTh>
-                      <SortTh col="acc" sort={sort} onSort={toggle} numeric className="num c-sm">
-                        Réussite
-                      </SortTh>
-                      <SortTh col="weak" sort={sort} onSort={toggle} className="c-mid">
-                        À revoir
-                      </SortTh>
-                      <SortTh col="last" sort={sort} onSort={toggle} numeric className="c-lo">
+                      <SortTh col="last" sort={sort} onSort={toggle} numeric className="stu-last">
                         Dernière<span className="sr-only"> partie</span>
                       </SortTh>
-                      <th scope="col" className="c-lo">
-                        Code
-                      </th>
                       <th scope="col">
-                        <span className="sr-only">Actions</span>
+                        <span className="sr-only">Code et actions</span>
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     {(shown ?? []).map((r) => {
-                      const f = rowFlag(r, classActive);
-                      const focus = focusGame(r.ins?.games);
-                      const trend = deltaOf(focus);
+                      const st = rowStatus(r, classActive);
+                      const hard = hardestOf(r.ins?.games, r.ins?.weak);
                       return (
-                        <tr key={r.id}>
-                          <td>
+                        <tr key={r.id} className={`stu-${st.status}`}>
+                          <td className="stu-name">
                             <button type="button" data-observe-ok className="u-name" onClick={() => setOpenStudent({ id: r.id, name: r.name })}>
                               {r.name}
                             </button>
                           </td>
-                          <td>
-                            <Pill tone={FLAG_TONE[f.flag]}>{f.label}</Pill>
+                          <td className="stu-status">
+                            <Pill tone={STATUS_TONE[st.status]}>{st.label}</Pill>
+                            {st.note && <span className="u-cell-sub">{st.note}</span>}
                           </td>
-                          <td className="num c-mid">{r.games}</td>
-                          <td className="num c-sm">
-                            {focus && focus.acc_recent !== null ? `${Math.round(focus.acc_recent)} %` : '–'}
-                            {trend !== null && Math.abs(trend) >= 5 && (
-                              <span className={trend > 0 ? 'u-up' : 'u-down'} aria-label={trend > 0 ? 'en hausse' : 'en baisse'}>
-                                {trend > 0 ? ' ↑' : ' ↓'}
-                              </span>
+                          <td className="stu-hard">
+                            {hard.game ? (
+                              <>
+                                <span className="stu-hard-game">{gameLabel(hard.game)}</span>
+                                {hard.exercise && (
+                                  <span className="u-cell-sub">
+                                    {hard.exercise}
+                                    {hard.exerciseGame && hard.exerciseGame !== hard.game ? ` · ${gameLabel(hard.exerciseGame)}` : ''}
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              '–'
                             )}
-                            {focus && <span className="u-cell-sub">{gameLabel(focus.game)}</span>}
                           </td>
-                          <td className="c-mid">{r.ins?.weak ? `${r.ins.weak.label} (${r.ins.weak.err} %)` : '–'}</td>
-                          <td className="c-lo">{r.last_played ? fmtDate(r.last_played) : '–'}</td>
-                          <td className="mono c-lo">{codeOf(r) ? nice(codeOf(r) as string) : <span className="text-ink/60">Masqué</span>}</td>
-                          <td className="row-actions">
-                            <button
-                              type="button"
-                              className="link"
-                              onClick={async () => {
-                                const code = await act(() => T.resetCode(r.id));
-                                if (code) {
-                                  remember([{ id: r.id, name: r.name, access_code: String(code) }]);
-                                  setMsg(`Nouveau code de ${r.name} : ${nice(String(code))} (l’ancien ne fonctionne plus). Note-le : il ne sera plus affiché.`);
-                                  await reload();
-                                }
-                              }}
-                            >
-                              <span aria-hidden="true">Nouveau code</span>
-                              <span className="sr-only">Nouveau code pour {r.name}</span>
-                            </button>
-                            <button
-                              type="button"
-                              className="link"
-                              onClick={async () => {
-                                if (confirm !== r.id) {
-                                  setConfirm(r.id);
-                                  return;
-                                }
-                                setConfirm(null);
-                                const ok = await act(async () => {
-                                  await T.deleteStudent(r.id);
-                                  return true;
-                                });
-                                if (ok) {
-                                  setMsg(`${r.name} et ses scores ont été supprimés.`);
-                                  await reload();
-                                }
-                              }}
-                              onBlur={() => setConfirm(null)}
-                            >
-                              <span aria-hidden="true">{confirm === r.id ? 'Confirmer' : 'Retirer'}</span>
-                              <span className="sr-only">{confirm === r.id ? `Confirmer la suppression de ${r.name}` : `Supprimer ${r.name}`}</span>
-                            </button>
+                          <td className="stu-last">{r.last_played ? shortDate(r.last_played) : '–'}</td>
+                          <td className="stu-acts">
+                            <span className="mono stu-code">{codeOf(r) ? nice(codeOf(r) as string) : <span className="text-ink/60">Code masqué</span>}</span>
+                            <span className="stu-links">
+                              <button
+                                                            type="button"
+                                                            className="link"
+                                                            onClick={async () => {
+                                                              const code = await act(() => T.resetCode(r.id));
+                                                              if (code) {
+                                                                remember([{ id: r.id, name: r.name, access_code: String(code) }]);
+                                                                setMsg(`Nouveau code de ${r.name} : ${nice(String(code))} (l’ancien ne fonctionne plus). Note-le : il ne sera plus affiché.`);
+                                                                await reload();
+                                                              }
+                                                            }}
+                                                          >
+                                                            <span aria-hidden="true">Nouveau code</span>
+                                                            <span className="sr-only">Nouveau code pour {r.name}</span>
+                                                          </button>
+                              <button
+                                                            type="button"
+                                                            className="link"
+                                                            onClick={async () => {
+                                                              if (confirm !== r.id) {
+                                                                setConfirm(r.id);
+                                                                return;
+                                                              }
+                                                              setConfirm(null);
+                                                              const ok = await act(async () => {
+                                                                await T.deleteStudent(r.id);
+                                                                return true;
+                                                              });
+                                                              if (ok) {
+                                                                setMsg(`${r.name} et ses scores ont été supprimés.`);
+                                                                await reload();
+                                                              }
+                                                            }}
+                                                            onBlur={() => setConfirm(null)}
+                                                          >
+                                                            <span aria-hidden="true">{confirm === r.id ? 'Confirmer' : 'Retirer'}</span>
+                                                            <span className="sr-only">{confirm === r.id ? `Confirmer la suppression de ${r.name}` : `Supprimer ${r.name}`}</span>
+                                                          </button>
+                            </span>
                           </td>
                         </tr>
                       );

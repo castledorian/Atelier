@@ -137,3 +137,46 @@ test('ce que la classe rate le plus : seuil de 25 %, les plus ratés d’abord, 
   assert.deepEqual(rules.map((x) => x.item), ['div', 'frac']);
   assert.deepEqual(items.map((x) => x.item), ['7 × 8']);
 });
+
+import { errorShare, hardestOf, statusOf } from '../src/game/studentView';
+const rec = (o: Partial<GameRecent>): GameRecent => ({ game: 'math', n: 5, n_prev: 5, acc_recent: 80, acc_prev: 70, ...o });
+
+test('erreurs de la classe : parts en % qui font toujours 100, familles sans erreur omises', () => {
+  const rows = [
+    { item: 'add', wrong: 10 },
+    { item: 'sub', wrong: 10 },
+    { item: 'dbl', wrong: 10 },
+    { item: 'ok', wrong: 0 },
+  ];
+  const r = errorShare(rows);
+  assert.equal(r.length, 3);
+  assert.equal(r.reduce((n, x) => n + x.share, 0), 100);
+  assert.deepEqual(r.map((x) => x.share).sort(), [33, 33, 34]);
+  assert.deepEqual(errorShare([{ wrong: 0 }]), []);
+  assert.equal(errorShare([{ wrong: 7 }])[0].share, 100);
+  const big = errorShare([{ wrong: 50 }, { wrong: 30 }, { wrong: 20 }]);
+  assert.deepEqual(big.map((x) => x.share), [50, 30, 20]);
+});
+
+test('situation d’un élève : à revoir ou réussite, jamais une note', () => {
+  const NOWX = NOW;
+  const ok = statusOf({ flag: 'steady', label: 'Régulier', game: null }, NOWX - DAY, [rec({})], NOWX);
+  assert.equal(ok.status, 'ok');
+  assert.equal(ok.label, 'Réussite');
+  assert.equal(statusOf({ flag: 'rising', label: '', game: 'math' }, NOWX - DAY, [rec({})], NOWX).note, 'en progrès');
+  assert.equal(statusOf({ flag: 'struggling', label: '', game: 'math' }, NOWX - DAY, [rec({ acc_recent: 40 })], NOWX).label, 'À revoir');
+  // pas assez de parties : on ne félicite pas à tort
+  assert.equal(statusOf({ flag: 'steady', label: 'Régulier', game: null }, NOWX - DAY, [rec({ n: 1 })], NOWX).status, 'few');
+  assert.equal(statusOf({ flag: 'steady', label: '', game: null }, NOWX - 20 * DAY, [rec({})], NOWX).status, 'pause');
+  assert.equal(statusOf({ flag: 'never', label: '', game: null }, null, undefined, NOWX).status, 'never');
+  assert.equal(statusOf({ flag: 'inactive', label: '', game: null }, NOWX - 20 * DAY, [rec({})], NOWX).status, 'pause');
+});
+
+test('jeu le plus difficile : celui où la réussite est la plus basse, avec la famille la plus ratée', () => {
+  const h = hardestOf([rec({ game: 'math', acc_recent: 80 }), rec({ game: 'spelling', acc_recent: 45 })], { game: 'spelling', label: 'Accord sujet-verbe' });
+  assert.equal(h.game, 'spelling');
+  assert.equal(h.exercise, 'Accord sujet-verbe');
+  assert.deepEqual(hardestOf(undefined, null), { game: null, exercise: null, exerciseGame: null });
+  // Frappe ! (précision de frappe) ne compte pas comme un jeu de réussite
+  assert.equal(hardestOf([rec({ game: 'typing', acc_recent: 10 })], null).game, null);
+});

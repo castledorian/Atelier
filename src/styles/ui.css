@@ -635,7 +635,8 @@
   text-align: left;
   text-transform: none;
   white-space: normal;
-  pointer-events: auto;
+  /* ne reçoit jamais la souris : elle ne peut pas voler le survol du « i » (voir Tip.tsx) */
+  pointer-events: none;
 }
 
 /* petite ligne sous une valeur de tableau (ex. le jeu concerné) */

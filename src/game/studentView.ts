@@ -226,7 +226,7 @@ export function flagOf(
     return { flag: 'steady', label: 'Pas de partie récente (classe en pause)', game: null };
   }
   const low = focusGame(recent.games);
-  if (low && (low.acc_recent as number) < 60) return { flag: 'struggling', label: `Réussite basse · ${name(low.game)}`, game: low.game };
+  if (low && (low.acc_recent as number) < 60) return { flag: 'struggling', label: `À revoir · ${name(low.game)}`, game: low.game };
   const up = rated(recent.games)
     .map((g) => ({ g, d: deltaOf(g) }))
     .filter((x): x is { g: GameRecent; d: number } => x.d !== null && x.d >= 8)
@@ -262,4 +262,67 @@ export function classWeakPoints<T extends { kind: 'rule' | 'item'; err: number; 
       .sort((a, b) => b.err - a.err || b.players - a.players)
       .slice(0, max);
   return { rules: pick('rule'), items: pick('item') };
+}
+
+// ───────────────────────── Tableau des élèves : « à revoir » ou « réussite », sans note ─────────────────────────
+
+/** Situation d'un élève, en un mot. Jamais un score : seulement s'il faut s'en occuper ou non. */
+export type Status = 'review' | 'ok' | 'pause' | 'few' | 'never';
+
+export interface StatusInfo {
+  status: Status;
+  /** mot affiché dans la pastille */
+  label: string;
+  /** précision discrète sous la pastille (ex. « en progrès »), sinon null */
+  note: string | null;
+}
+
+/** Ordre de tri : ceux qui ont besoin d'aide d'abord. */
+export const STATUS_ORDER: Record<Status, number> = { review: 0, pause: 1, never: 2, few: 3, ok: 4 };
+
+/**
+ * « À revoir » : la réussite récente à un jeu est basse. « Réussite » : les jeux assez joués se passent bien.
+ * Quand il n'y a pas assez de parties pour en juger, on le dit (« Pas assez de parties ») plutôt que de féliciter à tort.
+ */
+export function statusOf(flag: FlagInfo, lastPlayed: number | null, games: readonly GameRecent[] | undefined, now: number): StatusInfo {
+  if (flag.flag === 'never') return { status: 'never', label: 'Pas encore joué', note: null };
+  if (flag.flag === 'inactive') return { status: 'pause', label: 'Sans partie récente', note: null };
+  if (flag.flag === 'struggling') return { status: 'review', label: 'À revoir', note: null };
+  if (lastPlayed !== null && now - lastPlayed > 14 * DAY) return { status: 'pause', label: 'Classe en pause', note: null };
+  if (rated(games).length === 0) return { status: 'few', label: 'Pas assez de parties', note: null };
+  return { status: 'ok', label: 'Réussite', note: flag.flag === 'rising' ? 'en progrès' : null };
+}
+
+/**
+ * Où l'élève rencontre le plus de difficultés : le jeu où il réussit le moins (assez joué), et la famille d'exercices la plus
+ * ratée (celle que le serveur calcule sur ses erreurs). Aucun chiffre : c'est une piste de travail, pas une note.
+ */
+export function hardestOf(games: readonly GameRecent[] | undefined, weak: { game: string; label: string } | null | undefined): { game: string | null; exercise: string | null; exerciseGame: string | null } {
+  const g = focusGame(games);
+  return { game: g ? g.game : weak ? weak.game : null, exercise: weak ? weak.label : null, exerciseGame: weak ? weak.game : null };
+}
+
+// ───────────────────────── Erreurs fréquentes de la classe : répartition en % ─────────────────────────
+
+/**
+ * Part de chaque famille dans l'ensemble des erreurs d'un jeu (la somme fait toujours 100 %, arrondis répartis au plus fort reste).
+ * Les familles sans erreur sont omises ; les plus fréquentes d'abord.
+ */
+export function errorShare<T extends { wrong: number }>(rows: readonly T[]): Array<T & { share: number }> {
+  const list = rows.filter((r) => r.wrong > 0);
+  const total = list.reduce((n, r) => n + r.wrong, 0);
+  if (total === 0) return [];
+  const raw = list.map((r) => (100 * r.wrong) / total);
+  const share = raw.map(Math.floor);
+  let rest = 100 - share.reduce((a, b) => a + b, 0);
+  raw
+    .map((v, i) => ({ i, frac: v - Math.floor(v) }))
+    .sort((a, b) => b.frac - a.frac || a.i - b.i)
+    .forEach(({ i }) => {
+      if (rest > 0) {
+        share[i] += 1;
+        rest -= 1;
+      }
+    });
+  return list.map((r, i) => ({ ...r, share: share[i] })).sort((a, b) => b.share - a.share || b.wrong - a.wrong);
 }

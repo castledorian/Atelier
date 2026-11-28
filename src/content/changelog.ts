@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.40',
+    date: '28 novembre 2026',
+    iso: '2026-11-28',
+    title: 'Espace enseignant : erreurs de la classe et tableau des élèves',
+    changes: [
+      { kind: 'new', text: 'Erreurs fréquentes de la classe : pour le calcul et pour l’orthographe, la part de chaque type d’exercice (additions, soustractions, doubles et moitiés, règles…) dans toutes les erreurs, pour cibler les notions à reprendre.' },
+      { kind: 'better', text: 'Tableau des élèves refait : « À revoir » ou « Réussite » (sans note ni pourcentage), jeu et type d’exercice les plus difficiles, plus de défilement horizontal ; sur un petit écran, une fiche par élève.' },
+      { kind: 'fix', text: 'Bulles « i » : plus de clignotement au survol, plus besoin de cliquer pour les ouvrir, et un clic sur le « i » ne déclenche plus rien autour (tri d’une colonne, ouverture d’une fiche).' },
+    ],
+  },
+  {
     version: '1.39',
     date: '28 novembre 2026',
     iso: '2026-11-28',
