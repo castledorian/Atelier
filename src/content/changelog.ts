@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.41',
+    date: '28 novembre 2026',
+    iso: '2026-11-28',
+    title: 'Tableau des élèves : correction',
+    changes: [
+      { kind: 'fix', text: 'Espace enseignant : le tableau des élèves ne passe plus par-dessus « Mon compte » (les lignes dépassaient de leur cadre) : il grandit avec ses lignes et la page défile.' },
+      { kind: 'better', text: 'Colonnes de largeur fixe, lignes plus compactes, code et actions regroupés sous une seule colonne.' },
+    ],
+  },
+  {
     version: '1.40',
     date: '28 novembre 2026',
     iso: '2026-11-28',

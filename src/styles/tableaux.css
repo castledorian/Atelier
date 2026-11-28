@@ -156,18 +156,46 @@
 /* ───────── Tableau des élèves : lisible d'un coup d'œil, jamais de défilement horizontal ─────────
    Cinq colonnes (élève, situation, jeu à travailler, dernière partie, code et actions) dont le texte passe à la ligne.
    Sur une boîte étroite, chaque élève devient une petite fiche : même contenu, rien ne dépasse. */
-/* la page défile, pas une boîte dans la page */
+/* La boîte du tableau grandit avec ses lignes et la page défile : jamais de boîte qui se rétrécit pendant que les lignes
+   débordent par-dessus ce qui suit (« Mon compte »). Elle ne rétrécit pas (flex: none) et ne peut pas être plus basse que son contenu. */
 .sec-fill .tbl-wrap.stu-wrap {
+  flex: none;
+  height: auto;
   max-height: none;
   min-height: 0;
-  overflow: visible;
+  overflow: hidden;
+}
+.sec-fill:has(> .stu-wrap) {
+  flex: none;
+  min-height: 0;
 }
 .stu-sort {
   display: none;
 }
 .tbl.stu-tbl {
   width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
   font-size: 15px;
+}
+/* largeurs fixes : les colonnes ne bougent pas d'un élève à l'autre */
+.tbl.stu-tbl th:nth-child(1) {
+  width: 19%;
+}
+.tbl.stu-tbl th:nth-child(2) {
+  width: 19%;
+}
+.tbl.stu-tbl th:nth-child(3) {
+  width: 26%;
+}
+.tbl.stu-tbl th:nth-child(4) {
+  width: 12%;
+}
+.tbl.stu-tbl th:nth-child(5) {
+  width: 24%;
+}
+.tbl.stu-tbl td {
+  overflow-wrap: anywhere;
 }
 .tbl.stu-tbl th {
   padding: 8px 12px 6px;
@@ -215,16 +243,27 @@
 }
 .stu-code {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
   font-size: 13px;
 }
 .stu-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 14px;
+  gap: 0 16px;
 }
 .stu-links .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
   margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+/* au doigt, les cibles gardent leur taille confortable */
+@media (pointer: coarse) {
+  .stu-links .link {
+    min-height: 44px;
+  }
 }
 
 @container (max-width: 760px) {
