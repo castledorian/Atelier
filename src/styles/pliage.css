@@ -143,8 +143,10 @@ button.plg-cell {
   cursor: pointer;
   touch-action: manipulation;
 }
-.plg-board[data-mode='cells'] button.plg-cell:not(:disabled):hover {
-  background: rgba(27, 25, 21, 0.08);
+@media (hover: hover) {
+  .plg-board[data-mode='cells'] button.plg-cell:not(:disabled):hover {
+    background: rgba(27, 25, 21, 0.08);
+  }
 }
 .plg-board button.plg-cell:focus-visible {
   z-index: 2;
@@ -376,9 +378,12 @@ button.plg-cell {
   51% {
     background-color: #e8dcc0;
   }
+  90% {
+    background-color: #e8dcc0;
+  }
   100% {
     transform: var(--t1);
-    background-color: #e8dcc0;
+    background-color: var(--color-paper-hi);
   }
 }
 .plg-turn {
@@ -388,19 +393,22 @@ button.plg-cell {
   animation-name: plg-flipx;
 }
 @keyframes plg-turn {
-  from {
-    transform: rotate(0deg);
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
   }
-  to {
-    transform: rotate(var(--a));
+  50% {
+    transform: translate(var(--dx2), var(--dy2)) rotate(var(--a2)) scale(var(--sm));
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a)) scale(1);
   }
 }
 @keyframes plg-flipx {
   from {
-    transform: scaleX(1);
+    transform: translate(0, 0) scaleX(1);
   }
   to {
-    transform: scaleX(-1);
+    transform: translate(var(--dx), var(--dy)) scaleX(-1);
   }
 }
 .plg-blot {
@@ -456,19 +464,6 @@ button.plg-cell {
   line-height: 1.25;
   text-align: center;
 }
-.plg-skip {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  z-index: 5;
-  min-width: 44px;
-  min-height: 36px;
-  padding: 2px 8px;
-  border: 2px solid var(--color-ink);
-  background: var(--color-paper-hi);
-  font-size: 13px;
-  cursor: pointer;
-}
 
 /* ── sous la feuille : actions et retour ── */
 .plg-actions {
@@ -520,6 +515,32 @@ button.plg-cell {
   min-width: 44px;
 }
 
+/* téléphone : les textes de 2 lignes et la rangée de boutons gardent toujours leur place, pour que rien ne bouge quand ils apparaissent */
+@media (max-width: 640px) {
+  .plg-caption {
+    min-height: 2.6em;
+  }
+  .plg-say {
+    min-height: 2.6em;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .plg-actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .plg-actions .btn {
+    padding: 2px 10px 0;
+    font-size: 14px;
+  }
+  .plg-count {
+    padding: 2px 8px;
+    font-size: 14px;
+  }
+  .plg-long {
+    display: none;
+  }
+}
 @media (max-height: 640px) {
   .plg-ask {
     min-height: 0;

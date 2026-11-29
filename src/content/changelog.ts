@@ -24,6 +24,18 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.46',
+    date: '29 novembre 2026',
+    iso: '2026-11-29',
+    title: 'Pliage : une animation stable, sans sursaut',
+    changes: [
+      { kind: 'fix', text: 'Pliage : la feuille ne change plus de couleur d’un coup entre deux gestes, ce qui faisait clignoter l’écran sur téléphone.' },
+      { kind: 'fix', text: 'Pliage : le bouton « Passer » ne recouvre plus la feuille ; il est sous le dessin, avec les autres boutons, et rien ne bouge quand les textes apparaissent.' },
+      { kind: 'better', text: 'Pliage : le quart de tour (CM1 et CM2 seulement) fait pivoter la feuille sur elle-même, sans balayer un grand cercle qui sortait du cadre. Les autres plis ne tournent jamais.' },
+      { kind: 'fix', text: 'Pliage : sur écran tactile, la case touchée ne reste plus grisée.' },
+    ],
+  },
+  {
     version: '1.45',
     date: '29 novembre 2026',
     iso: '2026-11-29',

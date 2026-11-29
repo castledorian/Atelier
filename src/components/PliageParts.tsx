@@ -331,10 +331,12 @@ export interface FoldStageProps {
   captions: boolean;
   /** appelé une fois, quand le pliage est fini et que les taches sont tombées */
   onDone: () => void;
+  /** chaque fois que ce nombre augmente, l'animation saute à la fin (le bouton « Passer » est dans la rangée d'actions du jeu) */
+  skip?: number;
 }
 
 /** La feuille se plie sous les yeux de l'élève, puis l'encre tombe. Un bouton permet de passer l'animation. */
-export function FoldStage({ n, steps, stamps, last, slow, captions, onDone }: FoldStageProps) {
+export function FoldStage({ n, steps, stamps, last, slow, captions, onDone, skip = 0 }: FoldStageProps) {
   const boxes = useMemo(() => paperBoxes(n, steps), [n, steps]);
   const calm = useMemo(reduced, []);
   const [i, setI] = useState(calm ? steps.length : 0);
@@ -349,6 +351,11 @@ export function FoldStage({ n, steps, stamps, last, slow, captions, onDone }: Fo
     setDropped(true);
     cb.current();
   };
+  const skip0 = useRef(skip);
+  useEffect(() => {
+    if (skip > skip0.current) finish();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [skip]);
   // sans animation : tout est déjà en place
   useEffect(() => {
     if (!calm) return;
@@ -394,15 +401,33 @@ export function FoldStage({ n, steps, stamps, last, slow, captions, onDone }: Fo
       </div>
     );
   } else if (st) {
-    const spin = st.kind === 'turn' ? (st.cw ? '90deg' : '-90deg') : undefined;
-    const origin = `${((n / 2 - box.left) / box.w) * 100}% ${((n / 2 - box.top) / box.h) * 100}%`;
+    // la feuille tourne sur elle-même et glisse vers sa nouvelle place (celle d'une rotation autour du centre du cadre) :
+    // elle ne balaie plus un grand cercle qui sortirait du cadre et passerait sur le texte
+    const angle = st.kind === 'turn' ? (st.cw ? 90 : -90) : 0;
+    const cx = box.left + box.w / 2;
+    const cy = box.top + box.h / 2;
+    const to = st.kind === 'flip' ? { x: n - cx, y: cy } : st.kind === 'turn' && st.cw ? { x: n - cy, y: cx } : { x: cy, y: n - cx };
+    const dip = Math.min(1, (n * 0.98 * Math.SQRT2) / (box.w + box.h));
     paper = (
       <div
         className="plg-paper plg-turn"
         key={`s${i}`}
         data-kind={st.kind}
         data-layers={layersOf(steps, i)}
-        style={{ ...boxStyle, transformOrigin: origin, ['--a' as string]: spin, ['--dur' as string]: dur } as CSSProperties}
+        style={
+          {
+            ...boxStyle,
+            transformOrigin: '50% 50%',
+            ['--a' as string]: `${angle}deg`,
+            ['--a2' as string]: `${angle / 2}deg`,
+            ['--dx' as string]: `${((to.x - cx) / box.w) * 100}%`,
+            ['--dy' as string]: `${((to.y - cy) / box.h) * 100}%`,
+            ['--dx2' as string]: `${((to.x - cx) / box.w) * 50}%`,
+            ['--dy2' as string]: `${((to.y - cy) / box.h) * 50}%`,
+            ['--sm' as string]: dip,
+            ['--dur' as string]: dur,
+          } as CSSProperties
+        }
         onAnimationEnd={next(i)}
       >
         <span className="plg-sheet" style={{ clipPath: shapeClip }} />
@@ -444,11 +469,6 @@ export function FoldStage({ n, steps, stamps, last, slow, captions, onDone }: Fo
       <p className={captions ? 'plg-caption' : 'sr-only'} role="status" aria-live="polite">
         {caption}
       </p>
-      {running && (
-        <button type="button" className="plg-skip" onClick={finish}>
-          Passer ▸
-        </button>
-      )}
     </div>
   );
 }

@@ -80,6 +80,7 @@ export default function Pliage({ account, onHome }: Props) {
   const [, setTick] = useState(0);
 
   const [step, setStep] = useState<Step>('prep');
+  const [skip, setSkip] = useState(0);
   const [picks, setPicks] = useState<ReadonlySet<string>>(new Set());
   const [reveal, setReveal] = useState(false);
   const [aim, setAim] = useState<Line | null>(null);
@@ -404,6 +405,7 @@ export default function Pliage({ account, onHome }: Props) {
                   last={lastShape(r.n, r.steps)}
                   slow={apprenti}
                   captions={diff !== 'expert'}
+                  skip={skip}
                   onDone={() => {
                     if (live.current.step === 'prep' && gameRef.current) {
                       gameRef.current.begin(performance.now());
@@ -416,6 +418,11 @@ export default function Pliage({ account, onHome }: Props) {
               </div>
             </div>
             <div className="plg-actions">
+              {step === 'prep' && r.mode === 'tampon' && (
+                <button type="button" className="btn btn-ghost" onClick={() => setSkip((k) => k + 1)}>
+                  Passer ▸
+                </button>
+              )}
               {step === 'answer' && r.mode !== 'pli' && (
                 <>
                   <span className="plg-count" aria-live="polite">
