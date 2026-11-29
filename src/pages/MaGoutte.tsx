@@ -407,7 +407,7 @@ export default function MaGoutte({ token, onBack, readOnly = false }: { token: s
             <ul className="mg-games">
               {GAME_IDS.filter((g) => (counters.runs[g] ?? 0) > 0).map((g) => (
                 <li key={g}>
-                  {GAME_NAMES[g]} : {counters.runs[g]}
+                  {(GAME_NAMES as Record<string, string>)[g] ?? 'Pliage'} : {counters.runs[g]}
                 </li>
               ))}
             </ul>
