@@ -27,6 +27,7 @@ type State = 'intro' | 'ask' | 'reveal' | 'end';
 const GREEN = '#1c5d2e';
 const WATER = '#2f5d8a';
 const LETTERS = 'ABCDEFGHIJKLMNOP';
+const FR_REGIONS = ['idf', 'hdf', 'normandie', 'bretagne', 'pdl', 'cvl', 'grand-est', 'bfc', 'naq', 'occitanie', 'ara', 'paca', 'corse'];
 
 interface Splat {
   x: number;
@@ -101,13 +102,52 @@ export class CarteGame {
   private slowAvg = 16.7;
   private slowFrames = 0;
   private narrow = false;
+  /** écran large mais bas (téléphone en paysage) : bandeau du haut compact pour laisser la place à la carte */
+  private short = false;
   private hud = 66;
+  /** échelle d'interface : les textes et les repères grandissent avec l'écran (jamais sous 1) */
+  private ui = 1;
+  /** même échelle, plafonnée pour les repères posés sur la carte */
+  private uh = 1;
+  private tiles = new Map<string, HTMLCanvasElement>();
+  /** zone où vit la carte (ses lettres et ses chiffres sont dans la marge) */
+  private vx = 0;
+  private vy = 0;
+  private vw = 0;
+  private vh = 0;
+  /** la carte à l'écran : origine, échelle (pixels par unité), taille */
   private ox = 0;
   private oy = 0;
   private s = 1;
   private mw = 0;
-  private mh = 0;
+  /** la partie visible de la carte (cadre) */
+  private fx = 0;
+  private fy = 0;
+  private fw = 0;
+  private fh = 0;
+  /** la caméra : zoom, centre (en unités de la carte) et leurs cibles (déplacement doux) */
+  private fitS = 1;
+  private zoom = 1;
+  private tZoom = 1;
+  private camX = 0;
+  private camY = 0;
+  private tCamX = 0;
+  private tCamY = 0;
+  private zoomMax = 4;
+  private saved: { z: number; x: number; y: number } | null = null;
+  private ptrs = new Map<number, { x: number; y: number }>();
+  private gesture: { d0: number; z0: number; ax: number; ay: number } | null = null;
+  private gestureUsed = false;
+  private ptrTouch = false;
+  private drag: { x: number; y: number } | null = null;
+  private ptrX = 0;
+  private ptrY = 0;
+  private edgeT = 0;
+  private hintT = 0;
+  private bg = document.createElement('canvas');
   private cache = document.createElement('canvas');
+  private cacheCam = { s: 1, ox: 0, oy: 0 };
+  private lastBuild = 0;
   private paths: { land: Path2D; water: Path2D; inner?: Path2D; rivers?: Path2D; relief?: Path2D; desert?: Path2D } | null = null;
   private featPaths = new Map<string, Path2D>();
 
@@ -158,6 +198,7 @@ export class CarteGame {
     this.ctx = canvas.getContext('2d', { alpha: false }) as CanvasRenderingContext2D;
     try {
       this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.ptrTouch = window.matchMedia('(pointer: coarse)').matches;
     } catch {
       /* ignoré */
     }
@@ -167,6 +208,7 @@ export class CarteGame {
       this.ro.observe(canvas);
     }
     window.addEventListener('resize', this.resize);
+    canvas.addEventListener('wheel', this.onWheel, { passive: false });
     if (document.fonts?.load) {
       void document.fonts.load(`20px ${F_DISP}`).then(() => this.buildCache()).catch(() => {});
       void document.fonts.load(`700 20px ${F_WORD}`).catch(() => {});
@@ -193,6 +235,15 @@ export class CarteGame {
     this.drop = null;
     this.keys.clear();
     this.pressing = false;
+    this.ptrs.clear();
+    this.gesture = null;
+    this.gestureUsed = false;
+    this.zoom = this.tZoom = 1;
+    this.camX = this.tCamX = SCENES[scene].w / 2;
+    this.camY = this.tCamY = SCENES[scene].h / 2;
+    this.saved = null;
+    this.hintT = 0;
+    this.place();
     this.aimX = SCENES[scene].w / 2;
     this.aimY = SCENES[scene].h / 2;
     this.dots =
@@ -243,7 +294,15 @@ export class CarteGame {
     cancelAnimationFrame(this.raf);
     this.ro?.disconnect();
     window.removeEventListener('resize', this.resize);
+    this.canvas.removeEventListener('wheel', this.onWheel);
   }
+
+  private onWheel = (e: WheelEvent) => {
+    if (this.mode !== 'play' || this.paused || this.zoomMax <= 1) return;
+    e.preventDefault();
+    const r = this.canvas.getBoundingClientRect();
+    this.wheel(e.clientX - r.left, e.clientY - r.top, e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY);
+  };
 
   /** Pour les essais automatiques : le lieu demandé et la conversion carte → écran. */
   debug() {
@@ -263,6 +322,18 @@ export class CarteGame {
     }
     if (key === 'Enter' || key === ' ') {
       this.confirm();
+      return true;
+    }
+    if (key === '+' || key === '=' || key === 'Add') {
+      this.zoomBy(1.5);
+      return true;
+    }
+    if (key === '-' || key === '_' || key === 'Subtract') {
+      this.zoomBy(1 / 1.5);
+      return true;
+    }
+    if (key === '0') {
+      this.zoomReset();
       return true;
     }
     return false;
@@ -285,9 +356,49 @@ export class CarteGame {
     this.answer(this.aimX, this.aimY);
   }
 
-  pointerDown(x: number, y: number, touch: boolean) {
+  /** Agrandir ou réduire la carte autour d'un point de l'écran (par défaut : le centre de la zone). */
+  zoomBy(f: number, x = this.vx + this.vw / 2, y = this.vy + this.vh / 2) {
+    if (this.mode !== 'play') return;
+    const z = clamp(this.tZoom * f, 1, this.zoomMax);
+    if (z === this.tZoom) return;
+    const [ax, ay] = this.rawMap(x, y);
+    this.tZoom = z;
+    const s = this.fitS * z;
+    this.tCamX = ax - (x - (this.vx + this.vw / 2)) / s;
+    this.tCamY = ay - (y - (this.vy + this.vh / 2)) / s;
+    this.saved = null;
+    this.cb.onAnnounce(z === 1 ? 'Vue d’ensemble' : `Zoom ×${z.toFixed(1).replace('.', ',')}`);
+  }
+
+  zoomReset() {
+    if (this.tZoom === 1) return;
+    this.tZoom = 1;
+    this.tCamX = SCENES[this.scene].w / 2;
+    this.tCamY = SCENES[this.scene].h / 2;
+    this.saved = null;
+    this.cb.onAnnounce('Vue d’ensemble');
+  }
+
+  /** Molette de la souris : zoom autour du pointeur. */
+  wheel(x: number, y: number, dy: number) {
+    this.zoomBy(Math.exp(-clamp(dy, -240, 240) * 0.0022), x, y);
+  }
+
+  pointerDown(x: number, y: number, touch: boolean, id = 0, button = 0) {
     if (this.mode !== 'play' || this.paused) return;
     this.sfx.unlock();
+    if (!touch && button !== 0) {
+      // bouton droit ou du milieu : on fait glisser la carte
+      this.drag = { x, y };
+      return;
+    }
+    this.ptrX = x;
+    this.ptrY = y;
+    this.ptrTouch = touch;
+    if (touch) {
+      this.ptrs.set(id, { x, y });
+      if (this.ptrs.size >= 2) return this.startGesture();
+    }
     if (this.state === 'reveal') return this.skip();
     const [mx, my] = this.toMap(x, y);
     this.aimX = mx;
@@ -298,8 +409,22 @@ export class CarteGame {
     else this.answer(mx, my);
   }
 
-  pointerMove(x: number, y: number, touch: boolean) {
+  pointerMove(x: number, y: number, touch: boolean, id = 0) {
     if (this.mode !== 'play' || this.paused) return;
+    this.ptrX = x;
+    this.ptrY = y;
+    this.ptrTouch = touch;
+    if (this.drag) {
+      this.camX = this.tCamX = this.camX - (x - this.drag.x) / this.s;
+      this.camY = this.tCamY = this.camY - (y - this.drag.y) / this.s;
+      this.drag = { x, y };
+      this.saved = null;
+      this.place();
+      return;
+    }
+    if (touch && this.ptrs.has(id)) this.ptrs.set(id, { x, y });
+    if (this.gesture) return this.moveGesture();
+    if (this.gestureUsed) return;
     if (touch && !this.pressing) return;
     const [mx, my] = this.toMap(x, y);
     this.aimX = mx;
@@ -307,7 +432,19 @@ export class CarteGame {
     if (!touch) this.aimShown = this.onMap(x, y);
   }
 
-  pointerUp(x: number, y: number, touch: boolean) {
+  pointerUp(x: number, y: number, touch: boolean, id = 0) {
+    if (this.drag) {
+      this.drag = null;
+      return;
+    }
+    if (touch) {
+      this.ptrs.delete(id);
+      if (this.gesture || this.gestureUsed) {
+        if (this.ptrs.size < 2) this.gesture = null;
+        if (this.ptrs.size === 0) this.gestureUsed = false;
+        return;
+      }
+    }
     if (!touch || !this.pressing) return;
     this.pressing = false;
     if (this.mode !== 'play' || this.paused || this.state !== 'ask') return;
@@ -318,6 +455,37 @@ export class CarteGame {
 
   pointerCancel() {
     this.pressing = false;
+    this.drag = null;
+    this.ptrs.clear();
+    this.gesture = null;
+    this.gestureUsed = false;
+  }
+
+  /** Deux doigts : pincer pour zoomer, glisser pour déplacer la carte. Aucune encre n'est posée pendant le geste. */
+  private startGesture() {
+    const [a, b] = [...this.ptrs.values()];
+    this.pressing = false;
+    this.aimShown = false;
+    this.gestureUsed = true;
+    this.saved = null;
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2;
+    const [ax, ay] = this.rawMap(mx, my);
+    this.gesture = { d0: Math.max(24, Math.hypot(a.x - b.x, a.y - b.y)), z0: this.zoom, ax, ay };
+  }
+
+  private moveGesture() {
+    const g = this.gesture;
+    if (!g || this.ptrs.size < 2) return;
+    const [a, b] = [...this.ptrs.values()];
+    const z = clamp((g.z0 * Math.hypot(a.x - b.x, a.y - b.y)) / g.d0, 1, this.zoomMax);
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2;
+    const s = this.fitS * z;
+    this.zoom = this.tZoom = z;
+    this.camX = this.tCamX = g.ax - (mx - (this.vx + this.vw / 2)) / s;
+    this.camY = this.tCamY = g.ay - (my - (this.vy + this.vh / 2)) / s;
+    this.place();
   }
 
   // ───────────────────────── Partie ─────────────────────────
@@ -328,6 +496,7 @@ export class CarteGame {
     const newWave = first || run.pos >= run.queue.length;
     const delay = newWave ? (first ? 750 : 1100) : 120;
     const p = run.next(this.gt + delay);
+    this.restoreView();
     this.state = 'intro';
     this.until = this.gt + delay;
     this.lastTick = -1;
@@ -351,10 +520,11 @@ export class CarteGame {
     }
     const ok = o.grade !== 'miss';
     this.until = this.gt + (ok ? (o.waveDone ? 1300 : 750) : 1900);
+    if (!ok) this.frameReveal(o, mx, my);
     const [lx, ly] = this.toScreen(o.nx, o.ny);
     if (ok) {
       this.pops.push({ x: lx, y: ly - 18, text: `+${o.points}`, col: GREEN, t: 0, size: 22 });
-      if (o.bonus) this.pops.push({ x: this.W / 2, y: this.oy + this.mh / 2, text: `Carte complète ! +${o.bonus}`, col: RED, t: -0.35, size: 30 });
+      if (o.bonus) this.pops.push({ x: this.W / 2, y: this.fy + this.fh / 2, text: `Carte complète ! +${o.bonus}`, col: RED, t: -0.35, size: 30 });
       this.cb.onAnnounce(`${GRADE_TEXT[o.grade]} +${o.points}${o.waveDone ? '. Carte complète.' : ''}`);
     } else {
       this.cb.onAnnounce(o.late ? `Temps écoulé : ${o.place.name} était ici.` : `Pas tout à fait : ${o.place.name} est à ${o.km} km, vers ${o.dir}.`);
@@ -365,7 +535,7 @@ export class CarteGame {
     }
     if (ok && run.mult > 1 && run.streak % 3 === 0 && o.acc >= 0.8) {
       this.snd('mult');
-      this.pops.push({ x: this.ox + 70, y: this.hud + 26, text: `×${run.mult}`, col: RED, t: 0, size: 26 });
+      this.pops.push({ x: this.vx + 70, y: this.hud + 26, text: `×${run.mult}`, col: RED, t: 0, size: 26 });
     }
   }
 
@@ -378,7 +548,7 @@ export class CarteGame {
     const [x, y] = this.toScreen(mx, my);
     const ok = o.grade !== 'miss';
     this.drop = { x, y, t: 0 };
-    this.splats.push({ x: mx, y: my, r: ok ? 9 : 7, t: 0, blobs: blobShape(), col: INK });
+    this.splats.push({ x: mx, y: my, r: (ok ? 9 : 7) * Math.min(this.ui, 1.4), t: 0, blobs: blobShape(), col: INK });
     if (this.splats.length > 14) this.splats.shift();
     const n = this.reduced ? 6 : o.grade === 'hit' ? 22 : 12;
     for (let i = 0; i < n; i++) {
@@ -402,7 +572,7 @@ export class CarteGame {
 
   private confetti() {
     for (let i = 0; i < 40; i++) {
-      const x = rand(this.ox, this.ox + this.mw);
+      const x = rand(this.fx, this.fx + this.fw);
       this.parts.push({ x, y: this.oy - 10, vx: rand(-40, 40), vy: rand(80, 260), r: rand(2, 4.5), life: 0, max: rand(0.8, 1.4), col: i % 3 ? INK : RED });
     }
   }
@@ -427,6 +597,10 @@ export class CarteGame {
     this.last = now;
     this.watchSpeed(ms);
     if (!this.paused) this.update(dt);
+    const cc = this.cacheCam;
+    if (Math.abs(cc.s - this.s) > 1e-6 || cc.ox !== this.ox || cc.oy !== this.oy) {
+      if (now - this.lastBuild > 70) this.buildCache();
+    }
     this.render();
   };
 
@@ -445,6 +619,7 @@ export class CarteGame {
 
   private update(dt: number) {
     this.gt += dt * 1000;
+    this.stepCam(dt);
     // viseur au clavier : accélère quand on garde la touche, Maj pour viser finement
     if (this.keys.size) {
       this.keyHeld += dt;
@@ -483,6 +658,7 @@ export class CarteGame {
     if (this.mode === 'demo') return this.updateDemo();
     if (this.mode !== 'play' || !this.run) return;
     if (this.state === 'intro' && this.gt >= this.until) this.state = 'ask';
+    if (this.state === 'ask' && this.run.wave === 1) this.hintT += dt;
     if (this.state === 'ask') {
       const lim = this.run.limit;
       if (lim !== null) {
@@ -517,7 +693,7 @@ export class CarteGame {
     const p = this.demoPool[Math.floor(Math.random() * this.demoPool.length)];
     const [x, y] = labelPoint(p);
     const [sx, sy] = this.toScreen(x, y);
-    this.splats.push({ x, y, r: 7, t: 0, blobs: blobShape(), col: INK });
+    this.splats.push({ x, y, r: 7 * Math.min(this.ui, 1.4), t: 0, blobs: blobShape(), col: INK });
     if (this.splats.length > 6) this.splats.shift();
     if (!this.reduced) this.waves.push({ x: sx, y: sy, t: 0, max: 0.5, col: RED });
     this.demoLabels.push({ p, t: this.gt });
@@ -544,6 +720,10 @@ export class CarteGame {
       desert: g.desert ? new Path2D(g.desert) : undefined,
     };
     this.featPaths.clear();
+    this.zoom = this.tZoom = 1;
+    this.camX = this.tCamX = g.w / 2;
+    this.camY = this.tCamY = g.h / 2;
+    this.saved = null;
     this.resize(true);
   }
 
@@ -560,6 +740,10 @@ export class CarteGame {
     return path;
   }
 
+  private gridFont(): number {
+    return this.narrow || this.short ? 12 : Math.max(13, Math.round(13 * Math.min(this.ui, 1.35)));
+  }
+
   private resize = (force?: unknown) => {
     const rect = this.canvas.getBoundingClientRect();
     const W = Math.max(260, Math.round(rect.width));
@@ -572,60 +756,211 @@ export class CarteGame {
     this.canvas.width = Math.round(W * dpr);
     this.canvas.height = Math.round(H * dpr);
     this.narrow = W < 640;
+    this.short = !this.narrow && H < 470;
+    // l'échelle d'interface : un tableau interactif ou un grand écran ont besoin de textes et de repères plus gros
+    this.ui = clamp(Math.min(W / 760, H / 520), 1, 1.7);
+    const uh = (this.uh = Math.min(this.ui, 1.35));
     // bandeau du haut : une ligne (score · consigne · vies) ou deux sur un écran étroit
-    this.hud = this.narrow ? 118 : 74;
+    this.hud = this.narrow ? 118 : this.short ? 56 : Math.round(74 * uh);
+    const fs = this.gridFont();
+    const mR = this.narrow ? 10 : 20;
+    this.vx = (this.narrow ? 8 : 20) + Math.round(fs * 1.35);
+    this.vy = this.hud + Math.round(fs * 1.7);
+    this.vw = Math.max(120, W - this.vx - mR);
+    this.vh = Math.max(120, H - this.vy - mR);
     const g = SCENES[this.scene];
-    const m = this.narrow ? 18 : 24;
-    const top = this.hud + (this.narrow ? 4 : 8);
-    const availW = W - m * 2;
-    const availH = H - top - m;
-    const s = Math.max(0.05, Math.min(availW / g.w, availH / g.h));
-    this.s = s;
-    this.mw = g.w * s;
-    this.mh = g.h * s;
-    this.ox = Math.round((W - this.mw) / 2);
-    this.oy = Math.round(top + (availH - this.mh) / 2 + 4);
+    this.fitS = Math.max(0.05, Math.min(this.vw / g.w, this.vh / g.h));
+    this.zoomMax = clamp(Math.round(((3.2 * this.ui) / this.fitS) * 2) / 2, 3, 8);
+    this.zoom = clamp(this.zoom, 1, this.zoomMax);
+    this.tZoom = clamp(this.tZoom, 1, this.zoomMax);
+    this.place();
     this.buildCache();
   };
 
+  /** Place la carte à l'écran d'après la caméra : origine, échelle, et partie visible (le cadre). */
+  private place() {
+    const g = SCENES[this.scene];
+    const s = this.fitS * this.zoom;
+    const mw = g.w * s;
+    const mh = g.h * s;
+    const hx = this.vw / 2 / s;
+    const hy = this.vh / 2 / s;
+    this.camX = mw <= this.vw ? g.w / 2 : clamp(this.camX, hx, g.w - hx);
+    this.camY = mh <= this.vh ? g.h / 2 : clamp(this.camY, hy, g.h - hy);
+    this.s = s;
+    this.mw = mw;
+    this.ox = Math.round(this.vx + this.vw / 2 - this.camX * s);
+    this.oy = Math.round(this.vy + this.vh / 2 - this.camY * s);
+    this.fx = Math.max(this.vx, this.ox);
+    this.fy = Math.max(this.vy, this.oy);
+    this.fw = Math.min(this.vx + this.vw, this.ox + mw) - this.fx;
+    this.fh = Math.min(this.vy + this.vh, this.oy + mh) - this.fy;
+  }
+
   private toScreen(mx: number, my: number): [number, number] {
     return [this.ox + mx * this.s, this.oy + my * this.s];
+  }
+  private rawMap(x: number, y: number): [number, number] {
+    return [(x - this.ox) / this.s, (y - this.oy) / this.s];
   }
   private toMap(x: number, y: number): [number, number] {
     return [clamp((x - this.ox) / this.s, 0, SCENES[this.scene].w), clamp((y - this.oy) / this.s, 0, SCENES[this.scene].h)];
   }
   private onMap(x: number, y: number): boolean {
-    return x >= this.ox - 6 && x <= this.ox + this.mw + 6 && y >= this.oy - 6 && y <= this.oy + this.mh + 6;
+    return x >= this.fx - 6 && x <= this.fx + this.fw + 6 && y >= this.fy - 6 && y <= this.fy + this.fh + 6;
   }
   private cellName(mx: number, my: number): string {
     return `${LETTERS[Math.min(LETTERS.length - 1, Math.floor(mx / 100))]}${Math.floor(my / 100) + 1}`;
   }
 
-  /** L'image de la carte (papier, eau, terres, relief, fleuves, quadrillage) : dessinée une fois par taille. */
-  private buildCache() {
-    if (!this.paths || !this.W) return;
-    const { W, H, dpr, s, ox, oy, mw, mh } = this;
-    const g = SCENES[this.scene];
-    this.cache.width = Math.round(W * dpr);
-    this.cache.height = Math.round(H * dpr);
-    const c = this.cache.getContext('2d') as CanvasRenderingContext2D;
+  /** La caméra glisse vers sa cible ; près des bords, la carte se déplace d'elle-même pendant la visée. */
+  private stepCam(dt: number) {
+    const play = this.mode === 'play' && this.state === 'ask' && !this.gesture;
+    if (play && this.zoom > 1.001) this.edgePan(dt);
+    else this.edgeT = 0;
+    const dz = this.tZoom - this.zoom;
+    const dx = this.tCamX - this.camX;
+    const dy = this.tCamY - this.camY;
+    if (Math.abs(dz) > 0.001 || Math.abs(dx * this.s) > 0.3 || Math.abs(dy * this.s) > 0.3) {
+      const k = this.reduced ? 1 : 1 - Math.exp(-dt * 12);
+      this.zoom += dz * k;
+      this.camX += dx * k;
+      this.camY += dy * k;
+      this.place();
+    }
+    // le viseur suit le pointeur quand la carte bouge sous lui
+    if (play && !this.keys.size && (this.pressing || (this.aimShown && !this.ptrTouch))) {
+      const [mx, my] = this.toMap(this.ptrX, this.ptrY);
+      this.aimX = mx;
+      this.aimY = my;
+    }
+  }
+
+  private edgePan(dt: number) {
+    let dirX = 0;
+    let dirY = 0;
+    if (this.keys.size) {
+      // viseur au clavier : la carte le suit
+      const [px, py] = this.toScreen(this.aimX, this.aimY);
+      const mg = Math.min(80 * this.ui, this.vw / 4, this.vh / 4);
+      const ex = px < this.vx + mg ? px - (this.vx + mg) : px > this.vx + this.vw - mg ? px - (this.vx + this.vw - mg) : 0;
+      const ey = py < this.vy + mg ? py - (this.vy + mg) : py > this.vy + this.vh - mg ? py - (this.vy + this.vh - mg) : 0;
+      if (ex || ey) {
+        this.camX += ex / this.s;
+        this.camY += ey / this.s;
+        this.tCamX = this.camX;
+        this.tCamY = this.camY;
+        this.place();
+      }
+      return;
+    }
+    const live = !this.drag && (this.pressing || (this.aimShown && !this.ptrTouch));
+    if (!live) {
+      this.edgeT = 0;
+      return;
+    }
+    const band = (this.pressing ? 54 : 38) * this.ui;
+    const { ptrX: px, ptrY: py } = this;
+    dirX = Math.max(0, (px - (this.vx + this.vw - band)) / band) - Math.max(0, (this.vx + band - px) / band);
+    dirY = Math.max(0, (py - (this.vy + this.vh - band)) / band) - Math.max(0, (this.vy + band - py) / band);
+    dirX = clamp(dirX, -1, 1);
+    dirY = clamp(dirY, -1, 1);
+    if (!dirX && !dirY) {
+      this.edgeT = 0;
+      return;
+    }
+    // à la souris, on attend un instant (pour ne pas bouger en passant vers un bouton) ; au doigt, tout de suite
+    this.edgeT += dt;
+    if (!this.pressing && this.edgeT < 0.7) return;
+    const sp = (560 * this.ui * dt) / this.s;
+    this.camX += dirX * Math.abs(dirX) * sp;
+    this.camY += dirY * Math.abs(dirY) * sp;
+    this.tCamX = this.camX;
+    this.tCamY = this.camY;
+    this.place();
+  }
+
+  /** À la correction : cadrer l'appui et le bon endroit ; la vue d'avant revient à la question suivante. */
+  private frameReveal(o: Outcome, mx: number | null, my: number | null) {
+    if (this.zoom <= 1.001 && this.tZoom <= 1.001) return;
+    const pts: Array<[number, number]> = [[o.nx, o.ny]];
+    if (mx !== null && my !== null) pts.push([mx, my]);
+    if (placeRings(o.place).kind !== 'p') pts.push(labelPoint(o.place));
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const bw = Math.max(maxX - minX, 30);
+    const bh = Math.max(maxY - minY, 30);
+    const fit = Math.min((this.vw * 0.78) / (bw * this.fitS), (this.vh * 0.78) / (bh * this.fitS));
+    const z = clamp(Math.min(this.tZoom, fit), 1, this.zoomMax);
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    // déjà bien visible : on ne bouge pas
+    const [sx, sy] = this.toScreen(minX, minY);
+    const [ex, ey] = this.toScreen(maxX, maxY);
+    const pad = 70 * this.ui;
+    if (z >= this.tZoom - 0.01 && sx > this.vx + pad && sy > this.vy + pad && ex < this.vx + this.vw - pad && ey < this.vy + this.vh - pad) return;
+    this.saved = { z: this.tZoom, x: this.tCamX, y: this.tCamY };
+    this.tZoom = z;
+    this.tCamX = cx;
+    this.tCamY = cy;
+  }
+
+  private restoreView() {
+    if (!this.saved) return;
+    this.tZoom = this.saved.z;
+    this.tCamX = this.saved.x;
+    this.tCamY = this.saved.y;
+    this.saved = null;
+  }
+
+  /** Le papier (grain compris) : dessiné à chaque changement de taille seulement, toujours au même endroit. */
+  private buildBg() {
+    const { W, H, dpr } = this;
+    this.bg.width = Math.round(W * dpr);
+    this.bg.height = Math.round(H * dpr);
+    const c = this.bg.getContext('2d') as CanvasRenderingContext2D;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.fillStyle = PAPER;
     c.fillRect(0, 0, W, H);
+    let seed = 20240611;
+    const r = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
     const specks = Math.min(2600, Math.round((W * H) / 420));
     for (let i = 0; i < specks; i++) {
-      c.fillStyle = Math.random() < 0.5 ? 'rgba(90,70,40,.07)' : 'rgba(255,255,255,.22)';
-      c.fillRect(rand(0, W), rand(0, H), rand(0.6, 1.6), rand(0.6, 1.6));
+      c.fillStyle = r() < 0.5 ? 'rgba(90,70,40,.07)' : 'rgba(255,255,255,.22)';
+      c.fillRect(r() * W, r() * H, 0.6 + r(), 0.6 + r());
     }
+  }
+
+  /** L'image de la carte (eau, terres, relief, fleuves, quadrillage, cadre) : redessinée quand la taille ou la caméra change. */
+  private buildCache() {
+    if (!this.paths || !this.W) return;
+    if (this.bg.width !== Math.round(this.W * this.dpr) || this.bg.height !== Math.round(this.H * this.dpr)) this.buildBg();
+    const { W, H, dpr, s, ox, oy, fx, fy, fw, fh } = this;
+    const g = SCENES[this.scene];
+    const uh = Math.min(this.ui, 1.35);
+    this.cache.width = Math.round(W * dpr);
+    this.cache.height = Math.round(H * dpr);
+    this.cacheCam = { s, ox, oy };
+    this.lastBuild = performance.now();
+    const c = this.cache.getContext('2d') as CanvasRenderingContext2D;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, W, H);
     // ombre portée de la feuille de carte
     c.fillStyle = 'rgba(27,25,21,.18)';
-    c.fillRect(ox + 4, oy + 4, mw, mh);
+    c.fillRect(fx + 4, fy + 4, fw, fh);
     // l'eau
-    c.fillStyle = '#e4e4d6';
-    c.fillRect(ox, oy, mw, mh);
+    c.fillStyle = '#e1e3d3';
+    c.fillRect(fx, fy, fw, fh);
     c.save();
     c.beginPath();
-    c.rect(ox, oy, mw, mh);
+    c.rect(fx, fy, fw, fh);
     c.clip();
     c.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy);
     c.lineJoin = 'round';
@@ -637,11 +972,11 @@ export class CarteGame {
       [4.5, 0.15],
     ] as const) {
       c.strokeStyle = `rgba(47,93,138,${a})`;
-      c.lineWidth = w / s;
+      c.lineWidth = Math.max(w / s, (w * 0.6) / s);
       c.stroke(this.paths.land);
     }
     // quadrillage
-    c.strokeStyle = 'rgba(27,25,21,.13)';
+    c.strokeStyle = 'rgba(27,25,21,.2)';
     c.lineWidth = 1 / s;
     c.setLineDash([3 / s, 4 / s]);
     c.beginPath();
@@ -655,9 +990,19 @@ export class CarteGame {
     }
     c.stroke();
     c.setLineDash([]);
-    // terres
-    c.fillStyle = PAPER_HI;
-    c.fill(this.paths.land, 'evenodd');
+    // terres (en France, les pays voisins sont un peu plus gris : la France ressort)
+    if (this.scene === 'france') {
+      c.fillStyle = '#e9e0c7';
+      c.fill(this.paths.land, 'evenodd');
+      c.fillStyle = PAPER_HI;
+      for (const id of FR_REGIONS) {
+        const f = FEATS[`france:${id}`];
+        if (f && f.k === 'a') c.fill(new Path2D(f.d), 'evenodd');
+      }
+    } else {
+      c.fillStyle = PAPER_HI;
+      c.fill(this.paths.land, 'evenodd');
+    }
     if (this.paths.desert) {
       c.fillStyle = this.pattern(c, 'dots') ?? 'rgba(176,130,50,.18)';
       c.fill(this.paths.desert);
@@ -665,79 +1010,121 @@ export class CarteGame {
     if (this.paths.relief) {
       c.fillStyle = this.pattern(c, 'hatch') ?? 'rgba(120,80,40,.22)';
       c.fill(this.paths.relief);
-      c.strokeStyle = 'rgba(110,72,36,.35)';
-      c.lineWidth = 0.8 / s;
+      c.strokeStyle = 'rgba(110,72,36,.4)';
+      c.lineWidth = 1 / s;
       c.stroke(this.paths.relief);
     }
     if (this.paths.inner) {
-      c.strokeStyle = 'rgba(27,25,21,.42)';
-      c.lineWidth = 1 / s;
+      c.strokeStyle = 'rgba(27,25,21,.5)';
+      c.lineWidth = 1.2 / s;
       c.setLineDash([4 / s, 3 / s]);
       c.stroke(this.paths.inner);
       c.setLineDash([]);
     }
     c.strokeStyle = INK;
-    c.lineWidth = 1.05 / s;
+    c.lineWidth = 1.25 / s;
     c.stroke(this.paths.land);
     if (this.paths.rivers) {
       c.strokeStyle = WATER;
-      c.lineWidth = 1.9 / s;
+      c.lineWidth = 2.3 / s;
       c.stroke(this.paths.rivers);
     }
     c.restore();
     // cadre double et lettres du quadrillage
     c.strokeStyle = INK;
     c.lineWidth = 2;
-    c.strokeRect(ox, oy, mw, mh);
+    c.strokeRect(fx, fy, fw, fh);
     c.lineWidth = 1;
-    c.strokeRect(ox - 4, oy - 4, mw + 8, mh + 8);
-    const fs = this.narrow ? 10 : 12;
+    c.strokeRect(fx - 4, fy - 4, fw + 8, fh + 8);
+    const fs = this.gridFont();
     c.font = `${fs}px ${F_DISP}`;
-    c.fillStyle = 'rgba(27,25,21,.62)';
+    c.fillStyle = 'rgba(27,25,21,.82)';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     const cols = Math.ceil(g.w / 100);
     const rows = Math.ceil(g.h / 100);
     for (let i = 0; i < cols; i++) {
       const x = ox + Math.min(g.w, i * 100 + 50) * s;
-      c.fillText(LETTERS[i], x, oy - 4 - fs * 0.75);
+      if (x > fx + 6 && x < fx + fw - 6) c.fillText(LETTERS[i], x, fy - 4 - fs * 0.8);
     }
     for (let j = 0; j < rows; j++) {
       const y = oy + Math.min(g.h - 20, j * 100 + 50) * s;
-      c.fillText(String(j + 1), ox - 4 - fs * 0.7, y);
+      if (y > fy + 6 && y < fy + fh - 6) c.fillText(String(j + 1), fx - 4 - fs * 0.75, y);
     }
     // la rose des vents
-    const rx = ox + mw - 22;
-    const ry = oy + 24;
+    const R = Math.round(16 * uh);
+    const rx = fx + fw - R - 8;
+    const ry = fy + R + 8;
     c.fillStyle = PAPER_HI;
     c.beginPath();
-    c.arc(rx, ry, 15, 0, TAU);
+    c.arc(rx, ry, R, 0, TAU);
     c.fill();
     c.strokeStyle = INK;
-    c.lineWidth = 1;
+    c.lineWidth = 1.2;
     c.stroke();
     c.fillStyle = RED;
     c.beginPath();
-    c.moveTo(rx, ry - 12);
-    c.lineTo(rx + 4, ry);
-    c.lineTo(rx - 4, ry);
+    c.moveTo(rx, ry - R * 0.8);
+    c.lineTo(rx + R * 0.27, ry);
+    c.lineTo(rx - R * 0.27, ry);
     c.closePath();
     c.fill();
     c.fillStyle = INK;
     c.beginPath();
-    c.moveTo(rx, ry + 12);
-    c.lineTo(rx + 4, ry);
-    c.lineTo(rx - 4, ry);
+    c.moveTo(rx, ry + R * 0.8);
+    c.lineTo(rx + R * 0.27, ry);
+    c.lineTo(rx - R * 0.27, ry);
     c.closePath();
     c.fill();
-    c.font = `11px ${F_DISP}`;
+    c.font = `${Math.round(12 * uh)}px ${F_DISP}`;
     c.fillStyle = INK;
-    c.fillText('N', rx, ry - 21 < oy + 2 ? ry + 21 : ry - 21);
+    c.fillText('N', rx, ry + R + 10 * uh > fy + fh ? ry - R - 8 * uh : ry + R + 9 * uh);
+    // l'échelle : une barre dont la longueur en kilomètres est ronde (pas sur le planisphère, où elle varie trop)
+    if (this.scene === 'monde') return;
+    const kmPerPx = g.km / s;
+    const want = 110 * uh * kmPerPx;
+    const pow = Math.pow(10, Math.floor(Math.log10(want)));
+    const nice = [1, 2, 5, 10].map((m) => m * pow).filter((v) => v <= want * 1.2).pop() ?? pow;
+    const bw = nice / kmPerPx;
+    const bx = fx + 12;
+    const by = fy + fh - 14 - Math.round(4 * uh);
+    c.fillStyle = 'rgba(250,245,232,.88)';
+    c.fillRect(bx - 6, by - 17 * uh, bw + 12, 28 * uh);
+    c.strokeStyle = INK;
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(bx, by - 5);
+    c.lineTo(bx, by + 2);
+    c.lineTo(bx + bw, by + 2);
+    c.lineTo(bx + bw, by - 5);
+    c.stroke();
+    c.font = `${Math.round(12 * uh)}px ${F_WORD}`;
+    c.fillStyle = INK;
+    c.textAlign = 'left';
+    c.fillText(`${nice.toLocaleString('fr-FR')} km`, bx + 2, by - 9 * uh);
   }
 
   private pattern(c: CanvasRenderingContext2D, kind: 'hatch' | 'dots'): CanvasPattern | null {
-    const t = document.createElement('canvas');
+    const key = `${kind}${this.dpr}`;
+    let t = this.tiles.get(key);
     const k = Math.round(7 * this.dpr);
+    if (!t) {
+      t = document.createElement('canvas');
+      this.tiles.set(key, t);
+      this.drawTile(t, kind, k);
+    }
+    const p = c.createPattern(t, 'repeat');
+    if (!p) return null;
+    try {
+      // le motif garde la même taille à l'écran, quelle que soit l'échelle de la carte
+      p.setTransform(new DOMMatrix([1 / (this.s * this.dpr), 0, 0, 1 / (this.s * this.dpr), 0, 0]));
+    } catch {
+      /* navigateur ancien : motif à l'échelle de la carte */
+    }
+    return p;
+  }
+
+  private drawTile(t: HTMLCanvasElement, kind: 'hatch' | 'dots', k: number) {
     t.width = t.height = k;
     const pc = t.getContext('2d') as CanvasRenderingContext2D;
     if (kind === 'hatch') {
@@ -756,15 +1143,6 @@ export class CarteGame {
       pc.fillRect(k / 4, k / 4, this.dpr, this.dpr);
       pc.fillRect((k * 3) / 4, (k * 3) / 4, this.dpr, this.dpr);
     }
-    const p = c.createPattern(t, 'repeat');
-    if (!p) return null;
-    try {
-      // le motif garde la même taille à l'écran, quelle que soit l'échelle de la carte
-      p.setTransform(new DOMMatrix([1 / (this.s * this.dpr), 0, 0, 1 / (this.s * this.dpr), 0, 0]));
-    } catch {
-      /* navigateur ancien : motif à l'échelle de la carte */
-    }
-    return p;
   }
 
   // ───────────────────────── Dessin ─────────────────────────
@@ -784,7 +1162,18 @@ export class CarteGame {
       c.fillStyle = PAPER;
       c.fillRect(0, 0, W, H);
     }
-    c.drawImage(this.cache, sx, sy, W, H);
+    c.drawImage(this.bg, sx, sy, W, H);
+    const cc = this.cacheCam;
+    const k = this.s / cc.s;
+    if (Math.abs(k - 1) < 1e-4 && cc.ox === this.ox && cc.oy === this.oy) c.drawImage(this.cache, sx, sy, W, H);
+    else {
+      // la carte change de taille ou de place : l'image est étirée en attendant d'être redessinée
+      c.save();
+      c.translate(sx + this.ox - cc.ox * k, sy + this.oy - cc.oy * k);
+      c.scale(k, k);
+      c.drawImage(this.cache, 0, 0, W, H);
+      c.restore();
+    }
     c.save();
     c.translate(sx, sy);
     this.drawMapLayer(c);
@@ -792,6 +1181,7 @@ export class CarteGame {
     this.drawAim(c);
     c.restore();
     if (this.mode === 'play' || this.mode === 'over') this.drawHud(c);
+    this.drawHint(c);
     if (this.banner) this.drawBanner(c);
   }
 
@@ -799,7 +1189,7 @@ export class CarteGame {
   private inMap(c: CanvasRenderingContext2D, fn: () => void) {
     c.save();
     c.beginPath();
-    c.rect(this.ox, this.oy, this.mw, this.mh);
+    c.rect(this.fx, this.fy, this.fw, this.fh);
     c.clip();
     c.translate(this.ox, this.oy);
     c.scale(this.s, this.s);
@@ -810,15 +1200,22 @@ export class CarteGame {
   private drawMapLayer(c: CanvasRenderingContext2D) {
     const s = this.s;
     const run = this.run;
+    const uh = this.uh;
+    c.save();
+    c.beginPath();
+    c.rect(this.fx - 2, this.fy - 2, this.fw + 4, this.fh + 4);
+    c.clip();
+    const seen = (px: number, py: number, m = 12) => px > this.fx - m && px < this.fx + this.fw + m && py > this.fy - m && py < this.fy + this.fh + m;
     // Apprenti : les villes sont marquées d'un point
     if (this.dots.length) {
       c.fillStyle = PAPER_HI;
       c.strokeStyle = INK;
-      c.lineWidth = 1.4;
+      c.lineWidth = 1.6;
       for (const [x, y] of this.dots) {
         const [px, py] = this.toScreen(x, y);
+        if (!seen(px, py)) continue;
         c.beginPath();
-        c.arc(px, py, 4, 0, TAU);
+        c.arc(px, py, 4.6 * uh, 0, TAU);
         c.fill();
         c.stroke();
       }
@@ -838,34 +1235,35 @@ export class CarteGame {
     if (o) {
       const pulse = 0.65 + 0.35 * Math.sin(this.gt / 120);
       const { kind } = placeRings(o.place);
+      const col = o.grade === 'miss' ? RED : GREEN;
       if (kind === 'a') {
         this.inMap(c, () => {
           if (isWater(o.place.kind) && this.paths) c.clip(this.paths.water, 'evenodd');
-          c.fillStyle = o.grade === 'miss' ? `rgba(176,42,24,${0.22 * pulse})` : `rgba(28,93,46,${0.2 * pulse})`;
+          c.fillStyle = o.grade === 'miss' ? `rgba(176,42,24,${0.24 * pulse})` : `rgba(28,93,46,${0.22 * pulse})`;
           c.fill(this.featPath(o.place), 'evenodd');
-          c.strokeStyle = o.grade === 'miss' ? RED : GREEN;
-          c.lineWidth = 2.2 / s;
+          c.strokeStyle = col;
+          c.lineWidth = (2.6 * uh) / s;
           c.stroke(this.featPath(o.place));
         });
       } else if (kind === 'l') {
         this.inMap(c, () => {
-          c.strokeStyle = o.grade === 'miss' ? RED : GREEN;
+          c.strokeStyle = col;
           c.globalAlpha = 0.85;
-          c.lineWidth = 4.5 / s;
+          c.lineWidth = (5 * uh) / s;
           c.lineCap = 'round';
           c.lineJoin = 'round';
           c.stroke(this.featPath(o.place));
         });
       } else {
         const [px, py] = this.toScreen(o.nx, o.ny);
-        c.strokeStyle = o.grade === 'miss' ? RED : GREEN;
-        c.lineWidth = 3;
+        c.strokeStyle = col;
+        c.lineWidth = 3.5;
         c.beginPath();
-        c.arc(px, py, 9 + 3 * pulse, 0, TAU);
+        c.arc(px, py, (10 + 3 * pulse) * uh, 0, TAU);
         c.stroke();
-        c.fillStyle = o.grade === 'miss' ? RED : GREEN;
+        c.fillStyle = col;
         c.beginPath();
-        c.arc(px, py, 4, 0, TAU);
+        c.arc(px, py, 5 * uh, 0, TAU);
         c.fill();
       }
       // le trait pointillé de l'appui jusqu'au lieu, avec la distance
@@ -875,14 +1273,14 @@ export class CarteGame {
         const [bx, by] = this.toScreen(o.nx, o.ny);
         if (Math.hypot(bx - ax, by - ay) > 14) {
           c.strokeStyle = o.grade === 'miss' ? RED : INK;
-          c.lineWidth = 2;
-          c.setLineDash([5, 5]);
+          c.lineWidth = 2.5;
+          c.setLineDash([6, 5]);
           c.beginPath();
           c.moveTo(ax, ay);
           c.lineTo(bx, by);
           c.stroke();
           c.setLineDash([]);
-          if (o.km > 0) this.tag(c, `${o.km} km`, (ax + bx) / 2, (ay + by) / 2 - 10, 13, o.grade === 'miss' ? RED : INK);
+          if (o.km > 0) this.tag(c, `${o.km} km`, (ax + bx) / 2, (ay + by) / 2 - 12 * uh, 16 * uh, o.grade === 'miss' ? RED : INK);
         }
       }
     }
@@ -894,31 +1292,33 @@ export class CarteGame {
     for (const n of names) {
       const [x, y] = labelPoint(n.p);
       const [px, py] = this.toScreen(x, y);
+      if (!n.big && !seen(px, py, 30)) continue;
       const isPoint = placeRings(n.p).kind === 'p';
       if (isPoint && !n.big) {
         c.fillStyle = RED;
         c.beginPath();
-        c.arc(px, py, 3.2, 0, TAU);
+        c.arc(px, py, 3.8 * uh, 0, TAU);
         c.fill();
       }
-      this.tag(c, n.p.name, px, isPoint ? py - 13 : py, (n.big ? 15 : 12) * this.wordScale, n.col);
+      this.tag(c, n.p.name, px, isPoint ? py - 15 * uh : py, (n.big ? 19 : 14) * uh * this.wordScale, n.col);
     }
     // Apprenti : un cercle d'aide quand on hésite
     const tune = C_TUNE[this.diff];
     if (run && run.current && this.state === 'ask' && tune.hint !== null && (this.gt - run.shownAt) / 1000 > tune.hint) {
       const [x, y] = labelPoint(run.current);
       const [px, py] = this.toScreen(x, y);
-      const r = Math.max(46, 130 * s);
+      const r = Math.max(52 * uh, 130 * s);
       const k = Math.min(1, ((this.gt - run.shownAt) / 1000 - tune.hint) / 0.4);
       c.strokeStyle = `rgba(176,42,24,${0.75 * k})`;
-      c.lineWidth = 2.5;
-      c.setLineDash([8, 6]);
+      c.lineWidth = 3;
+      c.setLineDash([9, 7]);
       c.lineDashOffset = -this.gt / 40;
       c.beginPath();
       c.arc(px + r * 0.25, py - r * 0.15, r, 0, TAU);
       c.stroke();
       c.setLineDash([]);
     }
+    c.restore();
   }
 
   /** Un nom écrit sur la carte, avec un halo de papier pour rester lisible. */
@@ -927,17 +1327,18 @@ export class CarteGame {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     const w = c.measureText(text).width;
-    const tx = clamp(x, this.ox + w / 2 + 4, this.ox + this.mw - w / 2 - 4);
-    const ty = clamp(y, this.oy + size, this.oy + this.mh - size);
+    const tx = clamp(x, this.fx + w / 2 + 4, Math.max(this.fx + w / 2 + 4, this.fx + this.fw - w / 2 - 4));
+    const ty = clamp(y, this.fy + size, Math.max(this.fy + size, this.fy + this.fh - size));
     c.lineJoin = 'round';
-    c.strokeStyle = 'rgba(250,245,232,.92)';
-    c.lineWidth = 4;
+    c.strokeStyle = 'rgba(250,245,232,.94)';
+    c.lineWidth = Math.max(4, size * 0.32);
     c.strokeText(text, tx, ty);
     c.fillStyle = col;
     c.fillText(text, tx, ty);
   }
 
   private drawEffects(c: CanvasRenderingContext2D) {
+    const uh = this.uh;
     if (this.drop) {
       // la goutte tombe (elle rétrécit vers la carte), puis s'écrase
       const k = Math.min(1, this.drop.t / 0.1);
@@ -945,7 +1346,7 @@ export class CarteGame {
         c.fillStyle = INK;
         c.globalAlpha = 0.8;
         c.beginPath();
-        c.arc(this.drop.x, this.drop.y - (1 - k) * 26, 9 * (1.6 - 0.6 * k), 0, TAU);
+        c.arc(this.drop.x, this.drop.y - (1 - k) * 26 * uh, 10 * uh * (1.6 - 0.6 * k), 0, TAU);
         c.fill();
         c.globalAlpha = 1;
       }
@@ -954,9 +1355,9 @@ export class CarteGame {
       const k = w.t / w.max;
       c.strokeStyle = w.col;
       c.globalAlpha = 1 - k;
-      c.lineWidth = 3 * (1 - k) + 1;
+      c.lineWidth = 3.5 * (1 - k) + 1;
       c.beginPath();
-      c.arc(w.x, w.y, 8 + k * 46, 0, TAU);
+      c.arc(w.x, w.y, (8 + k * 50) * uh, 0, TAU);
       c.stroke();
     }
     c.globalAlpha = 1;
@@ -964,7 +1365,7 @@ export class CarteGame {
       c.globalAlpha = 1 - p.life / p.max;
       c.fillStyle = p.col;
       c.beginPath();
-      c.arc(p.x, p.y, p.r, 0, TAU);
+      c.arc(p.x, p.y, p.r * Math.min(uh, 1.25), 0, TAU);
       c.fill();
     }
     c.globalAlpha = 1;
@@ -973,13 +1374,14 @@ export class CarteGame {
       const k = p.t / 1.1;
       c.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
       const pop = p.t < 0.12 ? 0.7 + (p.t / 0.12) * 0.45 : p.t < 0.22 ? 1.15 - ((p.t - 0.12) / 0.1) * 0.15 : 1;
-      c.font = `${Math.round(p.size * pop * this.wordScale)}px ${F_DISP}`;
+      const size = Math.min(p.size * uh * this.wordScale, this.W / 12);
+      c.font = `${Math.round(size * pop)}px ${F_DISP}`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       const y = p.y - (this.reduced ? 0 : p.t * 34);
       c.lineJoin = 'round';
       c.strokeStyle = PAPER_HI;
-      c.lineWidth = 5;
+      c.lineWidth = 6;
       c.strokeText(p.text, p.x, y);
       c.fillStyle = p.col;
       c.fillText(p.text, p.x, y);
@@ -989,50 +1391,65 @@ export class CarteGame {
 
   private drawAim(c: CanvasRenderingContext2D) {
     if (this.mode !== 'play' || this.paused || (this.state !== 'ask' && this.state !== 'intro')) return;
+    const uh = this.uh;
     const [x, y] = this.toScreen(this.aimX, this.aimY);
     if (this.pressing) {
-      // la loupe, au-dessus du doigt
-      const R = 56;
+      // la loupe, au-dessus du doigt (un peu plus loin sur un grand écran)
+      const R = Math.round(62 * uh);
+      const off = Math.round(104 * uh);
       const lx = clamp(x, R + 4, this.W - R - 4);
-      const ly = y - 96 < R + 4 ? y + 96 : y - 96;
-      const z = 2.2;
+      const ly = y - off < R + 4 ? y + off : y - off;
+      const z = 2.4;
+      const cc = this.cacheCam;
+      const k = this.s / cc.s;
+      const sx = cc.ox + (x - this.ox) / k;
+      const sy = cc.oy + (y - this.oy) / k;
+      const half = R / z / k;
       c.save();
       c.beginPath();
       c.arc(lx, ly, R, 0, TAU);
       c.clip();
       const dpr = this.dpr;
-      c.drawImage(this.cache, (x - R / z) * dpr, (y - R / z) * dpr, ((2 * R) / z) * dpr, ((2 * R) / z) * dpr, lx - R, ly - R, 2 * R, 2 * R);
+      c.fillStyle = PAPER;
+      c.fillRect(lx - R, ly - R, 2 * R, 2 * R);
+      c.drawImage(this.cache, (sx - half) * dpr, (sy - half) * dpr, 2 * half * dpr, 2 * half * dpr, lx - R, ly - R, 2 * R, 2 * R);
       c.restore();
+      c.strokeStyle = PAPER_HI;
+      c.lineWidth = 6;
+      c.beginPath();
+      c.arc(lx, ly, R, 0, TAU);
+      c.stroke();
       c.strokeStyle = INK;
       c.lineWidth = 3;
       c.beginPath();
       c.arc(lx, ly, R, 0, TAU);
       c.stroke();
-      this.cross(c, lx, ly, 12);
+      this.cross(c, lx, ly, 13 * uh);
       return;
     }
     if (!this.aimShown) return;
-    this.cross(c, x, y, 13);
+    this.cross(c, x, y, 14 * uh);
   }
 
   private cross(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
+    const t = Math.max(6, r * 0.5);
     c.strokeStyle = PAPER_HI;
-    c.lineWidth = 5;
+    c.lineWidth = 5.5;
     c.beginPath();
     c.arc(x, y, r, 0, TAU);
     c.stroke();
     c.strokeStyle = RED;
-    c.lineWidth = 2.2;
+    c.lineWidth = 2.6;
     c.beginPath();
     c.arc(x, y, r, 0, TAU);
-    c.moveTo(x - r - 6, y);
+    c.moveTo(x - r - t, y);
     c.lineTo(x - 4, y);
     c.moveTo(x + 4, y);
-    c.lineTo(x + r + 6, y);
-    c.moveTo(x, y - r - 6);
+    c.lineTo(x + r + t, y);
+    c.moveTo(x, y - r - t);
     c.lineTo(x, y - 4);
     c.moveTo(x, y + 4);
-    c.lineTo(x, y + r + 6);
+    c.lineTo(x, y + r + t);
     c.stroke();
   }
 
@@ -1041,36 +1458,40 @@ export class CarteGame {
     if (!run) return;
     const { W } = this;
     const ws = this.wordScale;
+    const uh = this.uh;
+    const nar = this.narrow;
+    const sm = this.short;
     // score et série, à gauche
     c.textAlign = 'left';
     c.textBaseline = 'middle';
     c.fillStyle = INK;
-    c.font = `${Math.round(24 * ws)}px ${F_DISP}`;
+    c.font = `${Math.round((nar ? 28 : sm ? 24 : 26 * uh) * ws)}px ${F_DISP}`;
     const score = String(run.score).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    const sy = this.narrow ? 20 : 26;
+    const sy = nar ? 22 : sm ? 19 : Math.round(26 * uh);
     c.fillText(score, 12, sy);
     if (run.mult > 1) {
       const w = c.measureText(score).width;
-      c.font = `${Math.round(18 * ws)}px ${F_DISP}`;
+      c.font = `${Math.round((nar ? 20 : 19 * uh) * ws)}px ${F_DISP}`;
       c.fillStyle = RED;
       c.fillText(`×${run.mult}`, 20 + w, sy);
     }
-    c.font = `${Math.round((this.narrow ? 12 : 13) * ws)}px ${F_WORD}`;
-    c.fillStyle = 'rgba(27,25,21,.7)';
-    c.fillText(`Carte ${run.wave} · ${Math.min(run.pos + (this.state === 'reveal' ? 0 : 1), run.queue.length)}/${run.queue.length}`, 12, this.narrow ? 41 : 50);
+    c.font = `${Math.round((nar ? 14 : sm ? 13 : 14 * uh) * ws)}px ${F_WORD}`;
+    c.fillStyle = 'rgba(27,25,21,.86)';
+    c.fillText(`Carte ${run.wave} · ${Math.min(run.pos + (this.state === 'reveal' ? 0 : 1), run.queue.length)}/${run.queue.length}`, 12, nar ? 44 : sm ? 40 : Math.round(52 * uh));
     // vies, à droite (le bouton pause est tout à droite)
     const lives = C_TUNE[this.diff].lives;
-    c.font = `${Math.round(20 * ws)}px ${F_WORD}`;
+    const hs = Math.round((nar ? 22 : sm ? 20 : 22 * uh) * ws);
+    c.font = `${hs}px ${F_WORD}`;
     c.textAlign = 'right';
     for (let i = 0; i < lives; i++) {
-      c.fillStyle = i < run.lives ? RED : 'rgba(27,25,21,.22)';
-      c.fillText('♥', W - 62 - (lives - 1 - i) * 21 * ws, 28);
+      c.fillStyle = i < run.lives ? RED : 'rgba(27,25,21,.25)';
+      c.fillText('♥', W - 64 - (lives - 1 - i) * hs * 1.05, nar ? 28 : sm ? 25 : Math.round(30 * uh));
     }
     // la consigne : au centre (deux lignes sur un écran étroit)
-    const cw = this.narrow ? W - 20 : Math.min(460, W - 2 * 190);
-    const ch = this.narrow ? 52 : 60;
+    const cw = nar ? W - 20 : Math.min(Math.round(520 * uh), W - 2 * Math.round(200 * uh));
+    const ch = nar ? 54 : sm ? 44 : Math.round(62 * uh);
     const cx = W / 2 - cw / 2;
-    const cy = this.narrow ? 58 : 7;
+    const cy = nar ? 60 : sm ? 5 : 7;
     c.fillStyle = INK;
     c.fillRect(cx + 3, cy + 3, cw, ch);
     c.fillStyle = PAPER_HI;
@@ -1084,27 +1505,49 @@ export class CarteGame {
     if (o) {
       const ok = o.grade !== 'miss';
       c.fillStyle = ok ? GREEN : RED;
-      c.font = `${Math.round((this.narrow ? 19 : 22) * ws)}px ${F_DISP}`;
+      c.font = `${Math.round((nar ? 21 : sm ? 19 : 23 * uh) * ws)}px ${F_DISP}`;
       const head = o.late ? 'Temps écoulé' : GRADE_TEXT[o.grade] + (ok ? ` +${o.points}` : '');
       c.fillText(head, W / 2, cy + ch * 0.36);
-      c.font = `${Math.round(14 * ws)}px ${F_WORD}`;
+      c.font = `${Math.round((nar ? 15 : sm ? 13 : 15 * uh) * ws)}px ${F_WORD}`;
       c.fillStyle = INK;
       const line = o.grade === 'hit' ? o.place.name : o.late || !o.dir ? `${o.place.name} était ici.` : `${o.place.name} : ${o.km} km plus vers ${o.dir}`;
-      this.fitText(c, line, W / 2, cy + ch * 0.74, cw - 16);
+      this.fitText(c, line, W / 2, cy + ch * 0.75, cw - 16);
     } else if (p) {
       c.fillStyle = RED;
-      c.font = `${Math.round(12 * ws)}px ${F_DISP}`;
-      c.fillText(KIND_LABEL[p.kind].toUpperCase(), W / 2, cy + 13);
+      c.font = `${Math.round((nar ? 13 : sm ? 11 : 13 * uh) * ws)}px ${F_DISP}`;
+      c.fillText(KIND_LABEL[p.kind].toUpperCase(), W / 2, cy + (sm ? 10 : Math.round(14 * (nar ? 1 : uh))));
       c.fillStyle = INK;
-      c.font = `${Math.round((this.narrow ? 22 : 26) * ws)}px ${F_DISP}`;
-      this.fitText(c, p.name, W / 2, cy + ch * 0.58, cw - 16);
+      c.font = `${Math.round((nar ? 24 : sm ? 21 : 28 * uh) * ws)}px ${F_DISP}`;
+      this.fitText(c, p.name, W / 2, cy + ch * (sm ? 0.63 : 0.6), cw - 16);
       // le temps qui reste (ou, sans chrono, le bonus de vitesse qui s'éteint)
       const lim = run.limit;
       const el = this.state === 'ask' ? (this.gt - run.shownAt) / 1000 : 0;
       const k = clamp(1 - el / (lim ?? 10), 0, 1);
       c.fillStyle = lim === null ? 'rgba(27,25,21,.25)' : k < 0.3 && Math.floor(this.gt / 160) % 2 ? RED_HI : RED;
-      c.fillRect(cx + 2, cy + ch - 7, (cw - 4) * k, 5);
+      c.fillRect(cx + 2, cy + ch - 8, (cw - 4) * k, 6);
     }
+  }
+
+  /** Un conseil tant que la carte est petite : on peut l'agrandir. Dessiné sous la carte, jamais dessus. */
+  private drawHint(c: CanvasRenderingContext2D) {
+    if (this.mode !== 'play' || this.state !== 'ask' || this.zoom > 1.01 || this.hintT > 7 || this.mw > 560 || this.zoomMax <= 1) return;
+    const below = this.H - (this.fy + this.fh);
+    if (below < 40) return;
+    const text = this.ptrTouch ? 'Pince l’écran ou touche ＋ pour agrandir' : 'Molette ou touche + pour agrandir, clic droit pour déplacer';
+    c.font = `700 14px ${F_WORD}`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    const w = Math.min(this.W - 16, c.measureText(text).width + 28);
+    const y = this.fy + this.fh + Math.min(46, below / 2);
+    c.globalAlpha = this.hintT > 6 ? Math.max(0, 7 - this.hintT) : 1;
+    c.fillStyle = PAPER_HI;
+    c.fillRect(this.W / 2 - w / 2, y - 16, w, 32);
+    c.strokeStyle = INK;
+    c.lineWidth = 2;
+    c.strokeRect(this.W / 2 - w / 2, y - 16, w, 32);
+    c.fillStyle = INK;
+    c.fillText(text, this.W / 2, y + 1);
+    c.globalAlpha = 1;
   }
 
   private fitText(c: CanvasRenderingContext2D, text: string, x: number, y: number, max: number) {
@@ -1121,14 +1564,14 @@ export class CarteGame {
     if (!b || this.mode !== 'play') return;
     const k = b.t / b.max;
     const a = k < 0.15 ? k / 0.15 : k > 0.75 ? Math.max(0, 1 - (k - 0.75) / 0.25) : 1;
-    const y = this.oy + this.mh / 2;
+    const y = this.fy + this.fh / 2;
     const scale = this.reduced ? 1 : k < 0.15 ? 1.3 - (k / 0.15) * 0.3 : 1;
     c.save();
     c.globalAlpha = a;
     c.translate(this.W / 2, y);
     c.scale(scale, scale);
     c.rotate(-0.04);
-    c.font = `${Math.round(44 * this.wordScale)}px ${F_DISP}`;
+    c.font = `${Math.round(Math.min(44 * this.uh, this.W / 9) * this.wordScale)}px ${F_DISP}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     const w = c.measureText(b.text).width + 36;

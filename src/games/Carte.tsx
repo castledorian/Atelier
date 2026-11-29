@@ -282,15 +282,15 @@ export default function Carte({ account, onHome }: Props) {
       /* ignoré */
     }
     const [x, y] = pos(e);
-    gameRef.current?.pointerDown(x, y, touchy(e));
+    gameRef.current?.pointerDown(x, y, touchy(e), e.pointerId, e.button);
   };
   const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const [x, y] = pos(e);
-    gameRef.current?.pointerMove(x, y, touchy(e));
+    gameRef.current?.pointerMove(x, y, touchy(e), e.pointerId);
   };
   const onUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const [x, y] = pos(e);
-    gameRef.current?.pointerUp(x, y, touchy(e));
+    gameRef.current?.pointerUp(x, y, touchy(e), e.pointerId);
   };
 
   const status = phase === 'pause' ? 'Jeu en pause' : phase === 'over' && run ? `Partie terminée. Score ${run.r.score}.` : phase === 'play' ? say : '';
@@ -319,11 +319,11 @@ export default function Carte({ account, onHome }: Props) {
           </li>
           <li className="howto howto-opt">
             <kbd className="kbd">← →</kbd>
-            <span>Au clavier&nbsp;: les flèches déplacent le viseur (Maj pour viser finement), Entrée ou Espace pose l’encre, Échap met en pause.</span>
+            <span>Au clavier&nbsp;: les flèches déplacent le viseur (Maj pour viser finement), Entrée ou Espace pose l’encre, + et − agrandissent la carte, Échap met en pause.</span>
           </li>
           <li className="howto howto-opt">
             <kbd className="kbd">☝</kbd>
-            <span>Sur tablette&nbsp;: garde le doigt appuyé, une loupe apparaît ; lâche pour poser l’encre.</span>
+            <span>À la souris&nbsp;: la molette agrandit, le clic droit déplace la carte. Sur tablette&nbsp;: garde le doigt appuyé, une loupe apparaît ; lâche pour poser l’encre. Pince avec deux doigts (ou touche +) pour agrandir la carte.</span>
           </li>
         </ul>
       ) : view === 'scores' ? (
@@ -515,7 +515,7 @@ export default function Carte({ account, onHome }: Props) {
 
   return (
     <div className="desk">
-      <main className="sheet">
+      <main className="sheet sheet-map">
         <div className="stage">
           <canvas
             ref={canvasRef}
@@ -527,12 +527,23 @@ export default function Carte({ account, onHome }: Props) {
             onPointerMove={onMove}
             onPointerUp={onUp}
             onPointerCancel={() => gameRef.current?.pointerCancel()}
+            onContextMenu={(e) => e.preventDefault()}
           />
           {phase === 'play' && (
-            <button type="button" className="pause-btn" tabIndex={-1} aria-label="Pause" onClick={pause}>
-              <span />
-              <span />
-            </button>
+            <>
+              <button type="button" className="pause-btn" tabIndex={-1} aria-label="Pause" onClick={pause}>
+                <span />
+                <span />
+              </button>
+              <div className="zoom-btns" role="group" aria-label="Zoom de la carte">
+                <button type="button" className="zoom-btn" tabIndex={-1} aria-label="Agrandir la carte (touche +)" onClick={() => gameRef.current?.zoomBy(1.6)}>
+                  +
+                </button>
+                <button type="button" className="zoom-btn" tabIndex={-1} aria-label="Réduire la carte (touche −)" onClick={() => gameRef.current?.zoomBy(1 / 1.6)}>
+                  −
+                </button>
+              </div>
+            </>
           )}
         </div>
         {menu}

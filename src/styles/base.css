@@ -57,6 +57,48 @@ body {
   -webkit-user-select: none;
 }
 
+.sheet.sheet-map {
+  max-width: min(1500px, 100%);
+}
+
+/* Zoom de la carte (Le cartographe) : de grandes cibles, posées en bas à droite de la zone de jeu */
+.zoom-btns {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+.zoom-btn {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-ink);
+  background: rgba(250, 245, 232, 0.94);
+  box-shadow: 0 3px 0 var(--color-ink);
+  color: var(--color-ink);
+  font-family: var(--font-display, 'Special Elite', 'Courier New', monospace);
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.zoom-btn:hover {
+  background: #fff;
+}
+.zoom-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--color-ink);
+}
+@media (hover: none) {
+  .zoom-btn:hover {
+    background: rgba(250, 245, 232, 0.94);
+  }
+}
+
 .pause-btn {
   position: absolute;
   top: 6px;

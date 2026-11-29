@@ -226,6 +226,9 @@
   .sheet {
     max-width: 1120px;
   }
+  .sheet.sheet-map {
+    max-width: min(1700px, 100%);
+  }
   .card,
   .page-in {
     zoom: 1.3;

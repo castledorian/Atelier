@@ -24,6 +24,19 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.49',
+    date: '30 novembre 2026',
+    iso: '2026-11-30',
+    title: 'Le cartographe : cartes vérifiées, plus grandes et zoomables',
+    changes: [
+      { kind: 'fix', text: 'Les cartes sont vérifiées par des tests : chaque ville est dans sa région, chaque capitale dans son pays, les fleuves passent par leurs villes et les distances sont justes.' },
+      { kind: 'better', text: 'Zoom : boutons + et −, pincement à deux doigts, molette, touches + − 0, clic droit pour déplacer. La carte se déplace aussi toute seule quand on vise près du bord.' },
+      { kind: 'better', text: 'Tout est plus lisible : textes, points, viseur et loupe grandissent avec l’écran (tablette, tableau interactif), bandeau du haut plus net, grille plus contrastée.' },
+      { kind: 'better', text: 'La carte occupe mieux l’écran : feuille plus large sur ordinateur, bandeau compact sur téléphone en paysage, France mise en valeur sur ses voisins, échelle en kilomètres.' },
+      { kind: 'better', text: 'À la correction, la carte cadre l’endroit touché et le bon endroit, puis revient à ta vue.' },
+    ],
+  },
+  {
     version: '1.48',
     date: '29 novembre 2026',
     iso: '2026-11-29',
