@@ -10,7 +10,7 @@ import type { LetterStats } from './analysis';
  * Rien n'est envoyé : ni prénom, ni résultat. L'élève peut tout effacer depuis la page elle-même.
  */
 
-export type ProgressGame = 'typing' | 'math' | 'spelling' | 'memory' | 'lexique' | 'facteur';
+export type ProgressGame = 'typing' | 'math' | 'spelling' | 'memory' | 'lexique' | 'facteur' | 'pliage';
 
 /** Une partie, résumée : de quoi tracer une tendance sans garder de données personnelles. */
 export interface GameLog {

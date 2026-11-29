@@ -14,8 +14,8 @@
 /** Nombre de saveurs à découvrir (recopié de foods.ts pour éviter une dépendance circulaire ; vérifié par les tests). */
 export const TASTE_TOTAL = 12;
 
-export type GameId = 'typing' | 'math' | 'spelling' | 'memory' | 'lexique' | 'facteur';
-export const GAME_IDS: readonly GameId[] = ['typing', 'math', 'spelling', 'memory', 'lexique', 'facteur'];
+export type GameId = 'typing' | 'math' | 'spelling' | 'memory' | 'lexique' | 'facteur' | 'pliage';
+export const GAME_IDS: readonly GameId[] = ['typing', 'math', 'spelling', 'memory', 'lexique', 'facteur', 'pliage'];
 
 /** Ce que l'élève a fait (compteurs d'effort). */
 export interface Counters {
@@ -209,6 +209,7 @@ const GAME_TITLE: Record<GameId, [string, string]> = {
   memory: ['Mémoire d’éléphant', 'Mémoire d’encre'],
   lexique: ['Chercheur de mots', 'Mots en orbite'],
   facteur: ['Facteur du village', 'Le facteur'],
+  pliage: ['Maître du pli', 'Pliage'],
 };
 
 export const ACHIEVEMENTS: readonly Achievement[] = [

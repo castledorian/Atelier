@@ -38,6 +38,10 @@ export function Accessibility({ onBack, onNav }: PageProps) {
             donnerait la réponse.
           </li>
           <li>Mémoire d’encre repose sur des éléments visuels, sans équivalent sonore.</li>
+          <li>
+            Pliage repose sur des figures à plier dans sa tête. Chaque case est un bouton utilisable au clavier (Tab, puis Entrée ou Espace), chaque trait de pliage aussi, et la figure est décrite ligne par ligne
+            pour les lecteurs d’écran ; mais le raisonnement reste visuel.
+          </li>
           <li>Pas de réglage de police (dyslexie) ni de contraste maximal ; la taille du texte se règle dans chaque jeu.</li>
           <li>Glisser la plume (Course à l’encre) est plus simple au doigt ou à la souris ; des touches existent aussi.</li>
         </ul>

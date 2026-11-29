@@ -12,6 +12,7 @@ const BY_NAME: Record<string, GameKey> = {
   'Mémoire d’encre': 'memory',
   'Mots en orbite': 'lexique',
   'Le facteur': 'facteur',
+  Pliage: 'pliage',
 };
 
 test('Présentation des jeux : les classes annoncées sont celles de AVAILABLE', () => {

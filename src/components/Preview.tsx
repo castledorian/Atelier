@@ -10,7 +10,7 @@ export function InfoButton({ onClick, label = 'Voir un extrait du jeu', small = 
   );
 }
 
-export type PreviewGame = 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur';
+export type PreviewGame = 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur' | 'pliage';
 
 export interface PreviewStep {
   /** titre court, en gras */
@@ -80,6 +80,17 @@ export const PREVIEWS: Record<PreviewGame, PreviewInfo> = {
       { title: 'Lis les trois mots', text: 'Chaque boîte porte un mot. Les lettres grises ne se prononcent pas.', example: 'vélo · vache · vis : le « e » de vache est gris.', sound: 'select' },
       { title: 'Pas grave si tu te trompes', text: 'La boîte se grise. Le colis reviendra un peu plus tard.', example: 'Tu touches « vélo » : la boîte se grise.', sound: 'error' },
       { title: 'La bonne boîte', text: 'Le colis part dans la boîte et le mot est lu à voix haute.', example: '« vache » ✓ le colis est rangé.', sound: 'correct' },
+    ],
+  },
+  pliage: {
+    title: 'Pliage',
+    goal: 'Plie la feuille dans ta tête : où sera l’encre, quelle ligne plie la figure, comment finir le dessin ?',
+    steps: [
+      { title: 'La feuille se plie', text: 'La feuille quadrillée se plie en deux, une fois ou plusieurs fois, parfois avec un quart de tour.', example: 'On rabat la gauche sur la droite, puis le haut sur le bas.', sound: 'page' },
+      { title: 'L’encre traverse', text: 'Une tache d’encre tombe sur la feuille pliée : elle traverse toutes les épaisseurs de papier.', example: 'Après deux plis, il y a 4 épaisseurs : donc 4 taches une fois dépliée.', sound: 'spawn' },
+      { title: 'Où sont les taches ?', text: 'Déplie la feuille dans ta tête, puis touche les cases où l’encre apparaîtra. Les plis tracés t’aident.', example: 'Une tache dans le coin : ses symétriques par les plis ont de l’encre aussi.', sound: 'select' },
+      { title: 'Le bon pli', text: 'Dans « Le bon pli », trouve la ligne qui plie la figure en deux moitiés qui se recouvrent exactement.', example: 'Un cœur se plie sur sa ligne du milieu, pas sur une diagonale.', sound: 'correct' },
+      { title: 'Le miroir', text: 'Dans « Le miroir », la moitié d’une figure est dessinée : dessine l’autre moitié, comme dans un miroir.', example: 'La moitié gauche est faite : tu dessines la droite.', sound: 'ding' },
     ],
   },
   spelling: {

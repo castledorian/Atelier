@@ -26,7 +26,7 @@ import type { TeacherSession } from '../server/teacher';
 interface HomeProps {
   student: StudentAccount | null;
   teacher: TeacherSession | null;
-  onPlay: (game: 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur') => void;
+  onPlay: (game: 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur' | 'pliage') => void;
   onSessions: () => void;
   onLogin: (tab: 'student' | 'teacher') => void;
   onDashboard: () => void;
@@ -50,6 +50,7 @@ const CARDS: { id: GameId & PreviewGame; tag: string; name: string; text: string
   { id: 'facteur', tag: 'Lecture', name: 'Le facteur', text: 'Range chaque colis dans la boîte qui porte son mot.' },
   { id: 'lexique', tag: 'Vocabulaire', name: 'Mots en orbite', text: 'Relie le mot du centre à son synonyme, son contraire ou sa famille.' },
   { id: 'memory', tag: 'Mémoire', name: 'Mémoire d’encre', text: 'Retiens les taches qui s’allument, puis refais la suite.' },
+  { id: 'pliage', tag: 'Géométrie', name: 'Pliage', text: 'Plie, tamponne, déplie : où sera l’encre ?' },
 ];
 
 export default function Home({ student, teacher, onPlay, onSessions, onLogin, onDashboard, onAdmin, onCave, onGoutte, onInfo, onLogout, install }: HomeProps) {

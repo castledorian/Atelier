@@ -1,0 +1,573 @@
+/* ───────── « Pliage » : une feuille quadrillée qui se plie, une tache d'encre qui traverse, une figure à compléter ─────────
+   Tout est en pourcentages de la feuille (--n cases par côté) : la feuille s'adapte à l'écran, sans défilement.
+   Les animations ne font bouger que des transform (légères pour les vieux postes) et s'arrêtent avec « réduire les animations ». */
+.plg {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 12px max(10px, env(safe-area-inset-bottom));
+  touch-action: manipulation;
+}
+.plg-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+}
+.plg-prog {
+  flex: 1 1 auto;
+  height: 14px;
+  overflow: hidden;
+  border: 2px solid var(--color-ink);
+  border-radius: 8px;
+  background: #fff;
+}
+.plg-prog span {
+  display: block;
+  height: 100%;
+  background: var(--color-ribbon);
+  transition: width 0.4s ease-out;
+}
+.plg-lives {
+  color: var(--color-ribbon);
+  font-size: 20px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.plg-lives .is-lost {
+  opacity: 0.25;
+}
+.plg-score {
+  min-width: 4.5em;
+  font-family: var(--font-display);
+  font-size: 20px;
+  text-align: right;
+}
+.plg-mult {
+  color: var(--color-ribbon);
+}
+.plg-ask {
+  margin: 0;
+  min-height: 2.6em;
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: center;
+}
+.plg-ask strong {
+  color: var(--color-ribbon);
+}
+
+/* la zone de jeu : elle mesure sa propre taille, les feuilles s'y logent (portrait : l'une sur l'autre, paysage : côte à côte) */
+.plg-zone {
+  container: plgz / size;
+  flex: 1 1 0;
+  min-height: 0;
+}
+/* un conteneur ne peut pas se mettre en forme lui-même avec sa propre @container : la disposition est sur ce bloc intérieur */
+.plg-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+}
+.plg-board {
+  --s: min(100cqw, 100cqh);
+  position: relative;
+  flex: none;
+  width: var(--s);
+  height: var(--s);
+  touch-action: none;
+}
+.plg-board[data-mode='lines'] {
+  cursor: crosshair;
+}
+.plg-zone[data-two] .plg-board {
+  --s: min(100cqw, 63cqh);
+}
+.plg-stage {
+  --s: min(100cqw, calc(34cqh - 1.9em));
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+@container plgz (min-aspect-ratio: 11/10) {
+  .plg-in {
+    flex-direction: row;
+    gap: 16px;
+  }
+  .plg-zone[data-two] .plg-board {
+    --s: min(100cqh, 52cqw);
+  }
+  .plg-stage {
+    --s: min(calc(100cqh - 2.4em), 36cqw);
+  }
+}
+
+/* ── le plateau ── */
+.plg-layer {
+  position: absolute;
+  inset: 0;
+}
+.plg-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--n), minmax(0, 1fr));
+  border: 3px solid var(--color-ink);
+  background: var(--color-paper-hi);
+}
+.plg-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid rgba(27, 25, 21, 0.2);
+  border-bottom: 1px solid rgba(27, 25, 21, 0.2);
+  background: transparent;
+  color: inherit;
+  cursor: default;
+}
+button.plg-cell {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.plg-board[data-mode='cells'] button.plg-cell:not(:disabled):hover {
+  background: rgba(27, 25, 21, 0.08);
+}
+.plg-board button.plg-cell:focus-visible {
+  z-index: 2;
+  outline-offset: -3px;
+}
+.plg-dot {
+  width: 74%;
+  height: 74%;
+  border-radius: 42% 58% 55% 45% / 50% 45% 55% 50%;
+  background: transparent;
+  transform: scale(0);
+  transition: transform 0.12s ease-out;
+}
+/* une figure : de l'encre carrée comme un dessin sur papier quadrillé ; des taches rondes pour « Plie, tamponne, déplie » */
+.plg-grid[data-kind='miroir'] .plg-dot,
+.plg-grid[data-kind='pli'] .plg-dot {
+  width: 92%;
+  height: 92%;
+  border-radius: 14%;
+}
+.plg-cell[data-ink] .plg-dot {
+  background: var(--color-ink);
+  transform: scale(1);
+}
+.plg-cell[data-pick] .plg-dot {
+  background: var(--color-ink);
+  transform: scale(1);
+}
+.plg-grid[data-kind='miroir'] .plg-cell[data-pick] .plg-dot {
+  background: var(--color-ribbon);
+}
+/* la correction */
+.plg-cell[data-state='ok'] .plg-dot {
+  animation: plg-pop 0.35s ease-out calc(var(--i) * 70ms) both;
+}
+.plg-cell[data-state='no'] .plg-dot {
+  background: var(--color-ribbon);
+  opacity: 0.5;
+}
+.plg-cell[data-state='no']::after {
+  content: '✕';
+  position: absolute;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.1em;
+}
+.plg-cell[data-state='miss'] .plg-dot {
+  border: 3px dashed var(--color-ribbon);
+  background: rgba(176, 42, 24, 0.12);
+  transform: scale(1);
+  animation: plg-pop 0.4s ease-out calc(var(--i) * 90ms) both;
+}
+@keyframes plg-pop {
+  0% {
+    transform: scale(0.2);
+  }
+  70% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+/* « Le bon pli » : les cases qui ne se recouvrent pas rougissent */
+.plg-cell[data-bad] {
+  animation: plg-bad 0.5s ease-out 0.55s both;
+}
+@keyframes plg-bad {
+  to {
+    background: rgba(176, 42, 24, 0.38);
+  }
+}
+
+/* la moitié qui se rabat : on voit la figure à travers le papier, en rouge, par-dessus l'autre moitié */
+.plg-moving {
+  z-index: 2;
+}
+.plg-moving .plg-grid {
+  background: rgba(250, 245, 232, 0.5);
+  border-color: rgba(176, 42, 24, 0.85);
+}
+.plg-moving .plg-cell {
+  border-color: rgba(176, 42, 24, 0.18);
+}
+.plg-moving .plg-cell[data-ink] .plg-dot {
+  background: var(--color-ribbon);
+  opacity: 0.78;
+}
+.plg-moving[data-ok='true'] {
+  animation: plg-fold-ok var(--dur, 0.8s) cubic-bezier(0.45, 0.05, 0.4, 1) 0.15s both;
+}
+.plg-moving[data-ok='false'] {
+  animation: plg-fold-bad calc(var(--dur, 0.8s) * 2.6) cubic-bezier(0.45, 0.05, 0.4, 1) 0.15s both;
+}
+@keyframes plg-fold-ok {
+  from {
+    transform: var(--t0);
+  }
+  to {
+    transform: var(--t1);
+  }
+}
+@keyframes plg-fold-bad {
+  0% {
+    transform: var(--t0);
+  }
+  36% {
+    transform: var(--t1);
+  }
+  72% {
+    transform: var(--t1);
+  }
+  100% {
+    transform: var(--t0);
+  }
+}
+
+/* ── traits par-dessus la feuille ── */
+.plg-over {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.plg-over line {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+.plg-crease {
+  stroke: var(--color-ribbon);
+  stroke-width: 3px;
+  stroke-dasharray: 9 6;
+}
+.plg-axis {
+  stroke: var(--color-ribbon);
+  stroke-width: 4px;
+  stroke-dasharray: 11 7;
+}
+.plg-aim {
+  stroke: var(--color-ribbon);
+  stroke-width: 9px;
+  opacity: 0.5;
+}
+.plg-num {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: var(--color-ribbon);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 14px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.plg-lbtn {
+  position: absolute;
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+}
+.plg-lbtn[data-t='v'] {
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  transform: translateX(-50%);
+}
+.plg-lbtn[data-t='h'] {
+  left: 0;
+  right: 0;
+  height: 18px;
+  transform: translateY(-50%);
+}
+
+/* ── la feuille qui se plie ── */
+.plg-foot {
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+  border: 2px dashed rgba(27, 25, 21, 0.25);
+  border-radius: 8px;
+}
+.plg-paper {
+  position: absolute;
+  /* contour de 1,5 px qui suit aussi les bords en diagonale */
+  filter: drop-shadow(1.5px 0 0 var(--color-ink)) drop-shadow(-1.5px 0 0 var(--color-ink)) drop-shadow(0 1.5px 0 var(--color-ink)) drop-shadow(0 -1.5px 0 var(--color-ink));
+}
+/* l'épaisseur : une marche de plus à chaque pli */
+.plg-paper[data-layers='2'] {
+  filter: drop-shadow(1.5px 0 0 var(--color-ink)) drop-shadow(-1.5px 0 0 var(--color-ink)) drop-shadow(0 1.5px 0 var(--color-ink)) drop-shadow(0 -1.5px 0 var(--color-ink)) drop-shadow(3px 3px 0 #b9aa86);
+}
+.plg-paper[data-layers='4'] {
+  filter: drop-shadow(1.5px 0 0 var(--color-ink)) drop-shadow(-1.5px 0 0 var(--color-ink)) drop-shadow(0 1.5px 0 var(--color-ink)) drop-shadow(0 -1.5px 0 var(--color-ink)) drop-shadow(3px 3px 0 #b9aa86) drop-shadow(6px 6px 0 #a89870);
+}
+.plg-paper[data-layers='8'],
+.plg-paper[data-layers='16'] {
+  filter: drop-shadow(1.5px 0 0 var(--color-ink)) drop-shadow(-1.5px 0 0 var(--color-ink)) drop-shadow(0 1.5px 0 var(--color-ink)) drop-shadow(0 -1.5px 0 var(--color-ink)) drop-shadow(3px 3px 0 #b9aa86) drop-shadow(6px 6px 0 #a89870) drop-shadow(9px 9px 0 #96865c);
+}
+.plg-sheet {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-paper-hi);
+  background-image: linear-gradient(to right, rgba(27, 25, 21, 0.2) 1px, transparent 1px), linear-gradient(to bottom, rgba(27, 25, 21, 0.2) 1px, transparent 1px);
+  background-size: calc(100% / var(--cw)) calc(100% / var(--ch));
+}
+.plg-flap {
+  z-index: 2;
+  animation: plg-flap var(--dur, 0.8s) cubic-bezier(0.45, 0.05, 0.4, 1) 0.3s both;
+}
+@keyframes plg-flap {
+  0% {
+    transform: var(--t0);
+    background-color: var(--color-paper-hi);
+  }
+  49% {
+    background-color: var(--color-paper-hi);
+  }
+  51% {
+    background-color: #e8dcc0;
+  }
+  100% {
+    transform: var(--t1);
+    background-color: #e8dcc0;
+  }
+}
+.plg-turn {
+  animation: plg-turn var(--dur, 0.8s) ease-in-out 0.3s both;
+}
+.plg-turn[data-kind='flip'] {
+  animation-name: plg-flipx;
+}
+@keyframes plg-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(var(--a));
+  }
+}
+@keyframes plg-flipx {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(-1);
+  }
+}
+.plg-blot {
+  position: absolute;
+  z-index: 3;
+  width: calc(100% / var(--cw) * 0.78);
+  aspect-ratio: 1;
+  border-radius: 42% 58% 55% 45% / 50% 45% 55% 50%;
+  background: var(--color-ink);
+  transform: translate(-50%, -50%);
+  animation: plg-drop 0.7s cubic-bezier(0.3, 0.1, 0.6, 1) var(--d, 0s) both;
+}
+.plg-blot.is-set {
+  animation: none;
+}
+@keyframes plg-drop {
+  0% {
+    transform: translate(-50%, -420%) scale(0.35);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  72% {
+    transform: translate(-50%, -50%) scale(1.15, 0.8);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+.plg-caption {
+  min-height: 1.4em;
+  margin: 0;
+  max-width: 40em;
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: center;
+}
+.plg-skip {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 5;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 2px 8px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-paper-hi);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* ── sous la feuille : actions et retour ── */
+.plg-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+}
+.plg-actions .btn {
+  min-height: 44px;
+  padding: 2px 14px 0;
+  font-size: 16px;
+}
+.plg-count {
+  padding: 4px 10px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-paper-hi);
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+.plg-count strong {
+  color: var(--color-ribbon);
+}
+.plg-say {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: 17px;
+  text-align: center;
+}
+.plg-say[data-ok='true'] {
+  color: #1c5d2e;
+}
+.plg-say[data-ok='false'] {
+  color: var(--color-ribbon);
+}
+.plg-pts {
+  font-family: var(--font-display);
+}
+.plg-stars {
+  margin: 4px 0;
+  color: var(--color-ribbon);
+  font-size: 34px;
+  letter-spacing: 6px;
+}
+.plg-diag {
+  min-width: 44px;
+}
+
+@media (max-height: 640px) {
+  .plg-ask {
+    min-height: 0;
+    font-size: 15px;
+  }
+  .plg-top {
+    min-height: 44px;
+  }
+  .plg-caption {
+    font-size: 13px;
+  }
+}
+@media (max-height: 520px) {
+  .plg-ask {
+    display: none;
+  }
+  .plg-say {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plg-flap,
+  .plg-turn,
+  .plg-moving,
+  .plg-blot,
+  .plg-cell[data-state],
+  .plg-cell[data-state] .plg-dot,
+  .plg-cell[data-bad] {
+    animation-duration: 0.01ms;
+    animation-delay: 0s;
+  }
+}
+
+/* ── extrait de l'accueil (bouton « i ») : la feuille garde une taille fixe ── */
+.pw-plg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pw-plg .plg-board,
+.pw-plg .plg-stage {
+  --s: min(150px, 34vh);
+}
+
+/* ── tableau des scores ── */
+.plg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.plg-table th,
+.plg-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid rgba(27, 25, 21, 0.25);
+  text-align: left;
+  vertical-align: top;
+}
+.plg-table thead th {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+.plg-table tbody th {
+  font-weight: 700;
+}
+.plg-table td {
+  color: var(--color-ribbon);
+  white-space: nowrap;
+}

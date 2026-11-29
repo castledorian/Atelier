@@ -24,6 +24,19 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.42',
+    date: '29 novembre 2026',
+    iso: '2026-11-29',
+    title: 'Nouveau jeu : Pliage',
+    changes: [
+      { kind: 'new', text: 'Pliage, du CP au CM2 : la géométrie du pli et de la symétrie, en trois jeux. Aucune réponse ne se devine : chaque feuille se résout en réfléchissant.' },
+      { kind: 'new', text: 'Plie, tamponne, déplie : la feuille se plie sous tes yeux, une tache d’encre la traverse, et il faut toucher les cases où l’encre sera une fois la feuille dépliée. Du CM1 au CM2, la feuille tourne ou se retourne entre deux plis.' },
+      { kind: 'new', text: 'Le bon pli : trouve la ligne qui plie la figure en deux moitiés qui se recouvrent (au milieu, décalée ou en diagonale). Parfois, aucun pli ne marche.' },
+      { kind: 'new', text: 'Le miroir : la moitié d’une figure est dessinée, dessine l’autre moitié ; à la fin, la figure se plie sur son axe pour vérifier.' },
+      { kind: 'better', text: 'Trois difficultés comme dans les autres jeux : Apprenti (plis tracés et numérotés, pas de vie perdue), Standard (plis tracés, 3 vies), Expert (aucun trait, le temps presse). Scores et « Mes progrès » restent sur l’appareil.' },
+    ],
+  },
+  {
     version: '1.41',
     date: '28 novembre 2026',
     iso: '2026-11-28',

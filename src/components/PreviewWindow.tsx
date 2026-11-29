@@ -13,6 +13,9 @@ import { useDialog } from './Dialog';
 import { Mailbox, PictureView } from './FacteurParts';
 import type { MailboxState } from './FacteurParts';
 import { WORDS } from '../game/facteur/words';
+import { Board, FoldStage } from './PliageParts';
+import { blank, foldAll, preimage } from '../game/pliage/fold';
+import type { Step } from '../game/pliage/fold';
 
 /**
  * Fenêtre d'extrait : s'ouvre par-dessus l'accueil comme un petit onglet. En haut, le jeu joué tout seul
@@ -117,11 +120,13 @@ export default function PreviewWindow({ game, grade, onClose, onPlay }: { game: 
           </button>
         </div>
 
-        <div className={`pw-view${game === 'spelling' || game === 'facteur' ? ' pw-doc' : ''}`}>
+        <div className={`pw-view${game === 'spelling' || game === 'facteur' || game === 'pliage' ? ' pw-doc' : ''}`}>
           {game === 'spelling' ? (
             <SpellingScene step={step} />
           ) : game === 'facteur' ? (
             <FacteurScene step={step} />
+          ) : game === 'pliage' ? (
+            <PliageScene step={step} />
           ) : (
             <canvas ref={canvasRef} role="img" aria-label={`Extrait de ${info.title} : ${info.goal}`} />
           )}
@@ -266,6 +271,38 @@ function FacteurScene({ step }: { step: number }) {
           <Mailbox key={w.mark} i={k} word={w} state={state(k)} />
         ))}
       </div>
+    </div>
+  );
+}
+
+const P_FOLDS: Step[] = [
+  { kind: 'fold', dir: 'L' },
+  { kind: 'fold', dir: 'T' },
+];
+
+/** Extrait de « Pliage » : mêmes pièces que le jeu (feuille qui se plie, plateau) ; décor seulement, rien n'est cliquable. */
+function PliageScene({ step }: { step: number }) {
+  const folded = useMemo(() => foldAll(4, P_FOLDS), []);
+  const answer = useMemo(() => (folded ? preimage(folded, [{ r: 0, c: 0 }]) : []), [folded]);
+  const heart = useMemo(() => {
+    const ink = blank(4);
+    for (const [r, c] of [[0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [1, 3], [2, 1], [2, 2], [3, 1], [3, 2]]) ink[r][c] = true;
+    return ink;
+  }, []);
+  const half = useMemo(() => {
+    const ink = blank(4);
+    for (const [r, c] of [[0, 0], [1, 0], [1, 1], [2, 1], [3, 0]]) ink[r][c] = true;
+    return ink;
+  }, []);
+  const noop = () => {};
+  return (
+    <div className="pw-plg" aria-hidden="true">
+      {step <= 1 && (
+        <FoldStage key={step} n={4} steps={step === 0 ? P_FOLDS.slice(0, 1) : P_FOLDS} stamps={step === 0 ? [] : [{ r: 0, c: 0 }]} last={step === 0 ? { h: 4, w: 2 } : { h: 2, w: 2 }} slow={false} captions={false} onDone={noop} />
+      )}
+      {step === 2 && <Board kind="tampon" n={4} mode="none" label="" picks={new Set(answer.map((p) => `${p.r},${p.c}`))} creases={[{ x1: 2, y1: 0, x2: 2, y2: 4, step: 1 }, { x1: 0, y1: 2, x2: 4, y2: 2, step: 2 }]} />}
+      {step === 3 && <Board key="fold" kind="pli" n={4} mode="none" label="" ink={heart} fold={{ line: { t: 'v', k: 2 }, ok: true, run: 1, slow: true }} />}
+      {step === 4 && <Board kind="miroir" n={4} mode="none" label="" ink={half} axis={{ t: 'v', k: 2 }} />}
     </div>
   );
 }
