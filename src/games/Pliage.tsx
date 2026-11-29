@@ -3,10 +3,12 @@ import type { ReactNode } from 'react';
 import { BackButton } from '../components/BackButton';
 import { ConfirmButton } from '../components/ConfirmButton';
 import { GameProgress } from '../components/GameProgress';
+import { PauseDialog, useAutoPause } from '../components/PauseDialog';
 import { SettingsRow, StampTitle } from '../components/MenuParts';
 import { Board, FoldStage, lastShape } from '../components/PliageParts';
 import { Sfx } from '../game/audio';
 import { feedBoss } from '../game/boss/state';
+import { inkBurstOn, shakeEl } from '../game/fx';
 import { effectiveGrade, gradeLabel, levelOf } from '../game/grade';
 import { newRunId } from '../game/history';
 import { addLog } from '../game/progress';
@@ -80,6 +82,9 @@ export default function Pliage({ account, onHome }: Props) {
   const [, setTick] = useState(0);
 
   const [step, setStep] = useState<Step>('prep');
+  const [paused, setPaused] = useState(false);
+  const pausedAt = useRef(0);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [skip, setSkip] = useState(0);
   const [picks, setPicks] = useState<ReadonlySet<string>>(new Set());
   const [reveal, setReveal] = useState(false);
@@ -89,8 +94,8 @@ export default function Pliage({ account, onHome }: Props) {
   const [say, setSay] = useState<{ text: string; ok: boolean | null }>({ text: '', ok: null });
   const [replay, setReplay] = useState(0);
   const [result, setResult] = useState<{ r: PResult; record: boolean; prev: number } | null>(null);
-  const live = useRef({ phase, step, settings });
-  live.current = { phase, step, settings };
+  const live = useRef({ phase, step, settings, paused, overAt: 0 });
+  live.current = { ...live.current, phase, step, settings, paused };
 
   useEffect(() => {
     document.documentElement.dataset.text = settings.textSize;
@@ -139,6 +144,7 @@ export default function Pliage({ account, onHome }: Props) {
 
   const begin = (m: PMode, d: Diff) => {
     sfx.unlock();
+    setPaused(false);
     savePPrefs(m, d);
     setMode(m);
     setDiff(d);
@@ -154,15 +160,30 @@ export default function Pliage({ account, onHome }: Props) {
     window.clearTimeout(timer.current);
     window.clearTimeout(guard.current);
     gameRef.current = null;
+    setPaused(false);
     setPhase('menu');
     setView('main');
   }, []);
+
+  const pause = useCallback(() => {
+    if (live.current.phase !== 'play' || live.current.paused) return;
+    pausedAt.current = performance.now();
+    live.current.paused = true;
+    setPaused(true);
+  }, []);
+  const resume = () => {
+    gameRef.current?.resume(pausedAt.current, performance.now());
+    live.current.paused = false;
+    setPaused(false);
+  };
+  useAutoPause(phase === 'play' && !paused, pause);
 
   const finish = (g: PliageGame) => {
     const r = g.result;
     const prev = loadPBest(r.mode, r.grade, r.diff)?.score ?? 0;
     const saved = savePResult(r);
     setResult({ r, record: saved.record && prev > 0, prev });
+    live.current.overAt = performance.now();
     setPhase('over');
     sfx.play('victory');
     if (r.rounds > 0) {
@@ -191,6 +212,8 @@ export default function Pliage({ account, onHome }: Props) {
     setStep('verdict');
     if (o.kind === 'ok') {
       sfx.play('correct');
+      inkBurstOn(stageRef.current, stageRef.current?.querySelector('.plg-board') ?? null, { red: o.first });
+      shakeEl(stageRef.current, false);
       setSay({ text: o.first ? `Bravo ! +${fmt(o.points)}` : `Réussi ! +${fmt(o.points)}`, ok: true });
       if (r.mode === 'miroir') {
         // la preuve : on plie la figure sur son axe, les deux moitiés se recouvrent
@@ -201,6 +224,7 @@ export default function Pliage({ account, onHome }: Props) {
       } else later(1500, advance);
     } else {
       sfx.play('error');
+      shakeEl(stageRef.current);
       setSay({ text: r.mode === 'tampon' ? 'Pas tout à fait : les cases en pointillé étaient à tacher.' : 'Pas tout à fait : les cases en pointillé étaient à dessiner.', ok: false });
     }
     setTick((t) => t + 1);
@@ -230,15 +254,19 @@ export default function Pliage({ account, onHome }: Props) {
     setFold(null);
     if (o.kind === 'ok') {
       sfx.play('correct');
+      inkBurstOn(stageRef.current, stageRef.current?.querySelector('.plg-board') ?? null, { red: true });
+      shakeEl(stageRef.current, false);
       setSay({ text: r.none ? `Bien vu : aucun pli ne marche ! +${fmt(o.points)}` : o.first ? `Les deux moitiés se recouvrent ! +${fmt(o.points)}` : `Voilà ! +${fmt(o.points)}`, ok: true });
       setStep('verdict');
       later(1400, advance);
     } else if (o.retry) {
       sfx.play('error');
+      shakeEl(stageRef.current);
       setSay({ text: 'Les deux moitiés ne se recouvrent pas : regarde les cases rouges, et essaie une autre ligne.', ok: false });
       setStep('answer');
     } else {
       sfx.play('error');
+      shakeEl(stageRef.current);
       setSay({ text: r.none ? 'Cette figure n’a aucun axe de symétrie.' : 'Les deux moitiés ne se recouvrent pas. Regarde un pli qui marche.', ok: false });
       setBad([]);
       const good = r.valid[0];
@@ -282,11 +310,23 @@ export default function Pliage({ account, onHome }: Props) {
     else settleLine(o);
   };
 
-  // clavier : Échap = menu ; Entrée = « Déplier » (Apprenti), ou « Suite » quand la correction est affichée
+  // clavier : Échap ou P = pause ; Entrée = « Suite » quand la correction est affichée ; en fin de partie, R = rejouer
   useEffect(() => {
-    if (phase !== 'play') return;
+    if (phase !== 'play' && phase !== 'over') return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') toMenu();
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (phase === 'over') {
+        if ((e.key === 'r' || e.key === 'R') && result && performance.now() - live.current.overAt > 550) {
+          e.preventDefault();
+          begin(result.r.mode, result.r.diff);
+        }
+        return;
+      }
+      if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+        if (live.current.paused) return;
+        e.preventDefault();
+        pause();
+      } else if (live.current.paused) return;
       else if (e.key === 'Enter' && live.current.step === 'verdict' && gameRef.current && say.ok === false) {
         e.preventDefault();
         advance();
@@ -295,7 +335,7 @@ export default function Pliage({ account, onHome }: Props) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, toMenu, say.ok]);
+  }, [phase, toMenu, say.ok, result]);
 
   // ───────────── Partie ─────────────
   const g = gameRef.current;
@@ -303,7 +343,7 @@ export default function Pliage({ account, onHome }: Props) {
     const r = g.round;
     const need = r.mode === 'pli' ? 0 : r.answer.length;
     const apprenti = diff === 'apprenti';
-    const canTap = step === 'answer';
+    const canTap = step === 'answer' && !paused;
     const lives = LIVES[diff];
     const shownCreases = r.mode === 'tampon' && (diff !== 'expert' || step === 'verdict') ? r.creases : undefined;
     const whole: Ink | undefined =
@@ -372,9 +412,9 @@ export default function Pliage({ account, onHome }: Props) {
     return (
       <div className="desk">
         <main className="sheet">
-          <div className="stage plg" data-mode={mode}>
+          <div ref={stageRef} className="stage plg" data-mode={mode}>
             <div className="plg-top">
-              <BackButton label="Menu" onClick={toMenu} />
+              <BackButton label="Menu" onClick={pause} />
               <div className="plg-prog" role="progressbar" aria-label="Feuilles" aria-valuemin={0} aria-valuemax={ROUNDS} aria-valuenow={Math.min(g.index, ROUNDS)}>
                 <span style={{ width: `${Math.round((Math.min(g.index, ROUNDS) / ROUNDS) * 100)}%` }} />
               </div>
@@ -473,6 +513,16 @@ export default function Pliage({ account, onHome }: Props) {
               {say.text}
             </p>
           </div>
+          {paused && (
+            <PauseDialog
+              settings={settings}
+              onChange={change}
+              onResume={resume}
+              onRestart={() => begin(mode, diff)}
+              onMenu={toMenu}
+              onHome={onHome}
+            />
+          )}
         </main>
       </div>
     );

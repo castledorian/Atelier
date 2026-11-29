@@ -516,6 +516,11 @@ export class PliageGame {
     this.startedAt = nowMs;
   }
 
+  /** Fin d'une pause commencée à `pausedAt` : le temps de pause ne compte pas (si la feuille est apparue pendant la pause, son chrono part maintenant). */
+  resume(pausedAt: number, nowMs: number) {
+    this.startedAt = this.startedAt > pausedAt ? nowMs : this.startedAt + Math.max(0, nowMs - pausedAt);
+  }
+
   private seconds(nowMs: number): number {
     return Math.max(0, (nowMs - this.startedAt) / 1000);
   }

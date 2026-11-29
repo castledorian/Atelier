@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { PauseDialog, useAutoPause } from '../components/PauseDialog';
+import { shakeEl } from '../game/fx';
 import { BackButton } from '../components/BackButton';
 import { ENEMY_KINDS } from '../components/InkEnemy';
 import { SessionIntro, SessionOver, useSessionRun } from '../components/SessionPanels';
@@ -72,6 +74,10 @@ export default function Spelling({ account, onHome, onSessionLost, session, onSe
   const [over, setOver] = useState<Over | null>(null);
   const [cloud, setCloud] = useState<Cloud>('off');
   const lost = useRef(false);
+  const [paused, setPaused] = useState(false);
+  const overAt = useRef(0);
+  const pause = useCallback(() => setPaused(true), []);
+  useAutoPause(phase === 'play' && !paused, pause);
 
   useEffect(() => {
     sfx.enabled = settings.sound;
@@ -152,7 +158,9 @@ export default function Spelling({ account, onHome, onSessionLost, session, onSe
         encre = { top: null, promoted: [], duel: { rule: s.duel.rule, before: d.before, after: d.after, won } };
         setOver({ score: 0, okRounds: s.okRounds, total, bestStreak: 0, rank: -1, record: false, level: s.level, diff: s.diff, missed: [], dead: false, defeated: total, hpLeft: 0, maxHp: 0, ...encre });
         sfx.play('victory');
-        setPhase('over');
+        overAt.current = performance.now();
+        overAt.current = performance.now();
+      setPhase('over');
         return;
       }
       const secs = Math.min(7200, Math.max(0, Math.round((Date.now() - s.t0) / 1000)));
@@ -301,6 +309,7 @@ export default function Spelling({ account, onHome, onSessionLost, session, onSe
     const s = g.current as GameState;
     const nr = { ...r, hits: r.hits + 1 };
     sfx.play('attack');
+    shakeEl(document.querySelector('.sp-card'));
     if (s.duel) return { ...nr, msg: why };
     s.hp = Math.max(0, s.hp - 1);
     if (s.hp > 0) return { ...nr, msg: why };
@@ -384,11 +393,31 @@ export default function Spelling({ account, onHome, onSessionLost, session, onSe
   };
 
   const toMenu = () => {
+    setPaused(false);
     setView('main');
     setPhase('menu');
     upd(null);
     if (lost.current) onSessionLost();
   };
+
+  // clavier : Échap ou P = pause pendant la partie ; R = rejouer tout de suite en fin de partie
+  const live = useRef({ phase, paused, begin });
+  live.current = { phase, paused, begin };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const l = live.current;
+      if (l.phase === 'play' && !l.paused && (e.key === 'Escape' || ((e.key === 'p' || e.key === 'P') && !(e.target as HTMLElement | null)?.closest?.('input, textarea')))) {
+        e.preventDefault();
+        setPaused(true);
+      } else if (l.phase === 'over' && (e.key === 'r' || e.key === 'R') && performance.now() - overAt.current > 550 && !(e.target as HTMLElement | null)?.closest?.('input, textarea')) {
+        e.preventDefault();
+        l.begin();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const inSession = !!ses.sess;
 
@@ -423,7 +452,7 @@ export default function Spelling({ account, onHome, onSessionLost, session, onSe
 
   return (
     <Frame wide fill>
-      <div className="sp-card">
+      <div className={paused ? 'sp-card is-paused' : 'sp-card'}>
         {phase !== 'play' && (
           <div className="card-top">
             <BackButton onClick={phase === 'menu' ? (onSessions ?? onHome) : toMenu} label={phase === 'menu' ? (inSession ? 'Mes séances' : 'Accueil') : 'Menu'} />
@@ -444,11 +473,27 @@ export default function Spelling({ account, onHome, onSessionLost, session, onSe
             onTap={tapWord}
             onPick={pick}
             onNext={next}
-            onBack={toMenu}
+            onBack={pause}
             onTip={() => upd({ ...round, tipShown: true, hintUsed: true })}
           />
         )}
 
+        {phase === 'play' && paused && (
+          <PauseDialog
+            settings={settings}
+            onChange={(p) => {
+              if (p.sound) sfx.unlock();
+              setSettings((x) => ({ ...x, ...p }));
+            }}
+            onResume={() => setPaused(false)}
+            onRestart={() => {
+              setPaused(false);
+              begin();
+            }}
+            onMenu={toMenu}
+            onHome={onHome}
+          />
+        )}
         {phase === 'over' && over && !ses.sess && <OverPanel over={over} cloud={cloud} account={!!account} onRestart={() => begin()} onDuel={(r) => begin(r)} onMenu={toMenu} />}
         {phase === 'over' && over && ses.sess && (
           <SessionOver

@@ -344,7 +344,7 @@ export default function App({ account, onHome, onSessionLost, install, session, 
           start();
         }
       } else if (s === 'over') {
-        if (e.key === 'Enter' && !interactive && performance.now() - live.current.overAt > 550) {
+        if (((e.key === 'Enter' && !interactive) || ((e.key === 'r' || e.key === 'R') && !(e.target as HTMLElement | null)?.closest?.('input, textarea'))) && performance.now() - live.current.overAt > 550) {
           e.preventDefault();
           restart();
         }

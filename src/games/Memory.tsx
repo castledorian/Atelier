@@ -269,7 +269,7 @@ export default function Memory({ account, onHome, onSessionLost, session, onSess
           begin(live.current.mode);
         }
       } else if (p === 'over') {
-        if ((e.key === 'Enter' || e.key === ' ') && !interactive && performance.now() - live.current.overAt > 550) {
+        if ((((e.key === 'Enter' || e.key === ' ') && !interactive) || ((e.key === 'r' || e.key === 'R') && !(e.target as HTMLElement | null)?.closest?.('input, textarea'))) && performance.now() - live.current.overAt > 550) {
           e.preventDefault();
           begin(live.current.mode);
         }

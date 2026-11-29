@@ -24,6 +24,18 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.48',
+    date: '29 novembre 2026',
+    iso: '2026-11-29',
+    title: 'Tous les jeux : pause, rejouer d’une touche, effets',
+    changes: [
+      { kind: 'new', text: 'Pliage, Le facteur et Chasse aux fautes ont maintenant une vraie pause (bouton Menu ou touche Échap) : reprendre, recommencer ou revenir au menu. Dans Pliage, le temps de pause ne compte pas pour les points.' },
+      { kind: 'new', text: 'Ces trois jeux se mettent aussi en pause tout seuls quand on change d’onglet ou que la tablette se met en veille.' },
+      { kind: 'better', text: 'Dans tous les jeux, la touche R relance une partie tout de suite depuis l’écran de fin.' },
+      { kind: 'better', text: 'Pliage et Le facteur : une éclaboussure d’encre salue chaque bonne réponse, et l’écran tremble un peu en cas d’erreur (comme les autres jeux). Chasse aux fautes tremble quand la créature attaque. Les secousses se coupent dans les réglages.' },
+    ],
+  },
+  {
     version: '1.47',
     date: '29 novembre 2026',
     iso: '2026-11-29',

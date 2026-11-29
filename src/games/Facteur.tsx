@@ -16,6 +16,8 @@ import { loadSettings, saveSettings } from '../game/storage';
 import type { Settings } from '../game/storage';
 import { hasPicture } from '../game/facteur/pictures';
 import { Mailbox, Mark, PictureView } from '../components/FacteurParts';
+import { PauseDialog, useAutoPause } from '../components/PauseDialog';
+import { inkBurstOn, shakeEl } from '../game/fx';
 import { FacteurGame, TRAVEL_SECONDS, newSession } from '../game/facteur/rounds';
 import type { FResult, Parcel } from '../game/facteur/rounds';
 import { clearFScores, loadFBest, loadFLevel, saveFLevel, saveFResult } from '../game/facteur/scores';
@@ -71,8 +73,9 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
   const [missing, setMissing] = useState(false);
   const busy = useRef(false);
   const timer = useRef(0);
-  const live = useRef({ phase, settings });
-  live.current = { phase, settings };
+  const [paused, setPaused] = useState(false);
+  const live = useRef({ phase, settings, paused, overAt: 0 });
+  live.current = { ...live.current, phase, settings, paused };
   const grade = effectiveGrade(account?.student.id ?? null);
 
   useEffect(() => {
@@ -123,15 +126,28 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
     setResult(null);
     setCloud('off');
     startedAt.current = performance.now();
+    setPaused(false);
     setPhase('play');
     sfx.play('start');
   };
+
+  const pause = useCallback(() => {
+    if (live.current.phase !== 'play' || live.current.paused) return;
+    live.current.paused = true;
+    setPaused(true);
+  }, []);
+  const resume = () => {
+    live.current.paused = false;
+    setPaused(false);
+  };
+  useAutoPause(phase === 'play' && !paused, pause);
 
   const toMenu = useCallback(() => {
     window.clearTimeout(timer.current);
     busy.current = false;
     stopSaying();
     gameRef.current = null;
+    setPaused(false);
     setPhase('menu');
     setView('main');
     if (lost.current) onSessionLost();
@@ -142,6 +158,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
     const prev = loadFBest(r.level)?.score ?? 0;
     const saved = saveFResult(r.level, r.score, r.stars);
     setResult({ r, record: saved.record && prev > 0, prev });
+    live.current.overAt = performance.now();
     setPhase('over');
     sfx.play('victory');
     // envoi à la classe : une partie libre est gardée en file si le réseau manque ; une séance passe par son propre suivi
@@ -231,7 +248,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
   const tap = useCallback(
     (i: number) => {
       const g = gameRef.current;
-      if (!g || busy.current || live.current.phase !== 'play') return;
+      if (!g || busy.current || live.current.phase !== 'play' || live.current.paused) return;
       sfx.unlock();
       const p = g.parcel;
       if (!p) return;
@@ -240,6 +257,8 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
       if (r.kind === 'ok') {
         busy.current = true;
         sfx.play('correct');
+        inkBurstOn(stageRef.current, stageRef.current?.querySelectorAll('.fct-box')[i] ?? null, { red: r.first });
+        shakeEl(stageRef.current, false);
         if (live.current.settings.sound) window.setTimeout(() => readAloud(p.word.mark), 250);
         // le colis part de l'endroit exact où il se trouve sur le tapis, et vole jusqu'à la boîte touchée
         const pr = stageRef.current?.querySelector('.fct-parcel')?.getBoundingClientRect();
@@ -259,6 +278,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
         }, 1000);
       } else {
         sfx.play('error');
+        shakeEl(stageRef.current);
         setNope((n) => ({ i, n: (n?.n ?? 0) + 1 }));
         setSay(r.hint ? 'Regarde bien : il ne reste qu’une boîte.' : 'Pas celle-là. Relis le mot !');
         setTick((t) => t + 1);
@@ -268,16 +288,28 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
     [sfx],
   );
 
-  // clavier : 1, 2, 3 pour les boîtes, Échap pour revenir au menu
+  // clavier : 1, 2, 3 pour les boîtes, Échap ou P pour la pause ; en fin de partie, R pour rejouer
   useEffect(() => {
-    if (phase !== 'play') return;
+    if (phase !== 'play' && phase !== 'over') return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') toMenu();
-      else if (e.key >= '1' && e.key <= '3') tap(Number(e.key) - 1);
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (phase === 'over') {
+        if ((e.key === 'r' || e.key === 'R') && result && performance.now() - live.current.overAt > 550) {
+          e.preventDefault();
+          begin(result.r.level);
+        }
+        return;
+      }
+      if (live.current.paused) return;
+      if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+        e.preventDefault();
+        pause();
+      } else if (e.key >= '1' && e.key <= '3') tap(Number(e.key) - 1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [phase, tap, toMenu]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, tap, pause, result]);
 
   // ───────────── Partie ─────────────
   if (phase === 'play' && gameRef.current) {
@@ -293,9 +325,9 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
     return (
       <div className="desk">
         <main className="sheet">
-          <div className="stage fct" data-level={level} ref={stageRef} style={{ ['--ride' as string]: `${TRAVEL_SECONDS[level]}s` }}>
+          <div className={paused ? 'stage fct is-paused' : 'stage fct'} data-level={level} ref={stageRef} style={{ ['--ride' as string]: `${TRAVEL_SECONDS[level]}s` }}>
             <div className="fct-top">
-              <BackButton label="Menu" onClick={toMenu} />
+              <BackButton label="Menu" onClick={pause} />
               <div className="fct-prog" role="progressbar" aria-label="Colis rangés" aria-valuemin={0} aria-valuemax={g.total} aria-valuenow={Math.min(done, g.total)}>
                 <span style={{ width: `${Math.round((Math.min(done, g.total) / Math.max(1, g.total)) * 100)}%` }} />
               </div>
@@ -325,6 +357,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
               {say}
             </p>
           </div>
+          {paused && <PauseDialog settings={settings} onChange={change} onResume={resume} onRestart={() => begin(level)} onMenu={toMenu} onHome={onHome} />}
         </main>
       </div>
     );
