@@ -10,7 +10,7 @@ export function InfoButton({ onClick, label = 'Voir un extrait du jeu', small = 
   );
 }
 
-export type PreviewGame = 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur' | 'pliage';
+export type PreviewGame = 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur' | 'pliage' | 'carte';
 
 export interface PreviewStep {
   /** titre court, en gras */
@@ -80,6 +80,16 @@ export const PREVIEWS: Record<PreviewGame, PreviewInfo> = {
       { title: 'Lis les trois mots', text: 'Chaque boîte porte un mot. Les lettres grises ne se prononcent pas.', example: 'vélo · vache · vis : le « e » de vache est gris.', sound: 'select' },
       { title: 'Pas grave si tu te trompes', text: 'La boîte se grise. Le colis reviendra un peu plus tard.', example: 'Tu touches « vélo » : la boîte se grise.', sound: 'error' },
       { title: 'La bonne boîte', text: 'Le colis part dans la boîte et le mot est lu à voix haute.', example: '« vache » ✓ le colis est rangé.', sound: 'correct' },
+    ],
+  },
+  carte: {
+    title: 'Le cartographe',
+    goal: 'Un lieu est demandé : pose ta goutte d’encre au bon endroit de la carte, le plus juste et le plus vite possible.',
+    steps: [
+      { title: 'Un lieu s’affiche', text: 'En haut de l’écran, un nom apparaît : une ville, une mer, un fleuve, un pays…', example: 'VILLE · Lyon', sound: 'spawn' },
+      { title: 'Vise sur la carte', text: 'Touche la carte à cet endroit. Au clavier, les flèches déplacent le viseur et Entrée pose l’encre.', example: 'Lyon est au bord du Rhône, à l’est de la France.', sound: 'select' },
+      { title: 'Dans le mille !', text: 'Plus tu es près et rapide, plus tu gagnes. Trois bonnes réponses d’affilée font monter la série.', example: 'Dans le mille ! +140', sound: 'correct' },
+      { title: 'Raté ? La carte t’aide', text: 'Le bon endroit s’allume, avec la distance et la direction. Le lieu reviendra un peu plus tard.', example: 'Lyon : 180 km plus vers le sud-est', sound: 'error' },
     ],
   },
   pliage: {

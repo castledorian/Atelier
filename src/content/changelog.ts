@@ -24,6 +24,18 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.47',
+    date: '29 novembre 2026',
+    iso: '2026-11-29',
+    title: 'Nouveau jeu : Le cartographe (géographie)',
+    changes: [
+      { kind: 'new', text: 'Le cartographe, 8e jeu, du CP au CM2 : un lieu est demandé, on pose une goutte d’encre sur la carte muette. Plus on est près et rapide, plus on gagne.' },
+      { kind: 'new', text: 'Trois cartes : la France (villes, mers, fleuves, montagnes, régions), l’Europe à partir du CE2 (pays, capitales, mers) et le monde (continents, océans, grands pays).' },
+      { kind: 'new', text: 'Un raté montre le bon endroit, la distance et la direction (« 120 km plus vers le sud-est »), et le lieu revient au début de la carte suivante.' },
+      { kind: 'new', text: 'Au clavier : les flèches déplacent le viseur, Entrée pose l’encre. Sur tablette, une loupe aide à viser. Pause, rejouer tout de suite (touche R) et 10 meilleurs scores gardés sur l’appareil.' },
+    ],
+  },
+  {
     version: '1.46',
     date: '29 novembre 2026',
     iso: '2026-11-29',

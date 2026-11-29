@@ -14,8 +14,8 @@
 /** Nombre de saveurs à découvrir (recopié de foods.ts pour éviter une dépendance circulaire ; vérifié par les tests). */
 export const TASTE_TOTAL = 12;
 
-export type GameId = 'typing' | 'math' | 'spelling' | 'memory' | 'lexique' | 'facteur' | 'pliage';
-export const GAME_IDS: readonly GameId[] = ['typing', 'math', 'spelling', 'memory', 'lexique', 'facteur', 'pliage'];
+export type GameId = 'typing' | 'math' | 'spelling' | 'memory' | 'lexique' | 'facteur' | 'pliage' | 'carte';
+export const GAME_IDS: readonly GameId[] = ['typing', 'math', 'spelling', 'memory', 'lexique', 'facteur', 'pliage', 'carte'];
 
 /** Ce que l'élève a fait (compteurs d'effort). */
 export interface Counters {
@@ -210,6 +210,7 @@ const GAME_TITLE: Record<GameId, [string, string]> = {
   lexique: ['Chercheur de mots', 'Mots en orbite'],
   facteur: ['Facteur du village', 'Le facteur'],
   pliage: ['Maître du pli', 'Pliage'],
+  carte: ['Grand explorateur', 'Le cartographe'],
 };
 
 export const ACHIEVEMENTS: readonly Achievement[] = [

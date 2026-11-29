@@ -11,6 +11,7 @@ import Facteur from './games/Facteur';
 import Lexique from './games/Lexique';
 import Memory from './games/Memory';
 import Pliage from './games/Pliage';
+import Carte from './games/Carte';
 import Spelling from './games/Spelling';
 import Admin from './pages/Admin';
 import Cave from './pages/Cave';
@@ -33,7 +34,7 @@ import { loadTeacher, saveTeacher, signOut, takeAuthHash } from './server/teache
 import type { TeacherSession } from './server/teacher';
 import type { SessionInfo, StudentAccount } from './server/types';
 
-type View = 'home' | 'login' | 'dashboard' | 'admin' | 'cave' | 'goutte' | InfoView | 'sessions' | 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur' | 'pliage';
+type View = 'home' | 'login' | 'dashboard' | 'admin' | 'cave' | 'goutte' | InfoView | 'sessions' | 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur' | 'pliage' | 'carte';
 
 // Lien reçu par email (confirmation d'inscription / mot de passe oublié) : lu une seule fois, au chargement de la page.
 const ARRIVAL = serverEnabled() ? takeAuthHash() : null;
@@ -198,7 +199,7 @@ function Pages() {
     );
   }
 
-  if (view === 'typing' || view === 'math' || view === 'memory' || view === 'spelling' || view === 'lexique' || view === 'facteur' || view === 'pliage') {
+  if (view === 'typing' || view === 'math' || view === 'memory' || view === 'spelling' || view === 'lexique' || view === 'facteur' || view === 'pliage' || view === 'carte') {
     const props = { key: active?.id ?? 'free', account: student, onHome: home, onSessionLost: sessionLost, session: active, onSessions: toSessions };
     const { key, ...rest } = props;
     return (
@@ -210,6 +211,7 @@ function Pages() {
         {view === 'lexique' && <Lexique key={key} {...rest} />}
         {view === 'facteur' && <Facteur key={key} {...rest} />}
         {view === 'pliage' && <Pliage key={key} {...rest} />}
+        {view === 'carte' && <Carte key={key} {...rest} />}
         {active === null && <BreakNotice key={view} />}
       </>
     );

@@ -32,6 +32,9 @@ import type { Look, Slot } from '../game/goutte/rules';
 import { feedBlock, markSeen, unseenItems } from '../game/goutte/store';
 import { GAME_NAMES } from '../game/sessionConfig';
 
+/** Jeux joués seulement sur l'appareil (pas de séances de classe) : leur nom pour le compteur de parties. */
+const LOCAL_GAME_NAMES: Record<string, string> = { pliage: 'Pliage', carte: 'Le cartographe' };
+
 /**
  * « Ma goutte » : un Tamagotchi bienveillant.
  *
@@ -407,7 +410,7 @@ export default function MaGoutte({ token, onBack, readOnly = false }: { token: s
             <ul className="mg-games">
               {GAME_IDS.filter((g) => (counters.runs[g] ?? 0) > 0).map((g) => (
                 <li key={g}>
-                  {(GAME_NAMES as Record<string, string>)[g] ?? 'Pliage'} : {counters.runs[g]}
+                  {(GAME_NAMES as Record<string, string>)[g] ?? LOCAL_GAME_NAMES[g] ?? g} : {counters.runs[g]}
                 </li>
               ))}
             </ul>

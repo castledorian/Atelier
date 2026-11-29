@@ -14,6 +14,7 @@ import { Mailbox, PictureView } from './FacteurParts';
 import type { MailboxState } from './FacteurParts';
 import { WORDS } from '../game/facteur/words';
 import { Board, FoldStage } from './PliageParts';
+import { CarteGame } from '../game/carte/engine';
 import { blank, foldAll, preimage } from '../game/pliage/fold';
 import type { Step } from '../game/pliage/fold';
 
@@ -58,6 +59,12 @@ export default function PreviewWindow({ game, grade, onClose, onPlay }: { game: 
       const g = new LexiqueGame(canvas, sfx, { onOver: () => {} });
       g.setDemoSound(true);
       g.startDemo();
+      return () => g.destroy();
+    }
+    if (game === 'carte') {
+      const g = new CarteGame(canvas, sfx, { onOver: () => {}, onAnnounce: () => {} });
+      g.setOptions({ shake: false, demoSound: true });
+      g.startDemo('france', levelOf(grade));
       return () => g.destroy();
     }
     if (game === 'memory') {

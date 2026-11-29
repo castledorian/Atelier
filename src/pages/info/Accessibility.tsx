@@ -42,6 +42,10 @@ export function Accessibility({ onBack, onNav }: PageProps) {
             Pliage repose sur des figures à plier dans sa tête. Chaque case est un bouton utilisable au clavier (Tab, puis Entrée ou Espace), chaque trait de pliage aussi, et la figure est décrite ligne par ligne
             pour les lecteurs d’écran ; mais le raisonnement reste visuel.
           </li>
+          <li>
+            Le cartographe se joue sur une carte muette : il se joue entièrement au clavier (flèches pour le viseur, Maj pour viser finement, Entrée pour poser l’encre), la position du viseur est annoncée
+            par sa case du quadrillage, et chaque résultat est lu (distance et direction) ; mais situer un lieu reste une tâche visuelle.
+          </li>
           <li>Pas de réglage de police (dyslexie) ni de contraste maximal ; la taille du texte se règle dans chaque jeu.</li>
           <li>Glisser la plume (Course à l’encre) est plus simple au doigt ou à la souris ; des touches existent aussi.</li>
         </ul>

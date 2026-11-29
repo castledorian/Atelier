@@ -13,6 +13,7 @@ const BY_NAME: Record<string, GameKey> = {
   'Mots en orbite': 'lexique',
   'Le facteur': 'facteur',
   Pliage: 'pliage',
+  'Le cartographe': 'carte',
 };
 
 test('Présentation des jeux : les classes annoncées sont celles de AVAILABLE', () => {

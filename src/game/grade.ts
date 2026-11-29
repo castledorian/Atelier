@@ -4,7 +4,7 @@
  */
 
 export type Grade = 'cp' | 'ce1' | 'ce2' | 'cm1' | 'cm2';
-export type GameKey = 'typing' | 'math' | 'spelling' | 'memory' | 'lexique' | 'facteur' | 'pliage';
+export type GameKey = 'typing' | 'math' | 'spelling' | 'memory' | 'lexique' | 'facteur' | 'pliage' | 'carte';
 
 export const GRADES: Array<{ id: Grade; label: string; cycle: string }> = [
   { id: 'cp', label: 'CP', cycle: 'cycle 2' },
@@ -25,6 +25,7 @@ export const AVAILABLE: Record<GameKey, Grade[]> = {
   lexique: ['ce1', 'ce2', 'cm1', 'cm2'],
   facteur: ['cp'],
   pliage: ALL,
+  carte: ALL,
 };
 
 export const isGrade = (v: unknown): v is Grade => ALL.includes(v as Grade);
