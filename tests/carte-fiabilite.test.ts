@@ -107,7 +107,7 @@ test('Distances : les échelles des cartes sont justes (à 6 % près)', () => {
 });
 
 test('Orientation : le nord est en haut, l’ouest à gauche', () => {
-  const [lilleX, lilleY] = pt('france', 'lille');
+  const [, lilleY] = pt('france', 'lille');
   const [marsX, marsY] = pt('france', 'marseille');
   const [brestX] = pt('france', 'brest');
   const [strX] = pt('france', 'strasbourg');
