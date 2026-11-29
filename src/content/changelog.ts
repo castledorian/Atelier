@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.44',
+    date: '29 novembre 2026',
+    iso: '2026-11-29',
+    title: 'Pliage : une montée régulière du CP au CM2',
+    changes: [
+      { kind: 'better', text: 'Pliage suit maintenant l’âge : axes au milieu au CP et au CE1, axes décalés au CE2, diagonales et quarts de tour à partir du CM1, retournements au CM2.' },
+      { kind: 'better', text: 'Plie, tamponne, déplie : le nombre de gestes monte d’une classe à l’autre (environ 1,3 au CP, 1,9 au CE2, 3,0 au CM1, 3,5 au CM2) au lieu de sauter au CM2.' },
+    ],
+  },
+  {
     version: '1.43',
     date: '29 novembre 2026',
     iso: '2026-11-29',
