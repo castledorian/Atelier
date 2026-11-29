@@ -113,8 +113,9 @@ export const RULE_WEIGHT: Partial<Record<RuleId, number>> = { doublon: 0.7, jume
 /** Expert : on écrit soi-même la bonne orthographe (CM1 et CM2). Avant, Expert = quatre propositions et aucun indice. */
 export const isTyped = (diff: CourseDiff, level: Level): boolean => diff === 'expert' && (level === 'cm1' || level === 'cm2');
 
-/** Vies au départ : un cœur de plus au CE1 (la lecture demande déjà beaucoup d'attention) ; un de moins en Expert quand on ne tape pas la réponse (c'est ce qui le distingue du Standard). */
-export const hpFor = (diff: CourseDiff, level: Level): number => HP[diff] + (level === 'ce1' ? 1 : 0) - (diff === 'expert' && !isTyped(diff, level) ? 1 : 0);
+/** Vies au départ : un cœur de plus au CE1 (la lecture demande déjà beaucoup d'attention) ; un de moins en Expert quand on ne tape pas la réponse (c'est ce qui le distingue du Standard) ; le CE2 en Expert garde pourtant cinq cœurs, pour ne pas en avoir moins que le CM1. */
+export const hpFor = (diff: CourseDiff, level: Level): number =>
+  HP[diff] + (level === 'ce1' || (level === 'ce2' && diff === 'expert') ? 1 : 0) - (diff === 'expert' && !isTyped(diff, level) ? 1 : 0);
 
 export function shuffle<T>(list: readonly T[], r: Rng = Math.random): T[] {
   const a = [...list];

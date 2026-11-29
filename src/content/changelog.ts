@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.45',
+    date: '29 novembre 2026',
+    iso: '2026-11-29',
+    title: 'Chasse aux fautes : cœurs du CE2 en Expert',
+    changes: [
+      { kind: 'fix', text: 'Chasse aux fautes : en Expert, le CE2 avait moins de cœurs (4) que le CM1 et le CM2 (5). Il en a maintenant 5.' },
+    ],
+  },
+  {
     version: '1.44',
     date: '29 novembre 2026',
     iso: '2026-11-29',
