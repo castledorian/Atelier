@@ -59,8 +59,9 @@ export const TAMPON_TIERS: Record<Grade, TamponTier[]> = {
   cp: [T(4, 1), T(4, 1, 2), T(4, 2), T(6, 1)],
   ce1: [T(4, 2), T(6, 1), T(6, 1, 2), T(6, 2)],
   ce2: [T(6, 2), T(8, 2), T(6, 0, 1, { diag: 'one' }), T(8, 3)],
-  cm1: [T(8, 3), T(6, 0, 2, { diag: 'one' }), T(8, 2, 1, { turns: 1 }), T(8, 3, 1, { turns: 1 })],
-  cm2: [T(8, 3, 1, { turns: 1 }), T(8, 0, 1, { diag: 'two' }), T(8, 3, 1, { turns: 1, flips: 1 }), T(8, 3, 1, { turns: 2, flips: 1 })],
+  // chaque classe reprend en douceur (le premier palier est plus facile que le dernier de la classe d'avant), puis monte
+  cm1: [T(6, 2), T(6, 0, 2, { diag: 'one' }), T(8, 2, 1, { turns: 1 }), T(8, 3, 1, { turns: 1 })],
+  cm2: [T(8, 2, 1, { turns: 1 }), T(8, 0, 1, { diag: 'two' }), T(8, 3, 1, { turns: 1, flips: 1 }), T(8, 3, 1, { turns: 2, flips: 1 })],
 };
 
 /** Le bon pli. `axes` : où peut se trouver l'axe (au milieu, décalé, en diagonale) ; `trap` : part de feuilles sans aucun axe. */
@@ -93,14 +94,14 @@ export const PLI_TIERS: Record<Grade, PliTier[]> = {
   cm1: [
     { n: 6, axes: ['center', 'off', 'diag'], cells: [8, 14] },
     { n: 8, axes: ['center', 'off', 'diag'], cells: [10, 16] },
-    { n: 8, axes: ['off', 'diag'], cells: [10, 18], trap: 0.2 },
-    { n: 8, axes: ['center', 'off', 'diag'], cells: [12, 20], trap: 0.25 },
+    { n: 8, axes: ['off', 'diag'], cells: [10, 18], trap: 0.15 },
+    { n: 8, axes: ['center', 'off', 'diag'], cells: [12, 20], trap: 0.2 },
   ],
   cm2: [
-    { n: 8, axes: ['center', 'off', 'diag'], cells: [10, 18], trap: 0.2 },
-    { n: 8, axes: ['off', 'diag'], cells: [12, 20], trap: 0.3 },
-    { n: 8, axes: ['center', 'off', 'diag'], cells: [14, 22], trap: 0.35 },
-    { n: 8, axes: ['off', 'diag'], cells: [14, 24], trap: 0.4 },
+    { n: 8, axes: ['center', 'off', 'diag'], cells: [10, 18] },
+    { n: 8, axes: ['off', 'diag'], cells: [12, 20], trap: 0.15 },
+    { n: 8, axes: ['center', 'off', 'diag'], cells: [14, 22], trap: 0.25 },
+    { n: 8, axes: ['off', 'diag'], cells: [14, 24], trap: 0.3 },
   ],
 };
 
@@ -137,10 +138,10 @@ export const MIROIR_TIERS: Record<Grade, MirTier[]> = {
     { n: 8, axes: ['off', 'diag'], cells: [11, 16] },
   ],
   cm2: [
-    { n: 8, axes: ['center', 'off', 'diag'], cells: [10, 14] },
+    { n: 8, axes: ['center', 'off', 'diag'], cells: [9, 12] },
+    { n: 8, axes: ['off', 'diag'], cells: [10, 14] },
     { n: 8, axes: ['off', 'diag'], cells: [12, 16] },
     { n: 8, axes: ['off', 'diag'], cells: [14, 18] },
-    { n: 8, axes: ['off', 'diag'], cells: [16, 20] },
   ],
 };
 

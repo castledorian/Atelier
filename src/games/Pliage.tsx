@@ -76,6 +76,7 @@ export default function Pliage({ account, onHome }: Props) {
   const timer = useRef(0);
   const runs = useRef(0);
   const pending = useRef<Outcome | null>(null);
+  const guard = useRef(0);
   const [, setTick] = useState(0);
 
   const [step, setStep] = useState<Step>('prep');
@@ -84,7 +85,6 @@ export default function Pliage({ account, onHome }: Props) {
   const [aim, setAim] = useState<Line | null>(null);
   const [fold, setFold] = useState<{ line: Line; ok: boolean; run: number; slow: boolean } | null>(null);
   const [bad, setBad] = useState<Cell[]>([]);
-  const [showAxis, setShowAxis] = useState<Line | null>(null);
   const [say, setSay] = useState<{ text: string; ok: boolean | null }>({ text: '', ok: null });
   const [replay, setReplay] = useState(0);
   const [result, setResult] = useState<{ r: PResult; record: boolean; prev: number } | null>(null);
@@ -96,7 +96,13 @@ export default function Pliage({ account, onHome }: Props) {
     document.documentElement.dataset.comfort = settings.comfort ? 'on' : 'off';
     sfx.enabled = settings.sound;
   }, [settings, sfx]);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      window.clearTimeout(guard.current);
+    },
+    [],
+  );
 
   const change = (p: Partial<Settings>) =>
     setSettings((s) => {
@@ -113,13 +119,13 @@ export default function Pliage({ account, onHome }: Props) {
   /** Nouvelle feuille : tout remis à zéro ; le chronomètre démarre quand la feuille est prête. */
   const startRound = (g: PliageGame) => {
     window.clearTimeout(timer.current);
+    window.clearTimeout(guard.current);
     pending.current = null;
     setPicks(new Set());
     setReveal(false);
     setAim(null);
     setFold(null);
     setBad([]);
-    setShowAxis(null);
     setSay({ text: '', ok: null });
     setReplay((k) => k + 1);
     if (g.round.mode === 'tampon') setStep('prep');
@@ -145,6 +151,7 @@ export default function Pliage({ account, onHome }: Props) {
 
   const toMenu = useCallback(() => {
     window.clearTimeout(timer.current);
+    window.clearTimeout(guard.current);
     gameRef.current = null;
     setPhase('menu');
     setView('main');
@@ -189,6 +196,7 @@ export default function Pliage({ account, onHome }: Props) {
         pending.current = o;
         setFold({ line: r.axis, ok: true, run: ++runs.current, slow: false });
         setStep('fold');
+        guardFold(false);
       } else later(1500, advance);
     } else {
       sfx.play('error');
@@ -230,8 +238,10 @@ export default function Pliage({ account, onHome }: Props) {
       setStep('answer');
     } else {
       sfx.play('error');
-      setSay({ text: r.none ? 'Cette figure n’a aucun axe de symétrie.' : 'Les deux moitiés ne se recouvrent pas. Voici un pli qui marche.', ok: false });
-      setShowAxis(r.valid[0] ?? null);
+      setSay({ text: r.none ? 'Cette figure n’a aucun axe de symétrie.' : 'Les deux moitiés ne se recouvrent pas. Regarde un pli qui marche.', ok: false });
+      setBad([]);
+      const good = r.valid[0];
+      if (good) setFold({ line: good, ok: true, run: ++runs.current, slow: true });
       setStep('verdict');
     }
     setTick((t) => t + 1);
@@ -251,10 +261,18 @@ export default function Pliage({ account, onHome }: Props) {
     setAim(null);
     setFold({ line: l, ok: o.kind === 'ok', run: ++runs.current, slow: diff === 'apprenti' });
     setStep('fold');
+    guardFold(diff === 'apprenti');
     sfx.play('page');
   };
 
+  /** Si l'animation d'un pli ne se termine jamais (onglet en veille, poste très lent), la partie continue quand même. */
+  const guardFold = (slow: boolean) => {
+    window.clearTimeout(guard.current);
+    guard.current = window.setTimeout(() => onFoldEnd(), slow ? 3800 : 2900);
+  };
+
   const onFoldEnd = () => {
+    window.clearTimeout(guard.current);
     const g = gameRef.current;
     const o = pending.current;
     if (!g || !o) return;
@@ -331,7 +349,6 @@ export default function Pliage({ account, onHome }: Props) {
           aim={step === 'answer' ? aim : null}
           fold={fold}
           bad={bad}
-          axis={showAxis}
           disabled={!canTap}
           onAim={setAim}
           onLine={pickLine}
@@ -433,6 +450,11 @@ export default function Pliage({ account, onHome }: Props) {
                     </button>
                   )}
                 </>
+              )}
+              {step === 'verdict' && say.ok === false && r.mode === 'tampon' && (
+                <button type="button" className="btn btn-ghost" onClick={() => setReplay((k) => k + 1)}>
+                  <span aria-hidden="true">⟲</span> Revoir le pliage
+                </button>
               )}
               {step === 'verdict' && say.ok === false && (
                 <button type="button" className="btn btn-primary" autoFocus onClick={advance}>

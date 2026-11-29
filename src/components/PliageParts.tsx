@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactElement } from 'react';
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactElement } from 'react';
 import { keyOf, lineName, lineSeg, nearestLine, paperBoxes, stepShape } from '../game/pliage/fold';
 import type { Box, Cell, Ink, Line, Seg, Shape, Step } from '../game/pliage/fold';
 
@@ -119,6 +119,27 @@ export interface BoardProps {
   kind: 'tampon' | 'miroir' | 'pli';
 }
 
+/** Au clavier : les flèches passent d'une case à l'autre (en sautant les cases déjà dessinées). */
+function arrowFocus(e: ReactKeyboardEvent<HTMLDivElement>, n: number) {
+  const dir = e.key === 'ArrowLeft' ? [0, -1] : e.key === 'ArrowRight' ? [0, 1] : e.key === 'ArrowUp' ? [-1, 0] : e.key === 'ArrowDown' ? [1, 0] : null;
+  if (!dir) return;
+  const btns = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button'));
+  const at = btns.indexOf(document.activeElement as HTMLButtonElement);
+  if (at < 0) return;
+  e.preventDefault();
+  let r = Math.floor(at / n) + dir[0];
+  let c = (at % n) + dir[1];
+  while (r >= 0 && r < n && c >= 0 && c < n) {
+    const b = btns[r * n + c];
+    if (b && !b.disabled) {
+      b.focus();
+      return;
+    }
+    r += dir[0];
+    c += dir[1];
+  }
+}
+
 function Face({ p, moving }: { p: BoardProps; moving: boolean }) {
   const { n } = p;
   const badSet = useMemo(() => new Set((p.bad ?? []).map(keyOf)), [p.bad]);
@@ -155,7 +176,7 @@ function Face({ p, moving }: { p: BoardProps; moving: boolean }) {
       }
     }
   return (
-    <div className="plg-grid" data-kind={p.kind} aria-hidden={moving || undefined} style={{ ['--n' as string]: n } as CSSProperties}>
+    <div className="plg-grid" data-kind={p.kind} aria-hidden={moving || undefined} style={{ ['--n' as string]: n } as CSSProperties} onKeyDown={moving || p.mode !== 'cells' ? undefined : (e) => arrowFocus(e, n)}>
       {cells}
     </div>
   );
@@ -345,7 +366,7 @@ export function FoldStage({ n, steps, stamps, last, slow, captions, onDone }: Fo
   // les taches qui tombent ne bloquent jamais la partie non plus
   useEffect(() => {
     if (calm || i < steps.length) return;
-    const t = window.setTimeout(finish, 1500);
+    const t = window.setTimeout(finish, 2600);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i, steps.length, calm]);
@@ -388,8 +409,19 @@ export function FoldStage({ n, steps, stamps, last, slow, captions, onDone }: Fo
       </div>
     );
   } else {
+    // à la fin, on regarde la feuille de près : elle vient au centre et grossit (sinon 8 épaisseurs seraient minuscules sur un téléphone)
+    const zs = Math.min((n * 0.84) / box.w, (n * 0.84) / box.h, 2);
+    const zoom = zs >= 1.15;
+    const zoomStyle = zoom
+      ? ({
+          transformOrigin: `${((n / 2 - box.left) / box.w) * 100}% ${((n / 2 - box.top) / box.h) * 100}%`,
+          ['--zs' as string]: zs,
+          ['--zx' as string]: `${(zs * (n / 2 - (box.left + box.w / 2))) / box.w * 100}%`,
+          ['--zy' as string]: `${(zs * (n / 2 - (box.top + box.h / 2))) / box.h * 100}%`,
+        } as CSSProperties)
+      : null;
     paper = (
-      <div className="plg-paper" key="end" data-layers={layersOf(steps, steps.length)} style={boxStyle}>
+      <div className={zoom ? 'plg-paper plg-zoom' : 'plg-paper'} key="end" data-layers={layersOf(steps, steps.length)} style={{ ...boxStyle, ...zoomStyle }}>
         <span className="plg-sheet" style={{ clipPath: shapeClip }} />
         {stamps.map((s, k) => (
           <span

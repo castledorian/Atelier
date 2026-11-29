@@ -24,6 +24,19 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.43',
+    date: '29 novembre 2026',
+    iso: '2026-11-29',
+    title: 'Pliage : plus clair, plus progressif',
+    changes: [
+      { kind: 'better', text: 'Pliage : après un pli raté dans « Le bon pli », on voit se replier un pli qui marche, au lieu de deux explications mélangées.' },
+      { kind: 'better', text: 'Plie, tamponne, déplie : la feuille pliée vient au centre et grossit à la fin (lisible sur téléphone), et un bouton « Revoir le pliage » reste disponible après une erreur.' },
+      { kind: 'better', text: 'Les parties démarrent plus doucement en CM1 et en CM2 (au plus deux plis au départ), et les figures sans axe de symétrie sont plus rares et arrivent plus tard.' },
+      { kind: 'better', text: 'Au clavier, les flèches passent d’une case à l’autre dans Pliage.' },
+      { kind: 'fix', text: 'Pliage ne reste plus jamais bloqué si l’animation d’un pli ne se termine pas (poste lent, onglet en veille).' },
+    ],
+  },
+  {
     version: '1.42',
     date: '29 novembre 2026',
     iso: '2026-11-29',

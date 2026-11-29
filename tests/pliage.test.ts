@@ -519,3 +519,31 @@ test('La ligne visée : la plus proche du doigt, rien au milieu d’une case', (
   // les diagonales ne se visent pas au doigt
   assert.equal(nearestLine(1.5, 1.5, lines.filter((l) => l.t === 'd1' || l.t === 'd2')), null);
 });
+
+// ───────────── Progression (une partie monte doucement) ─────────────
+
+test('Le bon pli : aucune feuille « sans axe » avant le deuxième palier, et jamais plus d’une sur trois', () => {
+  for (const g of GRADE_IDS) {
+    const tiers = PLI_TIERS[g];
+    assert.equal(tiers[0].trap ?? 0, 0, `${g} : pas de piège dès la première feuille`);
+    for (const t of tiers) assert.ok((t.trap ?? 0) <= 0.3, `${g} : trop de feuilles sans axe`);
+  }
+});
+
+test('Plie, tamponne, déplie : le premier palier d’une classe n’est jamais plus dur que son dernier', () => {
+  const weight = (t: (typeof TAMPON_TIERS)['cp'][number]) => t.n + 3 * t.folds + 2 * (t.turns ?? 0) + 3 * (t.flips ?? 0) + (t.diag ? 6 : 0) + 2 * (t.stamps - 1);
+  for (const g of GRADE_IDS) {
+    const tiers = TAMPON_TIERS[g];
+    assert.ok(weight(tiers[0]) < weight(tiers[3]), `${g} : la partie doit monter`);
+  }
+  // et en CM2, on ne commence pas par trois plis, un quart de tour et un retournement
+  assert.ok((TAMPON_TIERS.cm2[0].folds ?? 0) <= 2);
+  assert.ok((TAMPON_TIERS.cm1[0].folds ?? 0) <= 2);
+});
+
+test('Le miroir : le nombre de cases à dessiner augmente d’un palier à l’autre', () => {
+  for (const g of GRADE_IDS) {
+    const t = MIROIR_TIERS[g];
+    for (let i = 1; i < t.length; i++) assert.ok(t[i].cells[1] >= t[i - 1].cells[1], `${g} : palier ${i}`);
+  }
+});

@@ -416,6 +416,23 @@ button.plg-cell {
 .plg-blot.is-set {
   animation: none;
 }
+.plg-zoom {
+  animation: plg-zoom 0.45s ease-in-out 0.1s both;
+}
+.plg-zoom .plg-blot {
+  animation-delay: calc(var(--d, 0s) + 0.55s);
+}
+.plg-zoom .plg-blot.is-set {
+  animation: none;
+}
+@keyframes plg-zoom {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate(var(--zx), var(--zy)) scale(var(--zs));
+  }
+}
 @keyframes plg-drop {
   0% {
     transform: translate(-50%, -420%) scale(0.35);
@@ -526,6 +543,7 @@ button.plg-cell {
 @media (prefers-reduced-motion: reduce) {
   .plg-flap,
   .plg-turn,
+  .plg-zoom,
   .plg-moving,
   .plg-blot,
   .plg-cell[data-state],
