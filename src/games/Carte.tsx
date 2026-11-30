@@ -380,7 +380,7 @@ export default function Carte({ account, onHome }: Props) {
               <BackButton onClick={onHome} />
             </div>
             <p className="eyebrow">Géographie · {gradeLabel(grade)}</p>
-            <StampTitle id="game-title" label="Le cartographe" lines={[{ text: 'CARTOGRAPHE' }]} />
+            <StampTitle id="game-title" beta label="Le cartographe" lines={[{ text: 'CARTOGRAPHE' }]} />
             <div className="rule" aria-hidden="true" />
             <p className="tagline menu-opt">Une goutte d’encre, un lieu&nbsp;: vise juste, et vite&nbsp;!</p>
             <div className="tools" data-n="4" role="group" aria-label="Plus d’options">

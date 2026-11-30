@@ -1,6 +1,7 @@
 import { GOUTTE_ON } from '../game/goutte/store';
 import GoutteNook from '../components/GoutteNook';
 import { useEffect, useState } from 'react';
+import { BetaBadge } from '../components/MenuParts';
 import { Frame } from './Frame';
 import { SiteFooter } from './Info';
 import type { InfoView } from './Info';
@@ -43,15 +44,15 @@ interface HomeProps {
 type GameId = HomeProps['onPlay'] extends (g: infer G) => void ? G : never;
 
 /** Les cartes de l'accueil, dans l'ordre d'affichage (seuls les jeux du niveau choisi apparaissent). */
-const CARDS: { id: GameId & PreviewGame; tag: string; name: string; text: string; stamps?: () => number }[] = [
+const CARDS: { id: GameId & PreviewGame; tag: string; name: string; text: string; stamps?: () => number; beta?: boolean }[] = [
   { id: 'typing', tag: 'Clavier', name: 'Frappe\u00a0!', text: 'Tape les mots avant que l’encre n’atteigne la marge.', stamps: loadTypingStamps },
   { id: 'math', tag: 'Maths', name: 'Course à l’encre', text: 'Choisis la bonne réponse et fuis la tache d’encre !', stamps: loadCourseStamps },
   { id: 'spelling', tag: 'Orthographe', name: 'Chasse aux fautes', text: 'Trouve la faute dans la phrase, puis corrige-la.' },
-  { id: 'facteur', tag: 'Lecture', name: 'Le facteur', text: 'Range chaque colis dans la boîte qui porte son mot.' },
+  { id: 'facteur', tag: 'Lecture', name: 'Le facteur', text: 'Range chaque colis dans la boîte qui porte son mot.', beta: true },
   { id: 'lexique', tag: 'Vocabulaire', name: 'Mots en orbite', text: 'Relie le mot du centre à son synonyme, son contraire ou sa famille.' },
   { id: 'memory', tag: 'Mémoire', name: 'Mémoire d’encre', text: 'Retiens les taches qui s’allument, puis refais la suite.' },
-  { id: 'pliage', tag: 'Géométrie', name: 'Pliage', text: 'Plie, tamponne, déplie : où sera l’encre ?' },
-  { id: 'carte', tag: 'Géographie', name: 'Le cartographe', text: 'Pose ta goutte d’encre sur le bon endroit de la carte.' },
+  { id: 'pliage', tag: 'Géométrie', name: 'Pliage', text: 'Plie, tamponne, déplie : où sera l’encre ?', beta: true },
+  { id: 'carte', tag: 'Géographie', name: 'Le cartographe', text: 'Pose ta goutte d’encre sur le bon endroit de la carte.', beta: true },
 ];
 
 export default function Home({ student, teacher, onPlay, onSessions, onLogin, onDashboard, onAdmin, onCave, onGoutte, onInfo, onLogout, install }: HomeProps) {
@@ -200,7 +201,7 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
           <ul className="intro-games" aria-label="Les jeux d’Atelier">
             {GAMES.map((g) => (
               <li key={g.name}>
-                <strong>{g.name}</strong> <span className="about-tag">{g.tag} · {g.grades}</span>
+                <strong>{g.name}</strong>{g.beta && <BetaBadge />} <span className="about-tag">{g.tag} · {g.grades}</span>
                 <span className="intro-text">{g.short}</span>
               </li>
             ))}
@@ -216,7 +217,10 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
             <li key={c.id} className="hm-item">
               <button type="button" className="hm-card" onClick={() => onPlay(c.id)}>
                 <span className="hm-tag">{c.tag}</span>
-                <span className="hm-name">{c.name}</span>
+                <span className="hm-name">
+                  {c.name}
+                  {c.beta && <BetaBadge />}
+                </span>
                 <span className="hm-text">{c.text}</span>
                 {stamps > 0 && (
                   <span className="hm-stamps" role="img" aria-label={`Tampons : ${stamps} sur 6`}>

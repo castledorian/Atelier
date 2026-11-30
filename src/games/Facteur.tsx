@@ -559,7 +559,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
                   <BackButton onClick={onHome} />
                 </div>
                 <p className="eyebrow">Lecture · {gradeLabel(grade ?? 'cp')}</p>
-                <StampTitle id="game-title" label="Le facteur" lines={[{ text: 'FACTEUR', ribbon: 'LE' }]} />
+                <StampTitle id="game-title" beta label="Le facteur" lines={[{ text: 'FACTEUR', ribbon: 'LE' }]} />
                 <div className="rule" aria-hidden="true" />
                 <p className="tagline menu-opt">Range chaque colis dans la bonne boîte&nbsp;!</p>
                 <div className="tools" data-n="4" role="group" aria-label="Plus d’options">

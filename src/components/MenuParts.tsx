@@ -35,10 +35,20 @@ export function SettingsRow({ settings, onChange, shake = false }: { settings: S
 }
 
 /** Un titre animé : chaque lettre est « tamponnée » l'une après l'autre (les lettres sont cachées aux lecteurs d'écran, `label` les remplace). */
-export function StampTitle({ id, label, lines }: { id: string; label: string; lines: Array<{ text: string; ribbon?: string }> }) {
+/** Pastille « Bêta » : le jeu est jouable mais pas terminé. */
+export function BetaBadge({ className = '' }: { className?: string }) {
+  return (
+    <span className={`beta-badge ${className}`.trim()} title="Jeu en cours de finition">
+      Bêta
+    </span>
+  );
+}
+
+export function StampTitle({ id, label, lines, beta }: { id: string; label: string; lines: Array<{ text: string; ribbon?: string }>; beta?: boolean }) {
   let at = 80;
   return (
-    <h1 id={id} className="title title-2l" aria-label={label}>
+    <>
+    <h1 id={id} className="title title-2l" aria-label={beta ? `${label} (bêta)` : label}>
       {lines.map((line, li) => (
         <Fragment key={li}>
           <span className="tl" aria-hidden="true">
@@ -58,6 +68,9 @@ export function StampTitle({ id, label, lines }: { id: string; label: string; li
           </span>{' '}
         </Fragment>
       ))}
+      {beta && <BetaBadge className="beta-title" />}
     </h1>
+    {beta && <p className="beta-note">Version bêta : le jeu est jouable, mais encore en cours de finition.</p>}
+    </>
   );
 }

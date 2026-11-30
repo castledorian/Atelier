@@ -304,3 +304,35 @@
     animation: none;
   }
 }
+
+/* Pastille « Bêta » : jeu jouable mais pas terminé */
+.beta-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px 2px;
+  border: 1.5px solid var(--color-ribbon);
+  border-radius: 3px;
+  color: var(--color-ribbon);
+  background: var(--color-paper-hi);
+  font-family: var(--font-display, 'Special Elite', 'Courier New', monospace);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  vertical-align: middle;
+  transform: rotate(-3deg);
+}
+.beta-title {
+  display: block;
+  width: max-content;
+  margin: 6px auto 0;
+  font-size: 15px;
+}
+.beta-note {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.3;
+  color: rgba(27, 25, 21, 0.8);
+}

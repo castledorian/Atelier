@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.50',
+    date: '30 novembre 2026',
+    iso: '2026-11-30',
+    title: 'Pastille « Bêta » sur les jeux en cours de finition',
+    changes: [
+      { kind: 'new', text: 'Le facteur, Pliage et Le cartographe portent une pastille « Bêta » sur l’accueil, dans la liste des jeux et sur leur écran titre : ils sont jouables, mais on les peaufine encore.' },
+    ],
+  },
+  {
     version: '1.49',
     date: '30 novembre 2026',
     iso: '2026-11-30',

@@ -679,7 +679,7 @@ export default function Pliage({ account, onHome }: Props) {
                   <BackButton onClick={onHome} />
                 </div>
                 <p className="eyebrow">Géométrie · {gradeLabel(grade)}</p>
-                <StampTitle id="game-title" label="Pliage" lines={[{ text: 'PLIAGE' }]} />
+                <StampTitle id="game-title" beta label="Pliage" lines={[{ text: 'PLIAGE' }]} />
                 <div className="rule" aria-hidden="true" />
                 <p className="tagline menu-opt">Plie, tamponne, déplie : où sera l’encre&nbsp;?</p>
                 <div className="tools" data-n="4" role="group" aria-label="Plus d’options">
