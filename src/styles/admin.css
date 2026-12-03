@@ -55,7 +55,7 @@
   left: 0;
   right: 0;
   text-align: center;
-  font-size: 12px;
+  font-size: 14px;
 }
 .adm-games {
   margin: 26px 0 0;
@@ -141,7 +141,7 @@
   font-weight: 400;
 }
 .adm-gap {
-  font-size: 13px;
+  font-size: 14px;
   color: rgba(27, 25, 21, 0.78);
 }
 .adm-block {

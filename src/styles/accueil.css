@@ -22,7 +22,7 @@
   border: 2px solid var(--color-ink);
 }
 .hm-brand .eyebrow {
-  font-size: 13px;
+  font-size: 14px;
 }
 .hm-brand .title,
 .page .hm-brand .title {
@@ -40,7 +40,7 @@
   font-size: 16px;
 }
 .hm-head .acct-link {
-  min-height: 32px;
+  min-height: 44px;
   margin-top: 2px;
   white-space: nowrap;
 }
@@ -315,7 +315,7 @@
   color: var(--color-ribbon);
   background: var(--color-paper-hi);
   font-family: var(--font-display, 'Special Elite', 'Courier New', monospace);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
   letter-spacing: 0.08em;
   line-height: 1.3;

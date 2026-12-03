@@ -24,6 +24,18 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.51',
+    date: '3 décembre 2026',
+    iso: '2026-12-03',
+    title: 'Texte plus lisible et déclaration d’accessibilité exacte',
+    changes: [
+      { kind: 'better', text: 'Le texte des pages (accueil, informations, espaces enseignant et administration) fait au moins 14 px : étiquettes, légendes, pied de page, pastilles.' },
+      { kind: 'better', text: 'Le bouton « Se déconnecter » et le volet « Niveau » passent à 44 px ; au doigt, les titres de colonnes, les noms d’élèves et les volets de l’espace enseignant aussi.' },
+      { kind: 'fix', text: 'La description du site annonce huit jeux au lieu de six.' },
+      { kind: 'fix', text: 'La page « Accessibilité » dit désormais précisément ce qui est en place, avec ses exceptions (tableaux compacts à la souris, petites étiquettes dans les jeux).' },
+    ],
+  },
+  {
     version: '1.50',
     date: '30 novembre 2026',
     iso: '2026-11-30',

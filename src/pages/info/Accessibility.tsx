@@ -14,8 +14,8 @@ export function Accessibility({ onBack, onNav }: PageProps) {
     >
       <Facts
         items={[
-          { big: '14 px', small: 'texte minimal' },
-          { big: '44 px', small: 'boutons minimaux' },
+          { big: '14 px', small: 'texte des pages' },
+          { big: '44 px', small: 'cibles au doigt' },
           { big: 'Clavier', small: 'menus et boutons' },
         ]}
       />
@@ -47,6 +47,14 @@ export function Accessibility({ onBack, onNav }: PageProps) {
             par sa case du quadrillage, et chaque résultat est lu (distance et direction) ; mais situer un lieu reste une tâche visuelle.
           </li>
           <li>Pas de réglage de police (dyslexie) ni de contraste maximal ; la taille du texte se règle dans chaque jeu.</li>
+          <li>
+            Les boutons font 44 px au doigt (tablette, téléphone). À la souris, les tableaux de l’espace enseignant sont plus compacts (de 30 à 37 px environ) pour montrer plus d’élèves à la fois. Les liens placés dans une phrase
+            gardent la taille du texte.
+          </li>
+          <li>
+            Le texte des pages (accueil, informations, espaces enseignant et administration) fait au moins 14 px. Dans les jeux, la taille s’adapte à l’écran ; quelques étiquettes secondaires (compteurs, dates,
+            légendes de graphiques) y restent plus petites.
+          </li>
           <li>Glisser la plume (Course à l’encre) est plus simple au doigt ou à la souris ; des touches existent aussi.</li>
         </ul>
       </Section>
@@ -58,7 +66,7 @@ export function Accessibility({ onBack, onNav }: PageProps) {
           </button>{' '}
           en précisant l’appareil, le navigateur et l’aide technique utilisée.
         </p>
-        <p className="text-[14px] text-ink/70">Déclaration établie le {LEGAL.updated}.</p>
+        <p className="text-[14px] text-ink/70">Déclaration établie le {LEGAL.updated}, mise à jour le 3 décembre 2026.</p>
       </Section>
     </Page>
   );

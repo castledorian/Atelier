@@ -128,7 +128,7 @@
   background: var(--color-paper-hi);
 }
 .u-stat-label {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -143,7 +143,7 @@
 }
 .u-stat-hint {
   margin-top: 2px;
-  font-size: 13px;
+  font-size: 14px;
   opacity: 0.8;
 }
 .u-cols {
@@ -169,11 +169,11 @@
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   border: 2px solid currentColor;
   border-radius: 50%;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1;
 }
 .u-t-good,
@@ -431,7 +431,7 @@
   flex-wrap: wrap;
   gap: 4px 16px;
   margin-top: 6px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .u-key {
   display: inline-block;
@@ -511,7 +511,7 @@
   vertical-align: top;
 }
 .u-tbl th {
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -533,7 +533,7 @@
   align-items: center;
   height: 100%;
   gap: 4px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .u-week-bar {
   width: 100%;
@@ -558,7 +558,7 @@
 }
 .u-recent li .u-dim {
   grid-column: 1 / -1;
-  font-size: 13px;
+  font-size: 14px;
 }
 .u-tag {
   justify-self: start;
@@ -566,7 +566,7 @@
   grid-column: 1;
   padding: 0 8px;
   border: 2px solid var(--color-ink);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -599,7 +599,7 @@
   background: var(--color-paper-hi);
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1;
   vertical-align: middle;
   text-transform: none;
@@ -642,7 +642,7 @@
 /* petite ligne sous une valeur de tableau (ex. le jeu concerné) */
 .u-cell-sub {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   opacity: 0.8;
   white-space: nowrap;
 }
@@ -1014,5 +1014,20 @@
 @media print {
   .update-banner {
     display: none;
+  }
+}
+
+/* Au doigt (tablette, téléphone) : titres de colonnes triables, noms d'élèves et volets repliables gardent 44 px.
+   À la souris, les tableaux restent compacts (plus d'élèves visibles d'un coup). Placé en dernier pour l'emporter sur les règles ci-dessus. */
+@media (pointer: coarse) {
+  .th-sort,
+  .u-name,
+  .fold > summary {
+    min-height: 44px;
+  }
+  .th-sort,
+  .u-name {
+    display: inline-flex;
+    align-items: center;
   }
 }
