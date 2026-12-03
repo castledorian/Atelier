@@ -24,6 +24,18 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.52',
+    date: '3 décembre 2026',
+    iso: '2026-12-03',
+    title: 'Le bouton « Retour » fonctionne, un titre par écran',
+    changes: [
+      { kind: 'fix', text: 'Le bouton « Retour » du navigateur et le geste de retour d’Android ramènent à l’écran précédent (jeu → accueil, page d’information → accueil…) au lieu de quitter le site.' },
+      { kind: 'better', text: 'Le titre de l’onglet change à chaque écran (« Frappe ! — Atelier », « Accessibilité — Atelier »…).' },
+      { kind: 'better', text: 'À chaque changement d’écran, le focus va sur le titre : un lecteur d’écran l’annonce et la navigation au clavier repart d’en haut.' },
+      { kind: 'better', text: 'Les petites étiquettes « SCORE », « PAGE » et « VAGUE » des jeux sont plus grandes.' },
+    ],
+  },
+  {
     version: '1.51',
     date: '3 décembre 2026',
     iso: '2026-12-03',

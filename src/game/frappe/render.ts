@@ -496,7 +496,7 @@ export abstract class GameRender extends GameBase {
     c.textAlign = 'left';
     c.textBaseline = 'alphabetic';
     c.fillStyle = 'rgba(27,25,21,.62)';
-    c.font = `10px ${this.fDisp}`;
+    c.font = `12px ${this.fDisp}`;
     c.fillText('SCORE', 14, cp ? 13 : 18);
     const sp = 1 + this.scorePunch * 0.22;
     const sSize = cp ? 21 : 28;
@@ -532,7 +532,7 @@ export abstract class GameRender extends GameBase {
     }
     c.textAlign = 'right';
     c.fillStyle = INK;
-    c.font = `${cp ? 12 : 13}px ${this.fDisp}`;
+    c.font = `${cp ? 13 : 14}px ${this.fDisp}`;
     c.fillText(`VAGUE ${this.wave}`, right, cp ? 36 : 46);
   }
 }

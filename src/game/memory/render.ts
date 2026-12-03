@@ -289,7 +289,7 @@ export abstract class MemoryRender extends MemoryBase {
     const midValue = suite ? String(len) : page;
     const label = (txt: string, x: number, y: number, al: CanvasTextAlign) => {
       c.textAlign = al;
-      c.font = `${Math.round(clamp(hudH * 0.2, 9, 11))}px ${F_DISP}`;
+      c.font = `${Math.round(clamp(hudH * 0.22, 12, 13))}px ${F_DISP}`;
       c.fillStyle = 'rgba(27,25,21,0.62)';
       c.fillText(txt, x, y);
     };

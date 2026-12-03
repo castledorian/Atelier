@@ -18,6 +18,10 @@ body {
   outline: 3px solid var(--color-ribbon);
   outline-offset: 3px;
 }
+/* titre d'écran : il reçoit le focus par programme à chaque changement d'écran (Shell.tsx), ce n'est pas un contrôle : pas de contour */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
 
 /* ───────── Mise en page : une feuille posée sur un bureau ───────── */
 

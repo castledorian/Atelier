@@ -24,7 +24,8 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import Sessions from './pages/Sessions';
 import { About, Accessibility, Contact, Credits, News, isInfoView } from './pages/Info';
-import type { InfoView } from './pages/Info';
+import { allowedView, historyStep, isGameView, readNavState, viewTitle } from './nav';
+import type { NavState, View } from './nav';
 import Privacy from './pages/Privacy';
 import { armPageSound, turnPage } from './game/pageTurn';
 import { isAdmin } from './server/admin';
@@ -33,8 +34,6 @@ import { loadStudent, saveStudent, studentLogout } from './server/student';
 import { loadTeacher, saveTeacher, signOut, takeAuthHash } from './server/teacher';
 import type { TeacherSession } from './server/teacher';
 import type { SessionInfo, StudentAccount } from './server/types';
-
-type View = 'home' | 'login' | 'dashboard' | 'admin' | 'cave' | 'goutte' | InfoView | 'sessions' | 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur' | 'pliage' | 'carte';
 
 // Lien reçu par email (confirmation d'inscription / mot de passe oublié) : lu une seule fois, au chargement de la page.
 const ARRIVAL = serverEnabled() ? takeAuthHash() : null;
@@ -82,6 +81,54 @@ function Pages() {
     if (lastView.current === view) return;
     lastView.current = view;
     turnPage();
+  }, [view]);
+
+  // Historique du navigateur : un écran = une entrée, pour que « Retour » (navigateur, geste d'Android) revienne à l'écran
+  // précédent au lieu de quitter le site (règles et tests dans nav.ts).
+  const who = { teacher: teacher !== null, student: student !== null, admin };
+  const whoRef = useRef(who);
+  whoRef.current = who;
+  const historyBooted = useRef(false);
+  useEffect(() => {
+    const step = historyStep(!historyBooted.current, history.state, view);
+    historyBooted.current = true;
+    const entry: NavState = { atelier: true, view };
+    if (step === 'replace') history.replaceState(entry, '');
+    else if (step === 'push') history.pushState(entry, '');
+  }, [view]);
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const next = allowedView(readNavState(e.state) ?? 'home', whoRef.current);
+      if (!isGameView(next)) setActive(null);
+      setView(next);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  // Titre de l'onglet propre à chaque écran (la grotte gère le sien : son titre change avec la partie).
+  const shownView = allowedView(view, who);
+  useEffect(() => {
+    if (shownView !== 'cave') document.title = viewTitle(shownView);
+  }, [shownView]);
+
+  // À chaque changement d'écran, le focus va sur le titre : un lecteur d'écran l'annonce, le clavier repart d'en haut
+  // (sans voler le focus d'un bouton que l'écran a déjà pris, comme « Commencer », et sans rien faire au premier affichage).
+  const focusReady = useRef(false);
+  useEffect(() => {
+    if (!focusReady.current) {
+      focusReady.current = true;
+      return;
+    }
+    const id = window.requestAnimationFrame(() => {
+      const now = document.activeElement;
+      if (now && now !== document.body && now !== document.documentElement) return;
+      const title = document.querySelector<HTMLElement>('main h1, h1');
+      if (!title) return;
+      if (!title.hasAttribute('tabindex')) title.setAttribute('tabindex', '-1');
+      title.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(id);
   }, [view]);
 
   const install = useInstall();
