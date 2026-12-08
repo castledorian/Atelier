@@ -1,3 +1,4 @@
+import { firstStepByLabel } from '../game/classAdvice';
 import { useEffect, useMemo, useState } from 'react';
 import { Bar, Card, LineChart, Pill, Stat, WeekBars } from '../components/ui';
 import type { ChartPoint, Tone } from '../components/ui';
@@ -172,6 +173,12 @@ export default function StudentProfile({ id, name, onBack, act, onScreen }: { id
                         {w.wrong} ratés sur {w.shown} posés
                         {Object.keys(w.picks).length ? ` · réponses choisies : ${picksText(w.picks, 2)}` : ''}
                       </span>
+                      {firstStepByLabel(w.game, w.label) && (
+                        <span className="text-[15px]">
+                          <strong>Pour l’aider : </strong>
+                          {firstStepByLabel(w.game, w.label)}
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>

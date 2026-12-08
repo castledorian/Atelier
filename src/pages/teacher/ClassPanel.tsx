@@ -14,6 +14,7 @@ import { classIsActive, flagOf, hardestOf, STATUS_ORDER, statusOf } from '../../
 import type { Status } from '../../game/studentView';
 import { WeakPoints } from '../../components/WeakPoints';
 import { ClassErrors } from '../../components/ClassErrors';
+import { TopErrors } from '../../components/TopErrors';
 import type { Flag } from '../../game/studentView';
 import { endOfYearReminder, RETENTION_MONTHS } from '../../server/retention';
 import { SortTh, useSort, useSorted } from '../../components/SortTable';
@@ -334,6 +335,7 @@ export function ClassPanel({
               )}
               {classErr && (
                 <>
+                  <TopErrors rows={classErr} classSize={rows.length} />
                   <ClassErrors rows={classErr} />
                   <WeakPoints
                     rows={classErr.filter((r) => r.kind === 'item')}

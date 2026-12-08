@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.54',
+    date: '8 décembre 2026',
+    iso: '2026-12-08',
+    title: 'Espace enseignant : l’erreur n°1 de la classe et comment aider',
+    changes: [
+      { kind: 'new', text: 'Espace enseignant : une carte « Erreur n°1 de la classe » en calcul et en orthographe. Elle donne le type d’exercice qui pèse le plus, la part des erreurs, le nombre d’élèves concernés, ce qu’ils répondent à la place, l’exemple le plus raté, et trois gestes pour les aider en classe.' },
+      { kind: 'new', text: 'Fiche d’un élève : sous chaque point à retravailler, une ligne « Pour l’aider » avec le premier geste conseillé.' },
+      { kind: 'better', text: 'Il faut au moins 5 erreurs avant de désigner une erreur n°1 : aucune conclusion sur trop peu de données.' },
+    ],
+  },
+  {
     version: '1.53',
     date: '8 décembre 2026',
     iso: '2026-12-08',
