@@ -359,6 +359,9 @@ export interface CarteResult {
   bestStreak: number;
   avgSeconds: number;
   missed: Missed[];
+  /** identifiants des lieux ratés / trouvés (pour la révision locale) */
+  missedIds: string[];
+  foundIds: string[];
   time: number;
 }
 
@@ -397,6 +400,8 @@ export class CarteRun {
   private review: Tiered[] = [];
   private missed: Missed[] = [];
   private secs: number[] = [];
+  private foundIds: string[] = [];
+  private missedIds: string[] = [];
   private t0: number;
 
   constructor(
@@ -405,11 +410,14 @@ export class CarteRun {
     readonly diff: Diff,
     private rng: () => number = Math.random,
     now = 0,
+    reviewIds: readonly string[] = [],
   ) {
     this.pool = placesFor(scene, grade);
     if (this.pool.length === 0) throw new Error(`aucun lieu : ${scene} ${grade}`);
     this.lives = C_TUNE[diff].lives;
     this.t0 = now;
+    // lieux ratés lors de parties précédentes : ils reviennent en premier
+    this.review = reviewIds.map((id) => this.pool.find((p) => p.id === id)).filter((p): p is Tiered => !!p);
   }
 
   get over(): boolean {
@@ -483,6 +491,7 @@ export class CarteRun {
       if (j.acc >= 0.8) this.streak++;
       this.bestStreak = Math.max(this.bestStreak, this.streak);
       this.found.push(p);
+      this.foundIds.push(p.id);
       this.secs.push(seconds);
     } else {
       this.wrong++;
@@ -490,6 +499,7 @@ export class CarteRun {
       this.lives--;
       this.streak = streakAfterLoss(this.streak, this.diff);
       if (!this.review.includes(p)) this.review.push(p);
+      if (!this.missedIds.includes(p.id)) this.missedIds.push(p.id);
       if (!this.missed.some((m) => m.name === p.name)) this.missed.push({ name: p.name, kind: p.kind, dir, km });
     }
     this.pos++;
@@ -518,6 +528,8 @@ export class CarteRun {
       bestStreak: this.bestStreak,
       avgSeconds: this.secs.length ? this.secs.reduce((a, b) => a + b, 0) / this.secs.length : 0,
       missed: this.missed,
+      missedIds: this.missedIds,
+      foundIds: this.foundIds,
       time: Math.max(0, (now - this.t0) / 1000),
     };
   }

@@ -13,6 +13,7 @@ import type { SceneId } from '../game/carte/geo';
 import { KIND_LABEL, SCENE_INFO, scenesFor } from '../game/carte/places';
 import { C_DIFFS, cBoard } from '../game/carte/rules';
 import type { CarteResult } from '../game/carte/rules';
+import { noteCarteReview } from '../game/carte/review';
 import { addCScore, bestC, clearCScores, loadCPrefs, loadCScores, saveCPrefs } from '../game/carte/scores';
 import type { CScore } from '../game/carte/scores';
 import { effectiveGrade, gradeLabel, levelOf } from '../game/grade';
@@ -128,6 +129,7 @@ export default function Carte({ account, onHome }: Props) {
     const before = loadCScores(board);
     const record = r.score > 0 && (before.length === 0 || r.score > before[0].score);
     const rank = r.score > 0 ? addCScore(board, { id, name, score: r.score, waves: r.waves, date: Date.now() }).rank : -1;
+    noteCarteReview(r.missedIds, r.foundIds);
     if (r.correct + r.wrong > 0) {
       addLog('carte', { t: Date.now(), ok: r.correct, err: r.wrong, score: r.score, board });
       feedBoss(r.correct, r.wrong);

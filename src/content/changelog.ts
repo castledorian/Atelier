@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.53',
+    date: '8 décembre 2026',
+    iso: '2026-12-08',
+    title: 'Cartographe : cartes plus grandes, validation plus propre, lieux à revoir',
+    changes: [
+      { kind: 'fix', text: 'Cartographe : sur téléphone et tablette en hauteur, la carte démarre agrandie (jusqu’à 1,5 fois) au lieu de rester minuscule ; le bouton « − » permet de tout revoir. Sur ordinateur et TBI en largeur, rien ne change.' },
+      { kind: 'fix', text: 'Cartographe : quand la réponse est juste, la zone verte n’est plus un tracé qui traverse toute la carte, mais une lueur locale qui s’efface autour du lieu. Le nom s’affiche près de ton appui.' },
+      { kind: 'new', text: 'Cartographe : les lieux ratés reviennent en premier à la partie suivante (et sortent de la liste quand tu les retrouves). Ils restent sur ton appareil, rien n’est envoyé.' },
+    ],
+  },
+  {
     version: '1.52',
     date: '3 décembre 2026',
     iso: '2026-12-03',

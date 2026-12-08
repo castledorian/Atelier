@@ -6,6 +6,8 @@ import { FEATS, SCENES } from './geo';
 import type { SceneId } from './geo';
 import { KIND_LABEL, isWater, placesFor } from './places';
 import type { Tiered } from './places';
+import { reviewIds } from './review';
+import { glowRadius, startZoom } from './layout';
 import { C_TUNE, CarteRun, GRADE_TEXT, labelPoint, placeRings } from './rules';
 import type { CarteResult, Outcome } from './rules';
 
@@ -134,6 +136,10 @@ export class CarteGame {
   private tCamX = 0;
   private tCamY = 0;
   private zoomMax = 4;
+  /** zoom au début d'une partie : plus grand que 1 sur un écran en hauteur, pour employer toute la place */
+  private homeZoom = 1;
+  /** instant (horloge de jeu) où la correction a commencé : sert à l'animation de la bonne réponse */
+  private revealAt = 0;
   private saved: { z: number; x: number; y: number } | null = null;
   private ptrs = new Map<number, { x: number; y: number }>();
   private gesture: { d0: number; z0: number; ax: number; ay: number } | null = null;
@@ -226,7 +232,7 @@ export class CarteGame {
     this.mode = 'play';
     this.paused = false;
     this.gt = 0;
-    this.run = new CarteRun(scene, grade, diff, Math.random, 0);
+    this.run = new CarteRun(scene, grade, diff, Math.random, 0, reviewIds(scene));
     this.splats = [];
     this.parts = [];
     this.pops = [];
@@ -238,7 +244,7 @@ export class CarteGame {
     this.ptrs.clear();
     this.gesture = null;
     this.gestureUsed = false;
-    this.zoom = this.tZoom = 1;
+    this.zoom = this.tZoom = this.homeZoom;
     this.camX = this.tCamX = SCENES[scene].w / 2;
     this.camY = this.tCamY = SCENES[scene].h / 2;
     this.saved = null;
@@ -512,6 +518,7 @@ export class CarteGame {
     if (!run || this.state !== 'ask') return;
     const o = mx === null || my === null ? run.answer(null, null, this.gt) : run.answer(mx, my, this.gt, 1 / this.s);
     this.outcome = o;
+    this.revealAt = this.gt;
     this.state = 'reveal';
     if (mx !== null && my !== null) this.splash(mx, my, o);
     else {
@@ -771,6 +778,7 @@ export class CarteGame {
     const g = SCENES[this.scene];
     this.fitS = Math.max(0.05, Math.min(this.vw / g.w, this.vh / g.h));
     this.zoomMax = clamp(Math.round(((3.2 * this.ui) / this.fitS) * 2) / 2, 3, 8);
+    this.homeZoom = startZoom(this.vw, this.vh, g.w, g.h, this.zoomMax);
     this.zoom = clamp(this.zoom, 1, this.zoomMax);
     this.tZoom = clamp(this.tZoom, 1, this.zoomMax);
     this.place();
@@ -1236,19 +1244,31 @@ export class CarteGame {
       const pulse = 0.65 + 0.35 * Math.sin(this.gt / 120);
       const { kind } = placeRings(o.place);
       const col = o.grade === 'miss' ? RED : GREEN;
+      // Bonne réponse : seule une tache autour de l'appui est surlignée, elle s'étale puis s'estompe (rien ne traverse la carte).
+      // Mauvaise réponse : le lieu est montré en entier, en rouge, pour qu'on voie où il se trouve.
+      const ok = o.grade !== 'miss';
+      const reach = glowRadius(this.reduced ? 1 : (this.gt - this.revealAt) / 340, uh) / s;
+      const soft = (rgb: string, a: number): CanvasGradient | string => {
+        if (!ok) return `rgba(${rgb},${a})`;
+        const g = c.createRadialGradient(o.nx, o.ny, 0, o.nx, o.ny, Math.max(reach, 0.001));
+        g.addColorStop(0, `rgba(${rgb},${a})`);
+        g.addColorStop(0.55, `rgba(${rgb},${a})`);
+        g.addColorStop(1, `rgba(${rgb},0)`);
+        return g;
+      };
+      const rgb = ok ? '28,93,46' : '176,42,24';
       if (kind === 'a') {
         this.inMap(c, () => {
           if (isWater(o.place.kind) && this.paths) c.clip(this.paths.water, 'evenodd');
-          c.fillStyle = o.grade === 'miss' ? `rgba(176,42,24,${0.24 * pulse})` : `rgba(28,93,46,${0.22 * pulse})`;
+          c.fillStyle = soft(rgb, (ok ? 0.26 : 0.24) * pulse);
           c.fill(this.featPath(o.place), 'evenodd');
-          c.strokeStyle = col;
+          c.strokeStyle = soft(rgb, 1);
           c.lineWidth = (2.6 * uh) / s;
           c.stroke(this.featPath(o.place));
         });
       } else if (kind === 'l') {
         this.inMap(c, () => {
-          c.strokeStyle = col;
-          c.globalAlpha = 0.85;
+          c.strokeStyle = soft(rgb, 0.9);
           c.lineWidth = (5 * uh) / s;
           c.lineCap = 'round';
           c.lineJoin = 'round';
@@ -1290,8 +1310,12 @@ export class CarteGame {
     if (o) names.push({ p: o.place, col: o.grade === 'miss' ? RED : GREEN, big: true });
     if (this.mode === 'demo') for (const d of this.demoLabels) names.push({ p: d.p, col: INK, big: false });
     for (const n of names) {
-      const [x, y] = labelPoint(n.p);
-      const [px, py] = this.toScreen(x, y);
+      // bonne réponse sur une surface ou un fleuve : le nom s'écrit près de l'appui, pas au milieu de la carte
+      const near = o !== null && n.p === o.place && o.grade !== 'miss' && placeRings(n.p).kind !== 'p';
+      const [x, y] = near && o ? [o.nx, o.ny] : labelPoint(n.p);
+      const [px0, py0] = this.toScreen(x, y);
+      const px = px0;
+      const py = near ? py0 + 30 * uh : py0;
       if (!n.big && !seen(px, py, 30)) continue;
       const isPoint = placeRings(n.p).kind === 'p';
       if (isPoint && !n.big) {
@@ -1530,6 +1554,26 @@ export class CarteGame {
 
   /** Un conseil tant que la carte est petite : on peut l'agrandir. Dessiné sous la carte, jamais dessus. */
   private drawHint(c: CanvasRenderingContext2D) {
+    // départ agrandi sur un écran en hauteur : on rappelle comment revenir à la vue d'ensemble
+    if (this.mode === 'play' && this.state === 'ask' && this.homeZoom > 1.01 && this.zoom > 1.01 && this.hintT <= 6) {
+      const text = 'Touche − pour tout voir';
+      c.font = `700 14px ${F_WORD}`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      const w = Math.min(this.W - 140, c.measureText(text).width + 28);
+      const cx = (this.W - 116) / 2;
+      const y = this.H - 34;
+      c.globalAlpha = this.hintT > 5 ? Math.max(0, 6 - this.hintT) : 1;
+      c.fillStyle = PAPER_HI;
+      c.fillRect(cx - w / 2, y - 16, w, 32);
+      c.strokeStyle = INK;
+      c.lineWidth = 2;
+      c.strokeRect(cx - w / 2, y - 16, w, 32);
+      c.fillStyle = INK;
+      c.fillText(text, cx, y + 1);
+      c.globalAlpha = 1;
+      return;
+    }
     if (this.mode !== 'play' || this.state !== 'ask' || this.zoom > 1.01 || this.hintT > 7 || this.mw > 560 || this.zoomMax <= 1) return;
     const below = this.H - (this.fy + this.fh);
     if (below < 40) return;
