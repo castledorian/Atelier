@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.56',
+    date: '9 décembre 2026',
+    iso: '2026-12-09',
+    title: 'Course à l’encre CM1 plus accessible, et Frappe ! mieux lue dans l’administration',
+    changes: [
+      { kind: 'fix', text: 'Administration › Équilibrage : Frappe ! n’a pas de victoire possible, elle n’affiche plus « presque toutes les parties sont perdues » ni un pourcentage de parties gagnées trompeur.' },
+      { kind: 'better', text: 'Course à l’encre, CM1 : l’encre tombe un peu plus lentement (10,8 s au départ, 7 s au plus rapide) ; les parties réelles d’une classe de CM1 plafonnaient à 65 % de réussite pour 85 % visés.' },
+    ],
+  },
+  {
     version: '1.55',
     date: '9 décembre 2026',
     iso: '2026-12-09',

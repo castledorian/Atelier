@@ -19,7 +19,7 @@ export const MIN_ROUNDS = 150;
 /** Jeux dont la réussite est mesurée par manche. (Frappe ! et Mémoire d'encre se règlent autrement.) */
 export const RATED_GAMES = ['math', 'spelling', 'lexique', 'facteur'];
 /** Jeux sans fin de partie gagnante (on joue jusqu'à la fin de la séance, ou jusqu'à perdre) : « parties gagnées » n'y a pas de sens. */
-export const NO_END = ['facteur', 'lexique'];
+export const NO_END = ['facteur', 'lexique', 'typing'];
 /** Le facteur (CP) : colis rangés du premier coup visés, quel que soit le niveau (le seuil des 3 étoiles). */
 export const FACTEUR_TARGET = 85;
 

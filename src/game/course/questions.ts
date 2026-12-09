@@ -835,7 +835,8 @@ export const boardKey = (level: Level, diff: CourseDiff): BoardKey => (diff === 
 /** Secondes que met l'étiquette à tomber si l'élève ne valide pas : un peu moins à chaque calcul. */
 export function travelTime(level: Level, n: number, diff: CourseDiff = 'standard'): number {
   // départ et plancher (en secondes) selon la classe : plus de temps pour les plus jeunes
-  const [start, floor] = { cp: [14, 10], ce1: [12, 8.5], ce2: [11, 7.5], cm1: [10, 6.5], cm2: [10, 5.5] }[level];
+  // CM1 assoupli le 9 décembre 2026 (10 s → 10,8 s au départ, 6,5 s → 7 s au plancher) : parties réelles d'une classe de CM1 à 64,7 % de réussite pour 85 % visés
+  const [start, floor] = { cp: [14, 10], ce1: [12, 8.5], ce2: [11, 7.5], cm1: [10.8, 7], cm2: [10, 5.5] }[level];
   return Math.max(floor, start - 0.08 * n) * COURSE_TUNING[diff].time;
 }
 
