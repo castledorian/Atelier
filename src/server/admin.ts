@@ -179,7 +179,23 @@ export interface GameStats {
   hours: { dow: number; hour: number; runs: number }[];
   loyalty: LoyaltyStat[];
   cheats: { game: string; reason: string; n: number; players: number }[];
+  /** qui est derrière ces refus (null tant que la mise à jour SQL « refus » n'est pas faite) */
+  cheat_students?: CheatStudent[] | null;
   balance: PeriodBalance[];
+}
+
+/** Un élève, un jeu, une raison de refus : combien de fois, quand, et les valeurs les plus hautes envoyées. */
+export interface CheatStudent {
+  game: string;
+  reason: string;
+  student: string;
+  class: string | null;
+  school: string | null;
+  n: number;
+  last_at: number;
+  max_score: number | null;
+  max_correct: number | null;
+  max_duration: number | null;
 }
 
 const authed = async <T>(f: (token: string) => Promise<T>): Promise<T> => f(await freshToken());
@@ -197,6 +213,7 @@ export const adminOverview = () => authed((t) => rpc<AdminOverview>('admin_overv
 export const adminSchool = (id: string) => authed((t) => rpc<AdminSchool>('admin_school', { p_school: id }, t));
 export const adminBalance = () => authed((t) => rpc<AdminBalance>('admin_balance', {}, t));
 export const adminGameStats = (days: number) => authed((t) => rpc<GameStats>('admin_game_stats', { p_days: days }, t));
+export const adminCheatStudents = (days: number) => authed((t) => rpc<CheatStudent[]>('admin_cheat_students', { p_days: days }, t));
 export const adminItemStats = () => authed((t) => rpc<AdminItems>('admin_item_stats', {}, t));
 
 /** Nombre d'élèves derrière chaque exercice et dispersion de leurs résultats (mise à jour « fiche élève ») ; null si absente. */

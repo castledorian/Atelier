@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.55',
+    date: '9 décembre 2026',
+    iso: '2026-12-09',
+    title: 'Parties du Facteur refusées à tort, et élève identifié derrière chaque refus',
+    changes: [
+      { kind: 'fix', text: 'Le facteur : le serveur refusait les parties à plus de 16 colis, alors qu’un colis mal rangé revient et qu’une partie peut en compter jusqu’à 32. De vrais élèves voyaient donc leur partie refusée. La borne est corrigée (mise à jour SQL « refus » à lancer dans Supabase).' },
+      { kind: 'new', text: 'Administration, Équilibrage › Activité : sous le tableau des parties refusées, un tableau « Quel élève ? » avec le prénom, la classe, l’école, le nombre de refus, la date et les valeurs envoyées, pour pouvoir lui demander.' },
+      { kind: 'new', text: 'Une étape facultative (mise-a-jour-refus-recuperation.sql) rend aux élèves les parties de Facteur refusées à tort pendant les 90 derniers jours.' },
+    ],
+  },
+  {
     version: '1.54',
     date: '8 décembre 2026',
     iso: '2026-12-08',

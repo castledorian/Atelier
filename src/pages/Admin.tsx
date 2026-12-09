@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { BackButton } from '../components/BackButton';
 import { downloadText, toCsv } from '../game/history';
 import { ApiError, explain } from '../server/api';
-import { adminItemSpread, adminBalance, adminGameStats, adminObserve, observeStudent, adminItemStats, adminLogs, adminOverview, adminSchool } from '../server/admin';
+import { adminItemSpread, adminBalance, adminGameStats, adminCheatStudents, adminObserve, observeStudent, adminItemStats, adminLogs, adminOverview, adminSchool } from '../server/admin';
 import type { AdminBalance as AdminBalanceData, ItemSpreadRow, AdminItems, GameStats, AdminLogs, AdminOverview, AdminRun, AdminSchool } from '../server/admin';
 import AdminBalance from './AdminBalance';
 import AdminInvitations from './AdminInvitations';
@@ -69,8 +69,8 @@ export default function Admin({ email, onHome, onSignOut }: Props) {
     const d = await act(async () => {
       // statistiques détaillées : seulement si la mise à jour « stats » a été faite (sinon, le reste s'affiche quand même)
       // nombre d'élèves par exercice : seulement si la mise à jour « fiche élève » a été faite
-      const [b, s, g, sp] = await Promise.all([adminBalance(), adminItemStats(), adminGameStats(days).catch(() => null), adminItemSpread()]);
-      return { levels: b.levels, stats: s, detail: g, spread: sp };
+      const [b, s, g, sp, who] = await Promise.all([adminBalance(), adminItemStats(), adminGameStats(days).catch(() => null), adminItemSpread(), adminCheatStudents(days).catch(() => null)]);
+      return { levels: b.levels, stats: s, detail: g ? { ...g, cheat_students: who } : g, spread: sp };
     }, 'La mise à jour « exercices » n’a pas encore été exécutée sur le serveur : collez serveur/mise-a-jour-exercices.sql dans Supabase (voir le guide).');
     if (d) setBal(d);
   }, [act, days]);

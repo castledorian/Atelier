@@ -585,7 +585,7 @@ begin
     if w > c then return 'plus de manches que de bonnes réponses'; end if;
     if s > 840 * c + 100 then return 'score supérieur au maximum possible'; end if;       -- (100 + 40 de vitesse) × série ×6 = 840 au mieux
   elsif p_game = 'facteur' then
-    if c > 16 or w > c then return 'plus de colis que le jeu n''en contient'; end if;     -- 16 colis par partie ; premiers essais réussis ≤ colis rangés
+    if c > 32 or w > c then return 'plus de colis que le jeu n''en contient'; end if;     -- 16 colis, plus un colis de retour par colis mal rangé (32 au plus) ; premiers essais réussis ≤ colis rangés
     if c > d / 0.8 + 3 then return 'colis rangés trop vite'; end if;                      -- lire trois mots et toucher une boîte prend au moins 1 s (pause de rangement comprise)
     if s > 600 * c + 100 then return 'score supérieur au maximum possible'; end if;       -- 100 × série ×6 = 600 au mieux par colis
   else
@@ -2700,11 +2700,12 @@ begin
                    and to_regprocedure('public.admin_item_spread()') is not null and v_ins like '%n_prev%',
     'eleves_classe', to_regprocedure('public.class_items(uuid)') is not null,
     'eleves_seance', to_regprocedure('public.session_items(uuid)') is not null,
+    'refus',       v_rv like '%c > 32%',
     'niveaux',     exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'classes' and column_name = 'grades'),
     'nettoyage_auto', v_cron
   );
   return jsonb_build_object(
-    'version', 23,
+    'version', 24,
     'features', f,
     'migrations', coalesce((select jsonb_agg(id order by id) from private.schema_migrations), '[]'::jsonb),
     'plain_codes', (select count(*) from public.students where access_code is not null),
@@ -2718,3 +2719,37 @@ insert into private.schema_migrations (id) values ('2026-11-eleves') on conflict
 insert into private.schema_migrations (id) values ('2026-11-eleves-fiable') on conflict (id) do nothing;
 insert into private.schema_migrations (id) values ('2026-11-eleves-classe') on conflict (id) do nothing;
 insert into private.schema_migrations (id) values ('2026-11-eleves-seance') on conflict (id) do nothing;
+
+-- ───────────── Qui est derrière les parties refusées ? (administrateur du site) ─────────────
+-- Une ligne par élève, jeu et raison : nombre de refus, dernière date, et les valeurs les plus hautes envoyées (score, bonnes réponses, durée).
+-- Cela permet de vérifier avec l'élève (ou son enseignant) si c'est de la triche ou une borne trop stricte.
+
+create or replace function public.admin_cheat_students(p_days integer default 90) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_from timestamptz := now() - make_interval(days => least(400, greatest(7, coalesce(p_days, 90))));
+begin
+  perform private.assert_site_admin();
+  insert into private.admin_audit (admin_id, action, target) values (auth.uid(), 'cheat_students', null);
+  return coalesce((
+    select jsonb_agg(to_jsonb(t) order by t.n desc, t.last_at desc)
+    from (
+      select coalesce(l.game, '?') as game, l.reason,
+             coalesce(st.name, 'élève supprimé') as student, c.name as class, sc.name as school,
+             count(*)::integer as n,
+             (extract(epoch from max(l.at)) * 1000)::bigint as last_at,
+             max((l.values_->>'score')::numeric)::bigint as max_score,
+             max((l.values_->>'correct')::numeric)::integer as max_correct,
+             max((l.values_->>'duration')::numeric)::integer as max_duration
+      from private.cheat_log l
+      left join public.students st on st.id = l.student_id
+      left join public.classes c   on c.id  = st.class_id
+      left join public.schools sc  on sc.id = st.school_id
+      where l.at >= v_from
+      group by 1, 2, st.id, st.name, c.name, sc.name
+    ) t), '[]'::jsonb);
+end $$;
+
+revoke all on function public.admin_cheat_students(integer) from public, anon;
+grant execute on function public.admin_cheat_students(integer) to authenticated;
+
+insert into private.schema_migrations (id) values ('2026-12-refus') on conflict (id) do nothing;

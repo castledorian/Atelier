@@ -46,10 +46,11 @@ export const STEPS: Array<[string, Step]> = [
   ['eleves_classe', { file: 'mise-a-jour-eleves.sql', why: 'ce que la classe rate le plus (espace enseignant)', critical: false }],
   ['eleves_seance', { file: 'mise-a-jour-eleves.sql', why: 'questions les plus ratées de chaque séance', critical: false }],
   ['niveaux', { file: 'mise-a-jour-niveaux.sql', why: 'classes mixtes (plusieurs niveaux par classe)', critical: false }],
+  ['refus', { file: 'mise-a-jour-refus.sql', why: 'Le facteur : parties à plus de 16 colis acceptées, et élève identifié derrière chaque partie refusée', critical: false }],
 ];
 
 /** Fonctionnalités apparues après la version 18 du serveur : un serveur plus ancien ne les connaît pas encore. */
-const NEWER = ['eleves', 'eleves_fiable', 'eleves_classe', 'eleves_seance', 'niveaux'];
+const NEWER = ['eleves', 'eleves_fiable', 'eleves_classe', 'eleves_seance', 'niveaux', 'refus'];
 
 export interface Todo {
   file: string;

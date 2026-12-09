@@ -7,6 +7,7 @@ import type { SortValue } from '../../components/SortTable';
 import { Tip } from '../../components/Tip';
 import type { ClassStat, GameStats, GradeStat } from '../../server/admin';
 import { ALL_GAMES, Meter, ORDER, fmt, num, stamp } from './shared';
+import { when } from './format';
 
 const DAYS = ['', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 
@@ -135,8 +136,65 @@ export function Activity({ g }: { g: GameStats }) {
               </tbody>
             </table>
           </div>
+          <CheatWho rows={g.cheat_students} />
         </>
       )}
+    </>
+  );
+}
+
+/** Qui est derrière les parties refusées : l'élève, sa classe, son école, et les valeurs envoyées, pour aller lui demander. */
+function CheatWho({ rows }: { rows: GameStats['cheat_students'] }) {
+  if (rows === undefined) return null;
+  if (rows === null)
+    return (
+      <p className="adm-note">
+        Pour savoir quel élève est concerné, lancez <code>serveur/mise-a-jour-refus.sql</code> dans Supabase.
+      </p>
+    );
+  if (rows.length === 0) return null;
+  return (
+    <>
+      <h3 className="subhead mt-3">
+        Quel élève ?
+        <Tip label="Comment lire">
+          Une ligne par élève, jeu et raison, avec les valeurs les plus hautes envoyées. Un score ou une durée très au-dessus de ce qu’un joueur peut faire, une seule fois, est
+          vraisemblablement de la triche ; des refus répétés avec des valeurs proches de la limite sont plutôt un signe de borne trop stricte.
+        </Tip>
+      </h3>
+      <div className="adm-wrap">
+        <table className="adm-table">
+          <caption className="sr-only">Élèves dont des parties ont été refusées</caption>
+          <thead>
+            <tr>
+              <th scope="col">Élève</th>
+              <th scope="col">Classe</th>
+              <th scope="col">École</th>
+              <th scope="col">Jeu</th>
+              <th scope="col">Raison</th>
+              <th scope="col">Refus</th>
+              <th scope="col">Dernier</th>
+              <th scope="col">Valeurs envoyées (au plus)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={`${r.game}-${r.reason}-${r.student}-${r.class}-${r.school}`}>
+                <th scope="row">{r.student}</th>
+                <td>{r.class ?? '—'}</td>
+                <td>{r.school ?? '—'}</td>
+                <td className="adm-game">{gameName(r.game)}</td>
+                <td>{r.reason}</td>
+                <td>{r.n}</td>
+                <td>{when(r.last_at)}</td>
+                <td>
+                  score {r.max_score !== null ? fmt(r.max_score) : '—'} · {r.max_correct ?? '—'} bonnes réponses · {r.max_duration ?? '—'} s
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }
