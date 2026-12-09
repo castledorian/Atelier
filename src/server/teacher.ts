@@ -239,6 +239,17 @@ export async function classItems(cls: string): Promise<ClassItem[] | null> {
   }
 }
 
+/** Calculs et phrases précis ratés par au moins 2 élèves, avec la mauvaise réponse ; [] si la mise à jour « detail-erreurs » n'est pas faite (l'écran fonctionne sans). */
+export async function classWrongItems(cls: string): Promise<ClassItem[]> {
+  try {
+    const rows = await authed((t) => rpc<ClassItem[]>('class_wrong_items', { p_class: cls }, t));
+    return rows.map((r) => ({ ...r, err: Number(r.err) }));
+  } catch (e) {
+    if (e instanceof ApiError && (e.status === 404 || e.status === 400)) return [];
+    throw e;
+  }
+}
+
 /** Questions les plus ratées d'une séance (null tant que la mise à jour SQL « fiche élève » n'a pas été relancée). */
 export async function sessionItems(id: string): Promise<WeakRow[] | null> {
   try {

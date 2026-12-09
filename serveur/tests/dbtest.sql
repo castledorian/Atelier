@@ -777,8 +777,10 @@ select pg_temp.eq('classe : « Fractions » ratée par 2 élèves', (select (e->
 select pg_temp.eq('classe : taux d''erreurs cumulé', (select (e->>'err')::numeric from jsonb_array_elements(public.class_items((select v::uuid from ctx where k='classX'))) e where e->>'item' = 'frac'), round(100.0 * 9 / 14, 1));
 select pg_temp.eq('classe : mauvaises réponses additionnées', (select e->'picks'->>'1/2' from jsonb_array_elements(public.class_items((select v::uuid from ctx where k='classX'))) e where e->>'item' = 'frac'), '2');
 select pg_temp.eq('classe : jamais le détail d''un seul élève', (select count(*)::int from jsonb_array_elements(public.class_items((select v::uuid from ctx where k='classX'))) e where e->>'item' = 'solo'), 0);
+select pg_temp.eq('détail erreurs : jamais le détail d''un seul élève', (select count(*)::int from jsonb_array_elements(public.class_wrong_items((select v::uuid from ctx where k='classX'))) e where e->>'item' = 'solo'), 0);
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002');
 select pg_temp.fails($$select public.class_items('$$||(select v from ctx where k='classX')||$$'::uuid)$$, 'forbidden');
+select pg_temp.fails($$select public.class_wrong_items('$$||(select v from ctx where k='classX')||$$'::uuid)$$, 'forbidden');
 select pg_temp.as_admin();
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
 select pg_temp.eq('serveur en version 24, tout est à jour', (select public.server_version()->>'version'), '24');

@@ -206,19 +206,22 @@ export interface TopError {
   picks: Record<string, number>;
   /** exercice précis le plus raté de cette famille */
   example: { label: string; wrong: number; picks: Record<string, number> } | null;
+  /** les exercices précis les plus ratés de cette famille (4 au plus), avec la mauvaise réponse choisie */
+  misses: Array<{ label: string; wrong: number; picks: Record<string, number> }>;
   help: HelpText;
 }
 
 /** Il faut au moins ce nombre d'erreurs pour désigner une « erreur n°1 » : en dessous, ce serait du bruit. */
 export const MIN_TOP_WRONG = 5;
 
-/** L'exercice précis le plus raté qui appartient à la famille (le calcul se reclasse par son écriture ; la phrase par son identifiant). */
-function exampleOf(game: 'math' | 'spelling', family: string, rows: readonly ErrRow[]): TopError['example'] {
-  const own = rows
+/** Les exercices précis les plus ratés qui appartiennent à la famille (le calcul se reclasse par son écriture ; la phrase par son identifiant). */
+export function missesOf(game: 'math' | 'spelling', family: string, rows: readonly ErrRow[], max = 4): TopError['misses'] {
+  return rows
     .filter((r) => r.game === game && r.kind === 'item' && r.wrong >= 2)
     .filter((r) => (game === 'math' ? familyOfCalc(`${r.item} = ?`) === family : r.item.startsWith(`${family}-`)))
-    .sort((a, b) => b.wrong - a.wrong || b.err - a.err)[0];
-  return own ? { label: own.label, wrong: own.wrong, picks: own.picks } : null;
+    .sort((a, b) => b.wrong - a.wrong || b.err - a.err)
+    .slice(0, max)
+    .map((r) => ({ label: r.label, wrong: r.wrong, picks: r.picks }));
 }
 
 /** La famille qui pèse le plus dans les erreurs d'un jeu, ou null s'il n'y a pas assez d'erreurs. */
@@ -237,7 +240,8 @@ export function topError(game: 'math' | 'spelling', rows: readonly ErrRow[]): To
     err: top.err,
     players: top.players,
     picks: top.picks,
-    example: exampleOf(game, top.item, rows),
+    example: missesOf(game, top.item, rows, 1)[0] ?? null,
+    misses: missesOf(game, top.item, rows),
     help: helpFor(game, top.item),
   };
 }

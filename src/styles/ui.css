@@ -1031,3 +1031,80 @@
     align-items: center;
   }
 }
+
+/* carte repliable : flèche à droite, résumé d'une ligne toujours lisible */
+.u-fold {
+  padding: 0;
+}
+.u-fold-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  list-style: none;
+  min-height: 48px;
+}
+.u-fold-sum::-webkit-details-marker {
+  display: none;
+}
+.u-fold-sum:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: -5px;
+}
+.u-fold-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.u-fold-line {
+  font-size: 16px;
+  line-height: 1.35;
+}
+.u-fold-arrow {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-right: 3px solid var(--color-ink);
+  border-bottom: 3px solid var(--color-ink);
+  transform: rotate(45deg) translate(-3px, -3px);
+  transition: transform 0.15s;
+}
+.u-fold[open] > .u-fold-sum .u-fold-arrow {
+  transform: rotate(-135deg) translate(-3px, -3px);
+}
+.u-fold[open] > .u-fold-sum {
+  border-bottom: 1px solid rgba(27, 25, 21, 0.22);
+}
+.u-fold-body {
+  display: grid;
+  gap: 14px;
+  padding: 14px 16px 16px;
+}
+.u-fold-body p,
+.u-fold-body li {
+  max-width: 68ch;
+}
+.u-miss {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.u-miss li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+}
+.u-miss .u-miss-q {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .u-fold-arrow {
+    transition: none;
+  }
+}

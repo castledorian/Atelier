@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
-import { Bar, Card } from './ui';
-import { picksText } from '../game/balanceView';
+import { Bar, Fold } from './ui';
 import { GAME_NAMES } from '../game/sessionConfig';
 import { errorShare } from '../game/studentView';
 import type { ClassItem } from '../server/teacher';
@@ -28,11 +27,9 @@ export function ClassErrors({ rows }: { rows: readonly ClassItem[] }) {
     [rows],
   );
   if (parts.every((p) => p.shares.length === 0)) return null;
+  const top = parts.map((p) => (p.shares[0] ? `${p.title} : ${p.shares[0].label} (${p.shares[0].share} %)` : null)).filter(Boolean);
   return (
-    <Card
-      title="Erreurs fréquentes de la classe"
-      note="Pour chaque jeu, la part de chaque type d’exercice dans toutes les erreurs de la classe (100 % = toutes les erreurs). Seuls les types posés au moins 10 fois, à au moins 2 élèves, sont comptés. Sous chaque barre : les erreurs sur les questions posées, et la mauvaise réponse la plus souvent choisie."
-    >
+    <Fold title="Erreurs fréquentes de la classe" summary={top.join(' · ')}>
       <div className="u-cols">
         {parts.map((p) => (
           <section key={p.game} aria-label={`Erreurs en ${p.title.toLowerCase()}`}>
@@ -52,8 +49,7 @@ export function ClassErrors({ rows }: { rows: readonly ClassItem[] }) {
                     </div>
                     <Bar pct={r.share} tone="info" label={`Part des erreurs en ${r.label}`} />
                     <span className="u-dim">
-                      {r.wrong} erreur{r.wrong > 1 ? 's' : ''} sur {r.shown} question{r.shown > 1 ? 's' : ''}
-                      {Object.keys(r.picks).length ? ` · souvent répondu : ${picksText(r.picks, 1)}` : ''}
+                      {r.wrong} erreur{r.wrong > 1 ? 's' : ''} sur {r.shown}
                     </span>
                   </li>
                 ))}
@@ -62,6 +58,7 @@ export function ClassErrors({ rows }: { rows: readonly ClassItem[] }) {
           </section>
         ))}
       </div>
-    </Card>
+      <p className="u-dim">100 % = toutes les erreurs du jeu. Types posés au moins 10 fois, à au moins 2 élèves.</p>
+    </Fold>
   );
 }

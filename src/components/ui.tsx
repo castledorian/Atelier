@@ -225,3 +225,22 @@ export function WeekBars({ weeks, label }: { weeks: { label: string; value: numb
     </div>
   );
 }
+
+/**
+ * Carte repliable : un titre, un résumé d'une ligne toujours visible, et le détail qui se déplie d'une flèche.
+ * Natif (<details>) : clavier, lecteurs d'écran et impression fonctionnent sans script.
+ */
+export function Fold({ title, summary, open = false, children }: { title: ReactNode; summary?: ReactNode; open?: boolean; children: ReactNode }) {
+  return (
+    <details className="u-card u-fold" open={open}>
+      <summary className="u-fold-sum">
+        <span className="u-fold-main">
+          <span className="u-card-title">{title}</span>
+          {summary && <span className="u-fold-line">{summary}</span>}
+        </span>
+        <span className="u-fold-arrow" aria-hidden="true" />
+      </summary>
+      <div className="u-fold-body">{children}</div>
+    </details>
+  );
+}

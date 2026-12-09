@@ -45,3 +45,15 @@ test('premier geste retrouvé par le nom de la famille', () => {
   assert.equal(firstStepByLabel('facteur', 'Mots du niveau 1'), null);
   assert.equal(firstStepByLabel('math', 'inconnu'), null);
 });
+
+test('les exercices précis ratés de la famille, avec la mauvaise réponse', () => {
+  const rows = [
+    row({ item: 'tables', label: 'Tables', wrong: 18 }),
+    row({ kind: 'item', item: '7 × 8', label: '7 × 8', wrong: 7, picks: { '54': 5 } }),
+    row({ kind: 'item', item: '6 × 9', label: '6 × 9', wrong: 3, picks: { '56': 2 } }),
+    row({ kind: 'item', item: '12 + 15', label: '12 + 15', wrong: 9 }),
+  ];
+  const t = topError('math', rows)!;
+  assert.deepEqual(t.misses.map((m) => m.label), ['7 × 8', '6 × 9']);
+  assert.deepEqual(t.misses[0].picks, { '54': 5 });
+});

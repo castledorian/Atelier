@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Bar, Card } from './ui';
+import { Bar, Card, Fold } from './ui';
 import { picksText } from '../game/balanceView';
 import { GAME_NAMES } from '../game/sessionConfig';
 import { classWeakPoints } from '../game/studentView';
@@ -25,7 +25,7 @@ const gameLabel = (g: string) => (GAME_NAMES as Record<string, string>)[g] ?? g;
  * Ce qu'un groupe d'élèves rate le plus (une classe, ou une séance) : familles et exercices ratés au moins une fois sur quatre,
  * avec les mauvaises réponses les plus choisies. Rien n'est affiché s'il n'y a rien à signaler.
  */
-export function WeakPoints({ rows, title, note }: { rows: readonly WeakRow[]; title: string; note: string }) {
+export function WeakPoints({ rows, title, note, fold = false }: { rows: readonly WeakRow[]; title: string; note: string; fold?: boolean }) {
   const { rules, items } = useMemo(() => classWeakPoints(rows), [rows]);
   if (rules.length === 0 && items.length === 0) return null;
   const list = (l: WeakRow[]) => (
@@ -42,14 +42,14 @@ export function WeakPoints({ rows, title, note }: { rows: readonly WeakRow[]; ti
           <Bar pct={r.err} tone="bad" label={`Erreurs en ${r.label}`} />
           <span className="u-dim">
             {r.players} élève{r.players > 1 ? 's' : ''} · {r.wrong} ratés sur {r.shown}
-            {Object.keys(r.picks).length ? ` · souvent répondu : ${picksText(r.picks, 2)}` : ''}
+            {r.kind === 'item' && Object.keys(r.picks).length ? ` · réponse donnée : ${picksText(r.picks, 2)}` : ''}
           </span>
         </li>
       ))}
     </ul>
   );
-  return (
-    <Card title={title} note={note}>
+  const content = (
+    <>
       <div className="u-cols">
         {rules.length > 0 && (
           <div>
@@ -64,6 +64,16 @@ export function WeakPoints({ rows, title, note }: { rows: readonly WeakRow[]; ti
           </div>
         )}
       </div>
-    </Card>
+    </>
   );
+  if (fold) {
+    const top = items[0] ?? rules[0];
+    return (
+      <Fold title={title} summary={top ? `${top.label} · ${Math.round(top.err)} % d’erreurs` : undefined}>
+        {content}
+        <p className="u-dim">{note}</p>
+      </Fold>
+    );
+  }
+  return <Card title={title} note={note}>{content}</Card>;
 }

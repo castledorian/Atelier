@@ -24,6 +24,15 @@
     max-width: 1060px;
   }
 }
+/* grands écrans (ordinateur, tableau interactif) : on utilise la largeur au lieu de laisser des marges vides */
+@media (min-width: 1360px) {
+  .sheet-wide {
+    max-width: 1400px;
+  }
+  .sheet-wide .page-in.page-wide {
+    max-width: 1340px;
+  }
+}
 .page .title {
   font-size: clamp(40px, 13vw, 84px);
 }

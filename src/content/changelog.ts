@@ -24,6 +24,18 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.57',
+    date: '9 décembre 2026',
+    iso: '2026-12-09',
+    title: 'Espace école : blocs d’erreurs repliables, calcul précis avec la réponse donnée, page plus large',
+    changes: [
+      { kind: 'better', text: 'Résultats de la classe : « Erreur n°1 », « Erreurs fréquentes » et « Exercices précis les plus ratés » sont repliés par une flèche, avec un résumé d’une ligne toujours visible.' },
+      { kind: 'fix', text: 'Erreur n°1 : on voit maintenant sur quel calcul les élèves se trompent (47 + 35 → réponse donnée : 82), et non plus un cumul de réponses sans son énoncé. Demande la mise à jour serveur serveur/mise-a-jour-detail-erreurs.sql ; sans elle, l’écran fonctionne comme avant.' },
+      { kind: 'better', text: 'Textes réduits : une seule consigne d’aide visible, les autres gestes se déplient ; les longues explications passent en bas du bloc.' },
+      { kind: 'better', text: 'Sur grand écran (ordinateur, tableau interactif), l’espace école et l’administration utilisent toute la largeur (jusqu’à 1400 px) au lieu de laisser des marges vides.' },
+    ],
+  },
+  {
     version: '1.56',
     date: '9 décembre 2026',
     iso: '2026-12-09',

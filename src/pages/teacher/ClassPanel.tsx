@@ -64,6 +64,13 @@ function overValue(r: Row, key: OverKey, classActive: boolean): SortValue {
 // ───────────────────────── Une classe ─────────────────────────
 
 
+/** Les lignes de la classe + les exercices précis ratés (sans doublon), pour que l'erreur n°1 cite les calculs eux-mêmes. */
+const withDetail = (rows: readonly T.ClassItem[], extra: readonly T.ClassItem[]): T.ClassItem[] => {
+  const key = (r: T.ClassItem) => `${r.game}|${r.kind}|${r.item}`;
+  const have = new Set(rows.map(key));
+  return [...rows, ...extra.filter((r) => !have.has(key(r)))];
+};
+
 export function ClassPanel({
   cls,
   schoolName,
@@ -80,6 +87,8 @@ export function ClassPanel({
   const [rawRows, setRows] = useState<Overview[] | null>(null);
   const [insights, setInsights] = useState<T.Insight[] | null>(null);
   const [classErr, setClassErr] = useState<T.ClassItem[] | null>(null);
+  /** calculs et phrases précis ratés (pour dire « sur quel calcul, quelle réponse ») ; vide tant que la mise à jour SQL n'est pas faite */
+  const [wrongItems, setWrongItems] = useState<T.ClassItem[]>([]);
   const [openStudent, setOpenStudent] = useState<{ id: string; name: string } | null>(null);
   const rows = useMemo<Row[] | null>(() => {
     if (!rawRows) return null;
@@ -103,8 +112,9 @@ export function ClassPanel({
   const [boardHidden, setBoardHidden] = useState(cls.hide_board === true);
 
   const reload = useCallback(async () => {
-    const [r, ins, ci] = await Promise.all([act(() => T.classOverview(cls.id)), act(() => T.classInsights(cls.id)), act(() => T.classItems(cls.id))]);
+    const [r, ins, ci, wi] = await Promise.all([act(() => T.classOverview(cls.id)), act(() => T.classInsights(cls.id)), act(() => T.classItems(cls.id)), act(() => T.classWrongItems(cls.id))]);
     if (ins !== undefined) setInsights(ins);
+    if (wi) setWrongItems(wi);
     if (ci !== undefined) setClassErr(ci);
     if (r) {
       setRows(r);
@@ -335,11 +345,13 @@ export function ClassPanel({
               )}
               {classErr && (
                 <>
-                  <TopErrors rows={classErr} classSize={rows.length} />
+                  <h2 className="subhead mt-2">Ce que la classe rate</h2>
+                  <TopErrors rows={withDetail(classErr, wrongItems)} classSize={rows.length} />
                   <ClassErrors rows={classErr} />
                   <WeakPoints
                     rows={classErr.filter((r) => r.kind === 'item')}
                     title="Exercices précis les plus ratés"
+                    fold
                     note="Calculs, mots et phrases ratés au moins une fois sur quatre, par au moins 2 élèves. Les mauvaises réponses les plus choisies aident à repérer la confusion à travailler."
                   />
                 </>
