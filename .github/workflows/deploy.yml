@@ -55,6 +55,9 @@ jobs:
           -f serveur/mise-a-jour-eleves.sql
           -f serveur/mise-a-jour-niveaux.sql
           -f serveur/mise-a-jour-niveaux.sql
+          -f serveur/mise-a-jour-refus.sql
+          -f serveur/mise-a-jour-refus.sql
+          -f serveur/mise-a-jour-refus-recuperation.sql
           -f serveur/tests/dbtest.sql
           | tee sql.log
       - run: grep -q "TOUS LES TESTS SQL PASSENT" sql.log

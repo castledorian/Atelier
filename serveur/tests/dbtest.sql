@@ -397,8 +397,11 @@ select pg_temp.eq('Le facteur : une vraie partie passe', private.run_violation('
 select pg_temp.eq('Le facteur : partie parfaite acceptée', private.run_violation('facteur', 5100, 16, 0, 100, 16, 90) is null, true);
 select pg_temp.eq('Le facteur : colis rangés trop vite', private.run_violation('facteur', 1000, 10, 0, 100, 16, 5), 'colis rangés trop vite');
 select pg_temp.eq('Le facteur : score impossible', private.run_violation('facteur', 90000, 16, 0, 100, 16, 150), 'score supérieur au maximum possible');
-select pg_temp.eq('Le facteur : plus de 16 colis', private.run_violation('facteur', 3000, 17, 0, 100, 17, 150), 'plus de colis que le jeu n''en contient');
+select pg_temp.eq('Le facteur : 17 colis (un colis est revenu) acceptés', private.run_violation('facteur', 3000, 12, 0, 70, 17, 150) is null, true);
+select pg_temp.eq('Le facteur : 32 colis (16 + 16 retours) acceptés', private.run_violation('facteur', 3500, 5, 0, 50, 32, 300) is null, true);
+select pg_temp.eq('Le facteur : plus de 32 colis', private.run_violation('facteur', 3000, 17, 0, 100, 33, 300), 'plus de colis que le jeu n''en contient');
 select pg_temp.eq('Le facteur : premiers essais supérieurs aux colis', private.run_violation('facteur', 1000, 10, 0, 100, 8, 150), 'plus de colis que le jeu n''en contient');
+select pg_temp.eq('version du serveur : borne du Facteur à jour', (public.server_version()->'features'->>'refus'), 'true');
 select pg_temp.eq('version du serveur : Le facteur reconnu', (public.server_version()->'features'->>'facteur'), 'true');
 select pg_temp.eq('jeu inconnu', private.run_violation('piratage', 1, 1, 0, 1, 1, 10), 'jeu inconnu');
 
