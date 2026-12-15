@@ -1,5 +1,6 @@
 import { AMP_END, T, ampAtTime, clamp01, coverRadius, easeOutCubic, lagAt, makeDrips, makeDroplets, makeSeed, makeStreaks, radiusAtTime, revealY, shouldAnimate, wobble } from './inkGeometry';
 import type { Drip, Droplet, Seed, Streak } from './inkGeometry';
+import { playUi, setTransitionSound } from './sound/ui';
 
 /**
  * Transition d'encre, signature du site : au clic, une goutte tombe sous le curseur, s'écrase, l'encre s'étale sur tout
@@ -235,6 +236,7 @@ function finish(): void {
   clearTimers();
   window.cancelAnimationFrame(raf);
   phase = 'idle';
+  setTransitionSound(false);
   if (canvas) {
     canvas.style.display = 'none';
     canvas.style.pointerEvents = 'none';
@@ -243,6 +245,7 @@ function finish(): void {
 
 function startReveal(): void {
   phase = 'reveal';
+  playUi('inkdrain');
   t0 = performance.now();
   lagPhase = rand() * 6;
   streaks = makeStreaks(rand, width);
@@ -278,6 +281,13 @@ export function inkRun(change: () => void): void {
   c.style.pointerEvents = 'auto';
   phase = 'cover';
   t0 = performance.now();
+  // les sons suivent l'animation : goutte, étalement, deux coulures (le retrait a le sien, voir startReveal)
+  setTransitionSound(true);
+  const k0 = slow();
+  playUi('inkdrop');
+  playUi('inkspread', T.splat * k0);
+  playUi('inkdrip', 760 * k0);
+  playUi('inkdrip', 900 * k0);
   window.cancelAnimationFrame(raf);
   raf = window.requestAnimationFrame(loop);
   const k = slow();

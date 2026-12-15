@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.65',
+    date: '15 décembre 2026',
+    iso: '2026-12-15',
+    title: 'Les sons de l’encre et des réglages à toi',
+    changes: [
+      { kind: 'new', text: 'Des sons doux pour la transition d’encre : goutte, étalement, coulures, retrait, et un petit « bloup » à l’ouverture d’un jeu.' },
+      { kind: 'new', text: 'Réglages du son : volume général, volume des jeux, volume du site, écoute de chaque groupe, bouton « Son / Muet » sur l’accueil.' },
+      { kind: 'better', text: 'La musique de l’accueil ne démarre plus toute seule : elle s’active dans les réglages du son. Aucun son au chargement du site.' },
+    ],
+  },
+  {
     version: '1.64',
     date: '15 décembre 2026',
     iso: '2026-12-15',

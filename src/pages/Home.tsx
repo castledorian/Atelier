@@ -4,6 +4,7 @@ import { defaultLook } from '../game/goutte/rules';
 import { CarteJeu, GoutteInvite, GrotteCarte, Reprise } from '../components/HomeParts';
 import InkField from '../components/InkField';
 import SideNav, { ICONS } from '../components/SideNav';
+import SoundPanel, { MuteButton, useSoundOn, useSoundPrefs } from '../components/SoundPanel';
 import type { NavItem } from '../components/SideNav';
 import type { Card } from '../components/HomeParts';
 import { pickResume } from '../game/resume';
@@ -25,7 +26,7 @@ import { loadCourseStamps } from '../game/course/scores';
 import { isAvailable, loadClassGrade, loadClassGrades, loadGrade, loadPracticeGrade, saveClassGrade, saveGrade, savePracticeGrade } from '../game/grade';
 import GradePicker from '../components/GradePicker';
 import type { Grade } from '../game/grade';
-import { loadSettings, loadTypingStamps } from '../game/storage';
+import { loadTypingStamps } from '../game/storage';
 import { Ambiance } from '../game/ambiance';
 import { CAVE_ON, loadBoss, phaseOf } from '../game/boss/state';
 import { formAt, formName, sceneStageOf } from '../game/boss/forms';
@@ -70,10 +71,14 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
   const online = serverEnabled();
   /** jeu dont l'extrait est ouvert (le « i » d'une carte) */
   const [preview, setPreview] = useState<PreviewGame | null>(null);
+  const [soundOpen, setSoundOpen] = useState(false);
+  const soundOn = useSoundOn();
+  const musicOn = useSoundPrefs().music;
   /** ambiance musicale de l'accueil : sans bouton, seulement sur cette page (jamais pendant un jeu) */
   useEffect(() => {
-    if (preview) return; // la fenêtre d'extrait a ses propres sons : on laisse la place
-    if (!loadSettings().sound) return; // le réglage « Son » coupé dans un jeu vaut aussi pour l'accueil
+    if (preview || soundOpen) return; // les fenêtres d'extrait et de réglages ont leurs propres sons : on laisse la place
+    if (!soundOn) return; // le réglage « Son » coupé dans un jeu vaut aussi pour l'accueil
+    if (!musicOn) return; // la musique est un choix (réglages du son) : rien ne démarre tout seul
     const m = new Ambiance();
     if (!m.start()) return;
     const wake = () => m.resume(); // le navigateur n'autorise le son qu'après un premier toucher
@@ -87,7 +92,7 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
       document.removeEventListener('visibilitychange', vis);
       m.stop();
     };
-  }, [preview]);
+  }, [preview, soundOpen, soundOn, musicOn]);
   const [ownGrade, setGrade] = useState<Grade | null>(loadGrade);
   const studentId = student?.student.id ?? null;
   /** niveau fixé par l'enseignant pour la classe de l'élève connecté */
@@ -158,6 +163,7 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
     ...(teacher ? [{ id: 'ecole', label: 'Mon espace école', icon: ICONS.ecole, onClick: onDashboard, phone: true }] : []),
     ...(teacher && onAdmin ? [{ id: 'admin', label: 'Administration', icon: ICONS.reglages, onClick: onAdmin }] : []),
     ...(!connected && online ? [{ id: 'code', label: 'J’ai un code', icon: ICONS.code, onClick: () => onLogin('student'), phone: true }] : []),
+    { id: 'son', label: 'Réglages du son', icon: ICONS.son, onClick: () => setSoundOpen(true) },
     { id: 'aide', label: 'Aide et contact', icon: ICONS.aide, onClick: () => onInfo('contact'), phone: true },
   ];
   return (
@@ -169,6 +175,7 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
             <img className="ac-logo" src={logo} alt="" width={40} height={40} />
             <p className="ac-nom">Atelier</p>
           </div>
+          <MuteButton />
           {student ? (
             <div className="ac-compte" role="group" aria-label="Compte élève">
               <p className="ac-qui">
@@ -297,6 +304,7 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
           <SiteFooter onNav={onInfo} />
         </main>
       </div>
+      {soundOpen && <SoundPanel onClose={() => setSoundOpen(false)} />}
       {preview && (
         <PreviewWindow
           game={preview}

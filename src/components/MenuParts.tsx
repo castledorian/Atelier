@@ -1,4 +1,5 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
+import SoundPanel from './SoundPanel';
 import { Check } from './Screens';
 import type { Settings, TextSize } from '../game/storage';
 
@@ -42,12 +43,17 @@ export function PlayerName({ settings, onChange }: { settings: Settings; onChang
 
 /** Rubrique « Réglages » : son, lecture confortable, taille du texte (et secousses quand le jeu en a) ; `askName` : prénom des scores (sans compte). */
 export function SettingsRow({ settings, onChange, shake = false, askName = false }: { settings: Settings; onChange: (p: Partial<Settings>) => void; shake?: boolean; askName?: boolean }) {
+  const [soundOpen, setSoundOpen] = useState(false);
   return (
     <>
+    {soundOpen && <SoundPanel onClose={() => setSoundOpen(false)} />}
     <div className="flex flex-wrap gap-x-2 gap-y-1" role="group" aria-label="Options">
       <Check on={settings.sound} onClick={() => onChange({ sound: !settings.sound })}>
         Son
       </Check>
+      <button type="button" className="opt" onClick={() => setSoundOpen(true)}>
+        Volume…
+      </button>
       {shake && (
         <Check on={settings.shake} onClick={() => onChange({ shake: !settings.shake })}>
           Secousses

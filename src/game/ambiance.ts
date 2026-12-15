@@ -1,3 +1,4 @@
+import { loadSoundPrefs } from './sound/prefs';
 /**
  * Ambiance musicale de l'accueil : une petite boucle douce, 100 % synthétisée (WebAudio), rien à télécharger.
  *
@@ -118,7 +119,7 @@ export class Ambiance {
     if (ac.state === 'suspended') void ac.resume().catch(() => {});
     const master = ac.createGain();
     master.gain.value = 0;
-    master.gain.linearRampToValueAtTime(MASTER, ac.currentTime + 2.5); // la musique « arrive » doucement
+    master.gain.linearRampToValueAtTime(MASTER * (loadSoundPrefs().master / 0.85), ac.currentTime + 2.5); // la musique « arrive » doucement
     const comp = ac.createDynamicsCompressor();
     master.connect(comp);
     comp.connect(ac.destination);

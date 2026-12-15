@@ -28,7 +28,8 @@ import { allowedView, historyStep, isGameView, readNavState, viewTitle } from '.
 import type { NavState, View } from './nav';
 import Privacy from './pages/Privacy';
 import { armPageSound, turnPage } from './game/pageTurn';
-import { inkRun } from './game/ink';
+import { inkBusy, inkRun } from './game/ink';
+import { playUi } from './game/sound/ui';
 import { isAdmin } from './server/admin';
 import { serverEnabled } from './server/api';
 import { loadStudent, saveStudent, studentLogout } from './server/student';
@@ -84,6 +85,8 @@ function Pages() {
     if (lastView.current === view) return;
     lastView.current = view;
     turnPage();
+    // un jeu qui s'ouvre : « bloup » et trois notes douces, calés sur le retrait de l'encre quand il y en a un
+    if (isGameView(view)) playUi('launch', inkBusy() ? 380 : 0);
   }, [view]);
 
   // Historique du navigateur : un écran = une entrée, pour que « Retour » (navigateur, geste d'Android) revienne à l'écran

@@ -1,27 +1,14 @@
-import { Sfx } from './audio';
-import { loadSettings } from './storage';
+import { armUiSound, playUi, transitionSound } from './sound/ui';
 
-/** Bruit de page qu'on tourne quand on change d'écran (accueil, jeux, espaces). Son seul, sans animation ; il suit le réglage « son » des jeux. */
-
-let sfx: Sfx | null = null;
-let armed = false;
+/** Bruit de page qu'on tourne quand on change d'écran sans transition d'encre (retour du navigateur, animations réduites). Il passe par le gestionnaire de sons du site : mêmes préférences, même interrupteur. */
 
 /** Les navigateurs n'autorisent le son qu'après un geste : on débloque l'audio dès le premier appui. */
 export function armPageSound() {
-  if (armed || typeof window === 'undefined') return;
-  armed = true;
-  sfx = new Sfx();
-  const unlock = () => sfx?.unlock();
-  window.addEventListener('pointerdown', unlock, { capture: true, passive: true });
-  window.addEventListener('keydown', unlock, { capture: true, passive: true });
+  armUiSound();
 }
 
-/** Joue le bruit de page. À appeler à chaque changement d'écran. */
+/** Joue le bruit de page. À appeler à chaque changement d'écran ; muet pendant la transition d'encre, qui a ses propres sons. */
 export function turnPage() {
-  if (typeof window === 'undefined') return;
-  armPageSound();
-  if (!sfx) return;
-  sfx.enabled = loadSettings().sound;
-  sfx.unlock();
-  sfx.play('page');
+  if (transitionSound()) return;
+  playUi('page');
 }

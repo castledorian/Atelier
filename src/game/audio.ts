@@ -1,4 +1,7 @@
-// Effets sonores 100 % synthétisés (WebAudio) : aucune ressource à charger.
+// Effets sonores 100 % synthétisés (WebAudio) : aucune ressource à charger, donc aucun droit d'auteur à gérer.
+import { busLevel, loadSoundPrefs } from './sound/prefs';
+import type { Bus } from './sound/prefs';
+
 export type SfxName =
   | 'key'
   | 'hit'
@@ -30,6 +33,12 @@ export type SfxName =
   | 'chime'
   | 'nope'
   | 'page'
+  | 'inkdrop'
+  | 'inkspread'
+  | 'inkdrip'
+  | 'inkdrain'
+  | 'click'
+  | 'launch'
   | 'n0'
   | 'n1'
   | 'n2'
@@ -72,6 +81,12 @@ const LENGTH: Record<SfxName, number> = {
   chime: 1,
   nope: 0.4,
   page: 0.62,
+  inkdrop: 0.78,
+  inkspread: 1.15,
+  inkdrip: 0.3,
+  inkdrain: 1.05,
+  click: 0.09,
+  launch: 0.9,
   n0: 0.36,
   n1: 0.36,
   n2: 0.36,
@@ -138,6 +153,30 @@ class Synth {
     this.tone('sine', 2093, 2093, 0.9, vol, delay);
     this.tone('sine', 4186, 4186, 0.45, vol * 0.35, delay);
     this.tone('sine', 6270, 6270, 0.2, vol * 0.15, delay);
+  }
+
+  /** Bruit qui monte puis redescend (l'encre qui s'étale) : l'inverse d'une attaque brève. */
+  swell(type: BiquadFilterType, f0: number, f1: number, dur: number, vol: number, delay = 0, q = 0.8) {
+    const { ac } = this;
+    const t = this.t0 + delay;
+    const src = ac.createBufferSource();
+    src.buffer = this.noise;
+    src.loop = true;
+    src.playbackRate.value = 0.7;
+    const filt = ac.createBiquadFilter();
+    filt.type = type;
+    filt.Q.value = q;
+    filt.frequency.setValueAtTime(f0, t);
+    filt.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + dur * 0.38);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(filt);
+    filt.connect(g);
+    g.connect(this.out);
+    src.start(t, 0.05);
+    src.stop(t + dur + 0.02);
   }
 
   play(name: SfxName) {
@@ -318,6 +357,52 @@ class Synth {
         this.tone('triangle', 392, 392, 0.12, 0.12);
         this.tone('triangle', 330, 311, 0.2, 0.12, 0.13);
         break;
+      case 'inkdrop':
+        // la goutte tombe en silence, puis « bloup » à l'impact (0,19 s, comme l'image), un clapotis mouillé et quelques gouttelettes
+        this.tone('sine', 520, 175, 0.15, 0.3, 0.19);
+        this.tone('sine', 1040, 380, 0.09, 0.09, 0.19);
+        this.burst('lowpass', 1800, 300, 0.17, 0.2, 0.19);
+        for (const [d, f] of [
+          [0.33, 1250],
+          [0.41, 980],
+          [0.48, 1500],
+          [0.57, 820],
+        ] as const)
+          this.tone('sine', f, f * 0.6, 0.05, 0.06, d);
+        break;
+      case 'inkspread':
+        // l'encre qui s'étale : un souffle mouillé qui enfle puis s'apaise, une note grave très douce dessous
+        this.swell('lowpass', 260, 1000, 1.1, 0.2, 0, 0.9);
+        this.swell('bandpass', 500, 1100, 0.9, 0.07, 0.05, 1.6);
+        for (const d of [0.22, 0.48, 0.74]) this.burst('bandpass', 420, 900, 0.09, 0.07, d, 1.4);
+        this.tone('sine', 98, 88, 1.05, 0.1, 0.02);
+        break;
+      case 'inkdrip':
+        // une coulure : « plic » clair, puis une petite bulle
+        this.tone('sine', 1500, 620, 0.09, 0.15);
+        this.tone('sine', 2200, 900, 0.05, 0.05);
+        this.burst('bandpass', 2600, 1800, 0.02, 0.07);
+        this.tone('sine', 1100, 500, 0.07, 0.07, 0.11);
+        break;
+      case 'inkdrain':
+        // l'encre qui se retire : un glissement qui s'éloigne, deux dernières gouttes
+        this.swell('lowpass', 1400, 220, 0.85, 0.26, 0, 0.7);
+        this.tone('sine', 1250, 520, 0.08, 0.1, 0.4);
+        this.tone('sine', 980, 430, 0.08, 0.09, 0.66);
+        break;
+      case 'click':
+        // un « tic » sourd et bref, plus doux qu'une touche de clavier
+        this.burst('bandpass', 2200, 1500, 0.025, 0.26, 0, 1.2);
+        this.tone('sine', 420, 300, 0.045, 0.13);
+        break;
+      case 'launch':
+        // le jeu s'ouvre : « bloup » d'encre, puis trois notes douces qui montent
+        this.tone('sine', 480, 170, 0.12, 0.24);
+        this.tone('triangle', 523, 523, 0.22, 0.1, 0.09);
+        this.tone('triangle', 659, 659, 0.22, 0.1, 0.18);
+        this.tone('triangle', 784, 784, 0.38, 0.12, 0.27);
+        this.bell(0.3, 0.06);
+        break;
       case 'page':
         // page de papier qu'on tourne : le souffle de la feuille qui se lève, un froissement qui s'éteint, puis elle se pose
         this.burst('bandpass', 900, 3400, 0.2, 0.2, 0, 1.4);
@@ -342,6 +427,8 @@ class Synth {
  */
 export class Sfx {
   enabled = true;
+  /** groupe de sons : `game` (bruitages des jeux) ou `ui` (sons du site) ; son volume se règle dans les préférences sonores */
+  constructor(private readonly bus: Bus = 'game') {}
   private ac: AudioContext | null = null;
   private out: GainNode | null = null;
   private noise: AudioBuffer | null = null;
@@ -397,6 +484,9 @@ export class Sfx {
 
   play(name: SfxName) {
     if (!this.enabled || !this.ac || !this.out || !this.noise || this.ac.state !== 'running') return;
+    const level = busLevel(loadSoundPrefs(), this.bus);
+    if (level <= 0) return;
+    this.out.gain.value = 0.5 * level;
     const buf = this.baked[name];
     if (!buf) {
       new Synth(this.ac, this.out, this.noise, this.ac.currentTime).play(name);
@@ -405,8 +495,23 @@ export class Sfx {
     const src = this.ac.createBufferSource();
     src.buffer = buf;
     // légère variation de hauteur : deux frappes ne sonnent jamais exactement pareil
-    if (name === 'key' || name === 'hit' || name === 'kill' || name === 'scribble' || name === 'select' || name === 'page') src.playbackRate.value = 0.94 + Math.random() * 0.12;
+    if (name === 'key' || name === 'hit' || name === 'kill' || name === 'scribble' || name === 'select' || name === 'page' || name === 'click' || name === 'inkdrip') src.playbackRate.value = 0.94 + Math.random() * 0.12;
     src.connect(this.out);
     src.start();
   }
+}
+
+/** Calcule un effet hors ligne (mono) : sert aux aperçus sonores et aux tests, jamais au jeu. */
+export async function renderSfx(name: SfxName, rate = 44100): Promise<Float32Array> {
+  const oc = new OfflineAudioContext(1, Math.ceil(LENGTH[name] * rate), rate);
+  const len = Math.floor(rate * 0.6);
+  const noise = oc.createBuffer(1, len, rate);
+  const data = noise.getChannelData(0);
+  let seed = 12345;
+  for (let i = 0; i < len; i++) {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    data[i] = (seed / 4294967296) * 2 - 1;
+  }
+  new Synth(oc, oc.destination, noise, 0).play(name);
+  return (await oc.startRendering()).getChannelData(0);
 }
