@@ -451,7 +451,7 @@ export default function Spelling({ account, onHome, onSessionLost, session, onSe
   }
 
   return (
-    <Frame wide fill>
+    <Frame wide fill theme="cahier">
       <div className={paused ? 'sp-card is-paused' : 'sp-card'}>
         {phase !== 'play' && (
           <div className="card-top">

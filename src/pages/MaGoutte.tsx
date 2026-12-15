@@ -221,7 +221,7 @@ export default function MaGoutte({ token, onBack, readOnly = false }: { token: s
   // ─── Une rubrique ouverte : elle prend toute la page, avec un retour vers la goutte ───
   if (menu) {
     return (
-      <Frame>
+      <Frame theme="cahier">
         <div className="card-top">
           <BackButton label="Ma goutte" onClick={() => setMenu(null)} />
           {soundBtn}
@@ -423,7 +423,7 @@ export default function MaGoutte({ token, onBack, readOnly = false }: { token: s
 
   // ─── L'écran principal : la goutte, ses besoins, la nourrir, la caresser ───
   return (
-    <Frame>
+    <Frame theme="cahier">
       <div className="card-top">
         <BackButton onClick={onBack} />
         {!readOnly && soundBtn}

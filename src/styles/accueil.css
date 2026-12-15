@@ -77,99 +77,9 @@
   margin: clamp(22px, 4vh, 34px) 0 12px;
 }
 
-/* Grille des jeux */
-.hm-games {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
-  gap: clamp(14px, 2.2vw, 22px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.hm-item {
-  position: relative;
-  display: flex;
-}
-.hm-item {
-  transition: transform 0.16s ease;
-}
-.hm-item:hover {
-  transform: translate(-1px, -1px);
-}
-.hm-item:active {
-  transform: translate(1px, 1px);
-}
-.hm-card {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 18px 20px 16px;
-  border: 2px solid var(--color-ink);
-  background: var(--color-paper-hi);
-  box-shadow: 2px 2px 0 var(--color-ink);
-  color: var(--color-ink);
-  text-align: left;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: box-shadow 0.16s ease, background-color 0.16s ease;
-}
-/* le survol vaut pour toute la carte, « i » compris : le tout se soulève d'un bloc */
-.hm-item:hover .hm-card {
-  background: #fff;
-  box-shadow: 4px 4px 0 var(--color-ink);
-}
-.hm-item:active .hm-card {
-  box-shadow: 1px 1px 0 var(--color-ink);
-}
-.hm-card:focus-visible {
-  outline: 3px solid var(--color-ribbon);
-  outline-offset: 3px;
-}
-.hm-tag {
-  padding-right: 36px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-ribbon);
-}
-.hm-name {
-  font-family: var(--font-display);
-  font-size: 24px;
-  line-height: 1.1;
-}
-.hm-text {
-  flex: 1;
-  font-size: 15px;
-  line-height: 1.4;
-  color: rgba(27, 25, 21, 0.88);
-}
-.hm-stamps {
-  font-size: 14px;
-  letter-spacing: 0.08em;
-}
-.hm-go {
-  margin-top: 6px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-.hm-go span {
-  display: inline-block;
-  transition: transform 0.12s ease;
-}
-.hm-card:hover .hm-go span {
-  transform: translateX(3px);
-}
-
 /* « i » discret : 28 px visibles, zone tactile de 44 px */
 .info-btn.info-btn-sm {
   position: absolute;
-  top: 14px;
-  right: 14px;
   width: 28px;
   height: 28px;
   margin: 0;
@@ -223,13 +133,6 @@
 
 /* Petits écrans en hauteur (téléphone en paysage) : moins de marges, les cartes restent lisibles */
 @media (max-height: 520px) {
-  .hm-card {
-    padding: 12px 16px 12px;
-    gap: 3px;
-  }
-  .hm-name {
-    font-size: 20px;
-  }
   .hm-sub {
     margin-top: 16px;
   }
@@ -239,9 +142,6 @@
 }
 /* Téléphone en portrait : marges un peu réduites, texte inchangé (14 px mini) */
 @media (max-width: 480px) {
-  .hm-card {
-    padding: 16px 18px 14px;
-  }
   .hm-logo {
     width: 44px;
   }
@@ -277,30 +177,8 @@
     transform: none;
   }
 }
-/* Changer de niveau : les jeux apparaissent en fondu, sans à-coup */
-.hm-games {
-  animation: hm-fade 0.22s ease-out;
-}
-@keyframes hm-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .hm-item,
-  .hm-card,
-  .hm-go span {
-    transition: none;
-  }
-  .hm-item:hover,
-  .hm-item:active {
-    transform: none;
-  }
-  .grade-pop .grade-in,
-  .hm-games {
+  .grade-pop .grade-in {
     animation: none;
   }
 }

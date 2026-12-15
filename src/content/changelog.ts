@@ -24,6 +24,19 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.58',
+    date: '15 décembre 2026',
+    iso: '2026-12-15',
+    title: 'Un bureau de classe : l’accueil, les espaces enseignant et les pages d’information passent en style « pro »',
+    changes: [
+      { kind: 'new', text: 'Accueil : les jeux sont des cahiers posés sur un sous-main, sur un bureau en bois. Chaque cahier a sa couleur de couverture (bleu, rouge, vert, violet…), son étiquette (matière et nom du jeu) et ses gommettes pour les tampons gagnés. La phrase qui explique le jeu apparaît en bulle au survol ou au clavier.' },
+      { kind: 'new', text: 'Quand on choisit un cahier, il vient au centre, s’ouvre, ses pages se tournent, puis le jeu apparaît. Complète la première fois de la séance, rapide ensuite ; un toucher, Entrée, Espace ou Échap la passe. Aucune image ni bibliothèque : tout est dessiné, donc léger pour les vieux ordinateurs.' },
+      { kind: 'new', text: 'Réglage « Ouverture animée des cahiers » en bas de l’accueil pour la couper (gardé sur l’appareil). Elle ne se joue jamais si le système demande moins de mouvement.' },
+      { kind: 'better', text: 'Deux habillages : « cahier » (papier, encre, machine à écrire) reste celui des jeux, de la grotte et de « Ma goutte » ; « pro » (texte sans empattement du système, bords arrondis, traits fins, ombres douces, boutons plus calmes) habille l’accueil, la connexion, l’espace enseignant, l’administration et les pages d’information.' },
+      { kind: 'better', text: 'Les cahiers s’adaptent à l’écran : deux colonnes sur téléphone, trois sur tablette en portrait, quatre sur ordinateur ou tableau interactif, avec une taille calculée pour que deux rangées tiennent sans défilement.' },
+    ],
+  },
+  {
     version: '1.57',
     date: '9 décembre 2026',
     iso: '2026-12-09',

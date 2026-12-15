@@ -1,0 +1,346 @@
+/* ───────── Habillage « pro » : accueil, connexion, espaces enseignant et administration, pages d'information ─────────
+   Deux habillages cohabitent (attribut data-theme sur le bureau, voir pages/Frame.tsx) :
+   « cahier » (par défaut, aucune règle ici) pour les jeux, la grotte et « Ma goutte » ; « pro » pour tout le reste.
+   Le thème pro garde les couleurs de l'identité (papier, encre, ruban rouge en touche d'accent, règle 60-30-10)
+   et change la forme : texte sans empattement du système (rien à télécharger), bords arrondis, traits fins, ombres douces,
+   boutons plus calmes. Cette feuille vient en dernier : à égalité, elle l'emporte. */
+
+.desk[data-theme='pro'] {
+  --color-paper: #f4f1ea;
+  --color-paper-hi: #ffffff;
+  --pro-line: #d8d2c3;
+  --pro-line-strong: #b9b1a0;
+  --pro-r: 12px;
+  --pro-shadow: 0 1px 2px rgba(27, 25, 21, 0.08), 0 8px 20px -10px rgba(27, 25, 21, 0.22);
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: var(--font-body);
+  font-family: var(--font-body);
+}
+
+/* ─── Le bureau et la feuille ─── */
+.desk[data-theme='pro']:not(.desk-scene) {
+  background:
+    radial-gradient(110% 60% at 50% 0%, rgba(255, 214, 160, 0.14), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 7px, rgba(255, 255, 255, 0.015) 7px 8px),
+    linear-gradient(180deg, #4a3526, #33241a 60%, #2a1d15);
+}
+@media (min-width: 700px) {
+  .desk[data-theme='pro']:not(.desk-scene) {
+    padding-top: clamp(0px, 3vh, 28px);
+  }
+  .desk[data-theme='pro'] .sheet {
+    border-radius: 16px 16px 0 0;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.35),
+      0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+}
+.desk[data-theme='pro'] .rule {
+  width: 56px;
+  height: 4px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--color-ribbon);
+}
+
+/* ─── Titres ─── */
+.desk[data-theme='pro'] .title,
+.desk[data-theme='pro'] .title-sm {
+  padding-bottom: 3px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.desk[data-theme='pro'] .subhead {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(27, 25, 21, 0.72);
+}
+.desk[data-theme='pro'] .eyebrow {
+  font-size: 14px;
+  letter-spacing: 0.1em;
+}
+
+/* ─── Boutons ─── */
+.desk[data-theme='pro'] .btn {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.desk[data-theme='pro'] .btn-primary {
+  background: var(--color-ink);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 14px -6px rgba(27, 25, 21, 0.5);
+}
+.desk[data-theme='pro'] .btn-primary:hover {
+  background: #34302a;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 18px -6px rgba(27, 25, 21, 0.55);
+}
+.desk[data-theme='pro'] .btn-primary:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.desk[data-theme='pro'] .btn-ghost {
+  border-color: var(--pro-line-strong);
+  background: #fff;
+  color: var(--color-ink);
+  box-shadow: 0 1px 2px rgba(27, 25, 21, 0.08);
+}
+.desk[data-theme='pro'] .btn-ghost:hover {
+  border-color: var(--color-ink);
+  background: #fff;
+}
+.desk[data-theme='pro'] .btn-ghost:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+.desk[data-theme='pro'] .back-btn,
+.desk[data-theme='pro'] .u-back {
+  border: 1px solid var(--pro-line-strong);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(27, 25, 21, 0.08);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.desk[data-theme='pro'] .back-btn:hover,
+.desk[data-theme='pro'] .u-back:hover {
+  border-color: var(--color-ink);
+}
+
+/* un bouton principal inactif reste lisible : gris, sans ombre (au lieu d'un noir pâli) */
+.desk[data-theme='pro'] .btn:disabled,
+.desk[data-theme='pro'] .btn[aria-disabled='true'] {
+  border-color: var(--pro-line);
+  background: #e9e4d6;
+  color: #6f685b;
+  box-shadow: none;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* ─── Surfaces : cartes, tableaux, encarts ─── */
+.desk[data-theme='pro'] .who,
+.desk[data-theme='pro'] .notice,
+.desk[data-theme='pro'] .tbl-wrap,
+.desk[data-theme='pro'] .adm-wrap,
+.desk[data-theme='pro'] .u-card,
+.desk[data-theme='pro'] .u-stat,
+.desk[data-theme='pro'] .u-advice-item,
+.desk[data-theme='pro'] .u-lead,
+.desk[data-theme='pro'] .gcard,
+.desk[data-theme='pro'] .card,
+.desk[data-theme='pro'] .adm-kpis li,
+.desk[data-theme='pro'] .facts li,
+.desk[data-theme='pro'] .adm-search,
+.desk[data-theme='pro'] .sp-card,
+.desk[data-theme='pro'] .grade-pop .grade-in {
+  border: 1px solid var(--pro-line);
+  border-radius: var(--pro-r);
+  background: #fff;
+  box-shadow: var(--pro-shadow);
+}
+.desk[data-theme='pro'] .u-advice-item {
+  background: var(--color-paper);
+  box-shadow: none;
+}
+/* le chapeau d'une page garde son filet rouge, seule touche vive */
+.desk[data-theme='pro'] .u-lead {
+  border-left: 4px solid var(--color-ribbon);
+}
+.desk[data-theme='pro'] .tbl-wrap,
+.desk[data-theme='pro'] .adm-wrap {
+  overflow: auto;
+}
+.desk[data-theme='pro'] .tbl th,
+.desk[data-theme='pro'] .adm-table th {
+  border-bottom: 1px solid var(--pro-line-strong);
+  box-shadow: none;
+  background: #faf8f3;
+  font-weight: 700;
+}
+.desk[data-theme='pro'] .stu-sort {
+  border-bottom: 1px solid var(--pro-line);
+}
+.desk[data-theme='pro'] .notice {
+  box-shadow: none;
+}
+
+/* ─── Onglets, puces, champs ─── */
+.desk[data-theme='pro'] .class-tab,
+.desk[data-theme='pro'] .part-tab,
+.desk[data-theme='pro'] .u-chip,
+.desk[data-theme='pro'] .chip,
+.desk[data-theme='pro'] .seg-b,
+.desk[data-theme='pro'] .diff,
+.desk[data-theme='pro'] .field {
+  border: 1px solid var(--pro-line-strong);
+  border-radius: 9px;
+}
+.desk[data-theme='pro'] .part-tab {
+  border-bottom-width: 3px;
+}
+.desk[data-theme='pro'] .seg-b {
+  margin-left: 0;
+}
+.desk[data-theme='pro'] .field {
+  background: #fff;
+}
+.desk[data-theme='pro'] .field:focus-visible {
+  border-color: var(--color-ink);
+}
+.desk[data-theme='pro'] .tip-box {
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-ink);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+.desk[data-theme='pro'] .tip-i {
+  border: 1px solid var(--pro-line-strong);
+}
+.desk[data-theme='pro'] .info-btn:not(.info-btn-sm) {
+  border: 1px solid var(--pro-line-strong);
+  box-shadow: 0 1px 2px rgba(27, 25, 21, 0.1);
+}
+
+/* ─── L'accueil : un bureau de classe ───
+   Bois en fond, lumière de fenêtre en haut, un sous-main clair où sont posés les cahiers.
+   Tout ce qui se lit ou se touche est sur le sous-main (papier) : bon contraste partout. */
+.desk-scene {
+  display: block;
+  background:
+    radial-gradient(90% 55% at 50% -8%, rgba(255, 214, 160, 0.18), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 7px, rgba(255, 255, 255, 0.015) 7px 8px),
+    linear-gradient(180deg, #4a3526, #33241a 55%, #2a1d15);
+}
+.scene {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(14px, 3vw, 34px) clamp(10px, 3vw, 40px) max(24px, env(safe-area-inset-bottom));
+}
+.scene-in {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* En-tête posé sur le bois : texte clair */
+.desk-scene .hm-head {
+  padding: 0 clamp(2px, 1vw, 8px);
+}
+.desk-scene .hm-brand .eyebrow {
+  color: #ecc99a;
+}
+.desk-scene .hm-brand .title {
+  color: #f8f1de;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.desk-scene .hm-logo {
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+}
+.desk-scene .acct-who,
+.desk-scene .acct-sub,
+.desk-scene .acct-link {
+  color: #f6efdc;
+}
+.desk-scene .acct-link {
+  opacity: 0.92;
+}
+.desk-scene .acct-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(246, 239, 220, 0.5);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8f1de;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.desk-scene .acct-btn:hover {
+  border-color: #f8f1de;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Le sous-main */
+.hm-pad {
+  margin-top: clamp(14px, 2.6vw, 26px);
+  padding: clamp(16px, 3vw, 34px);
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 120px),
+    #f1ebdc;
+  box-shadow:
+    0 28px 50px -18px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  color: var(--color-ink);
+}
+.hm-pad .hm-bar {
+  margin-top: 0;
+}
+.hm-ask {
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* Téléphone en portrait : l'en-tête passe sur deux lignes (marque, puis connexion) au lieu de se chevaucher */
+@media (max-width: 560px) {
+  .desk-scene .hm-head {
+    flex-wrap: wrap;
+  }
+  .desk-scene .hm-head .acct,
+  .desk-scene .hm-head .acct-in {
+    flex: 1 1 100%;
+    margin-left: 0;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .desk-scene .hm-brand .title {
+    font-size: clamp(30px, 10vw, 44px);
+  }
+}
+
+/* La grotte et la goutte restent dans l'univers du jeu, avec leur propre style de cahier */
+.desk[data-theme='pro'] .lair {
+  --color-paper: #efe6d2;
+  --color-paper-hi: #faf5e8;
+  --font-body: 'Courier Prime', 'Courier New', monospace;
+  --font-display: 'Special Elite', 'Courier New', monospace;
+  font-family: var(--font-body);
+}
+
+/* Petits écrans en hauteur (téléphone en paysage) : on resserre */
+@media (max-height: 520px) {
+  .scene {
+    padding-top: 10px;
+  }
+  .desk-scene .hm-brand .eyebrow {
+    display: none;
+  }
+  .desk-scene .hm-brand .title {
+    font-size: 30px;
+  }
+  .hm-pad {
+    margin-top: 10px;
+    padding: 12px 16px;
+  }
+  .nb-grid {
+    gap: 16px 14px;
+  }
+}

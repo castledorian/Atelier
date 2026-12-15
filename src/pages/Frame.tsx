@@ -1,14 +1,47 @@
 import type { ReactNode } from 'react';
 
 /**
+ * Deux habillages, choisis par page (attribut `data-theme` sur le bureau, voir styles/pro.css) :
+ *  - « pro » : accueil, connexion, espaces enseignant et administration, pages d'information. Sobre, net, très lisible.
+ *  - « cahier » : l'univers des jeux (papier, encre, machine à écrire), la grotte et « Ma goutte ».
+ */
+export type Theme = 'pro' | 'cahier';
+
+/**
  * Cadre commun des pages hors jeu (accueil, connexion, espace école) : la même feuille sur le même bureau.
  * `wide` : page de données (espace enseignant, administration) — la feuille s'élargit sur les grands écrans,
  * pour que les tableaux tiennent sans défilement horizontal.
  * `dark` : la grotte, où la feuille devient sombre.
+ * `scene` : l'accueil, où il n'y a plus de feuille mais un bureau de classe : les cahiers sont posés sur un sous-main.
+ * `theme` : habillage ; par défaut « pro », sauf la grotte (« cahier »).
  */
-export function Frame({ children, wide = false, fill = false, dark = false }: { children: ReactNode; wide?: boolean; fill?: boolean; dark?: boolean }) {
+export function Frame({
+  children,
+  wide = false,
+  fill = false,
+  dark = false,
+  scene = false,
+  theme,
+}: {
+  children: ReactNode;
+  wide?: boolean;
+  fill?: boolean;
+  dark?: boolean;
+  scene?: boolean;
+  theme?: Theme;
+}) {
+  const look: Theme = theme ?? (dark ? 'cahier' : 'pro');
+  if (scene) {
+    return (
+      <div className="desk desk-scene" data-theme={look}>
+        <main className="scene">
+          <div className="scene-in">{children}</div>
+        </main>
+      </div>
+    );
+  }
   return (
-    <div className="desk">
+    <div className="desk" data-theme={look}>
       <main className={`sheet${wide ? ' sheet-wide' : ''}${dark ? ' sheet-cave' : ''}`}>
         <div className="page">
           <div className={`page-in${wide ? ' page-wide' : ''}${fill ? ' page-fill' : ''}`}>{children}</div>

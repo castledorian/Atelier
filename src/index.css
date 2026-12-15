@@ -20,6 +20,8 @@
 @import "./styles/goutte.css"; /* La goutte de l’élève */
 @import "./styles/accueil.css"; /* Accueil : en-tête, grille des jeux (portrait et paysage), cartes aérées */
 @import "./styles/ui.css"; /* Pièces des pages de données : fiche élève, conseils, bulles « i », impression */
+@import "./styles/cahier.css"; /* Les cahiers de l'accueil (étagère) et l'animation d'ouverture */
+@import "./styles/pro.css"; /* Habillage « pro » (accueil, enseignant, administration, informations) : en dernier, il l'emporte à égalité */
 
 @font-face {
   font-family: "Special Elite";
