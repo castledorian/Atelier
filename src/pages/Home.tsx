@@ -21,8 +21,6 @@ import GradePicker from '../components/GradePicker';
 import type { Grade } from '../game/grade';
 import { loadSettings, loadTypingStamps } from '../game/storage';
 import { Ambiance } from '../game/ambiance';
-import { loadAnimEnabled, openMode, prefersReducedMotion, saveAnimEnabled, wasSeen } from '../game/notebook';
-import { openNotebook } from '../game/notebookOpen';
 import { CAVE_ON, loadBoss, phaseOf } from '../game/boss/state';
 import { formAt, formName, sceneStageOf } from '../game/boss/forms';
 import type { TeacherSession } from '../server/teacher';
@@ -144,19 +142,6 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
       alive = false;
     };
   }, [token, studentId]);
-  /** l'ouverture du cahier peut être coupée (réglage gardé sur l'appareil) */
-  const [anim, setAnim] = useState(loadAnimEnabled);
-  const toggleAnim = () => {
-    saveAnimEnabled(!anim);
-    setAnim(!anim);
-  };
-  /** un cahier est choisi : il s'ouvre, puis le jeu apparaît (sans animation si la personne ne la veut pas ou ne la supporte pas) */
-  const open = (id: GameId, card: HTMLElement) => {
-    const art = card.querySelector<HTMLElement>('.nb-art');
-    const mode = openMode({ reduced: prefersReducedMotion(), enabled: anim, seen: wasSeen() });
-    if (mode === 'none' || !art) return onPlay(id);
-    openNotebook({ art, mode, onReady: () => onPlay(id) });
-  };
   const shelf = grade === null ? [] : CARDS.filter((c) => isAvailable(c.id, grade));
   return (
     <Frame scene>
@@ -252,7 +237,7 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
               const stamps = c.stamps?.() ?? 0;
               return (
                 <li key={c.id} className="nb-item" style={{ '--cover': COVERS[c.id], '--tilt': TILTS[i % TILTS.length] } as CSSProperties}>
-                  <button type="button" className="nb" aria-describedby={`nb-d-${c.id}`} onClick={(e) => open(c.id, e.currentTarget)}>
+                  <button type="button" className="nb" aria-describedby={`nb-d-${c.id}`} onClick={() => onPlay(c.id)}>
                     <span className="nb-art">
                       <span className="nb-label">
                         <span className="nb-tag">
@@ -325,12 +310,6 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
             )}
           </section>
         )}
-        <div className="hm-tools">
-          <button type="button" className="nb-toggle" aria-pressed={anim} onClick={toggleAnim}>
-            <span className="nb-toggle-box" aria-hidden="true" />
-            Ouverture animée des cahiers
-          </button>
-        </div>
         <SiteFooter onNav={onInfo} />
       </div>
       {preview && (

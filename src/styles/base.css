@@ -31,10 +31,11 @@ h1[tabindex='-1']:focus {
   height: 100vh;
   height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  /* le même bureau en bois derrière les jeux, l'accueil et les pages « pro » : on ne change pas de pièce en changeant d'écran */
   background:
-    radial-gradient(120% 70% at 50% 0%, #3b3229 0%, rgba(59, 50, 41, 0) 70%),
-    repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 9px),
-    #1d1915;
+    radial-gradient(110% 60% at 50% 0%, rgba(255, 214, 160, 0.14), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 7px, rgba(255, 255, 255, 0.015) 7px 8px),
+    linear-gradient(180deg, #4a3526, #33241a 60%, #2a1d15);
 }
 
 .sheet {

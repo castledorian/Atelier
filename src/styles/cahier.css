@@ -1,8 +1,7 @@
 /* ───────── Les cahiers : l'étagère de l'accueil et l'ouverture du cahier ─────────
    Chaque jeu est un cahier posé sur le sous-main : couverture de couleur, étiquette claire (nom du jeu, matière),
    gommettes pour les tampons gagnés. Le texte est toujours sur l'étiquette : le contraste ne dépend pas de la couleur.
-   Rien n'est une image : tout est dessiné en CSS (léger, net sur tableau interactif comme sur téléphone).
-   Ces règles ne dépendent d'aucun thème : l'animation d'ouverture copie la couverture hors de la page. */
+   Rien n'est une image : tout est dessiné en CSS (léger, net sur tableau interactif comme sur téléphone). */
 
 .nb-grid {
   display: grid;
@@ -172,34 +171,37 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
-/* La phrase qui explique le jeu : lue par les lecteurs d'écran, montrée en bulle au survol et au clavier */
+/* La phrase qui explique le jeu : lue par les lecteurs d'écran (aria-describedby), montrée en bulle au survol à la souris
+   et au clavier. Sur écran tactile elle n'est jamais affichée : elle déborderait de la page. */
 .nb-desc {
   position: absolute;
-  z-index: 6;
-  left: 50%;
-  top: calc(100% + 6px);
-  width: max-content;
-  max-width: min(240px, 80vw);
-  padding: 8px 11px;
-  border-radius: 8px;
-  background: #1b1915;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-  color: #fff;
-  font: 400 14px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, -4px);
-  transition: opacity 0.14s ease, transform 0.14s ease;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 @media (hover: hover) {
-  .nb-item:hover .nb-desc {
-    opacity: 1;
-    transform: translate(-50%, 0);
+  .nb-item:hover .nb-desc,
+  .nb:focus-visible ~ .nb-desc {
+    z-index: 6;
+    left: 50%;
+    top: calc(100% + 6px);
+    width: max-content;
+    max-width: min(240px, 80vw);
+    height: auto;
+    padding: 8px 11px;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    border-radius: 8px;
+    background: #1b1915;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    color: #fff;
+    font: 400 14px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    transform: translateX(-50%);
+    pointer-events: none;
   }
-}
-.nb:focus-visible ~ .nb-desc {
-  opacity: 1;
-  transform: translate(-50%, 0);
 }
 
 /* Le « i » : un petit rond blanc posé sur le coin du cahier (grande zone tactile, petit visuel) */
@@ -218,138 +220,9 @@
   color: #fff;
 }
 
-/* Réglage : ouverture animée, oui ou non */
-.hm-tools {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 10px;
-}
-.nb-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: rgba(27, 25, 21, 0.82);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.nb-toggle:hover {
-  color: #1b1915;
-}
-.nb-toggle-box {
-  position: relative;
-  flex: none;
-  width: 20px;
-  height: 20px;
-  border: 2px solid currentColor;
-  border-radius: 5px;
-  background: #fff;
-}
-.nb-toggle[aria-pressed='true'] .nb-toggle-box {
-  border-color: #1b1915;
-  background: #1b1915;
-}
-.nb-toggle[aria-pressed='true'] .nb-toggle-box::after {
-  content: '';
-  position: absolute;
-  left: 5px;
-  top: 1px;
-  width: 5px;
-  height: 10px;
-  border: solid #fff;
-  border-width: 0 2.5px 2.5px 0;
-  transform: rotate(45deg);
-}
-
-/* ───────── L'ouverture : un cahier qui s'ouvre, les pages se tournent, on entre dans la page ───────── */
-
-.nbo {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  overflow: hidden;
-  touch-action: none;
-  cursor: pointer;
-}
-.nbo-veil {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(120% 90% at 50% 40%, rgba(46, 32, 20, 0.8), rgba(14, 9, 5, 0.94));
-}
-.nbo-book {
-  position: absolute;
-  transform-origin: 50% 50%;
-  transform-style: preserve-3d;
-  perspective: 1400px;
-  will-change: transform;
-}
-.nbo-page,
-.nbo-leaf {
-  position: absolute;
-  inset: 0;
-  border-radius: 2px 9px 9px 2px;
-  background-color: #efe6d2;
-  /* la marge rouge et les lignes du cahier */
-  background-image:
-    linear-gradient(90deg, transparent 0 15%, rgba(176, 42, 24, 0.5) 15% calc(15% + 1px), transparent calc(15% + 1px)),
-    repeating-linear-gradient(180deg, transparent 0 20px, rgba(60, 90, 150, 0.3) 20px 21px);
-}
-.nbo-page {
-  box-shadow: 0 18px 30px -10px rgba(0, 0, 0, 0.6);
-}
-.nbo-leaf {
-  transform-origin: 0 50%;
-  box-shadow: -3px 0 8px rgba(0, 0, 0, 0.18);
-}
-.nbo-cover {
-  position: absolute;
-  inset: 0;
-  transform-origin: 0 50%;
-  transform-style: preserve-3d;
-}
-.nbo-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  border-radius: 3px 9px 9px 3px;
-}
-.nbo-front {
-  container-type: inline-size;
-}
-.nbo-front .nb-art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-}
-.nbo-inside {
-  transform: rotateY(180deg);
-  background: #e6dcc4;
-  box-shadow: inset 12px 0 14px -8px rgba(0, 0, 0, 0.25);
-}
-.nbo-hint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: max(18px, env(safe-area-inset-bottom));
-  margin: 0;
-  text-align: center;
-  color: rgba(246, 239, 220, 0.88);
-  font: 400 14px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  animation: nb-fade 0.3s 0.4s both;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .nb-item,
-  .nb-art,
-  .nb-desc {
+  .nb-art {
     transition: none;
   }
   .nb-item:hover,

@@ -24,6 +24,18 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.59',
+    date: '15 décembre 2026',
+    iso: '2026-12-15',
+    title: 'Un seul bureau pour tout le site, l’espace enseignant plus lisible, l’ouverture animée retirée',
+    changes: [
+      { kind: 'fix', text: 'Accueil : l’ouverture animée des cahiers est retirée (peu agréable, et plus lente qu’utile). Un clic sur un cahier ouvre le jeu directement, avec le bruit de page. Le réglage qui la coupait disparaît avec elle.' },
+      { kind: 'better', text: 'Le même bureau en bois derrière l’accueil, les jeux et l’espace enseignant, une feuille de la même teinte de papier, et des titres en machine à écrire partout : on ne change plus d’ambiance en passant d’un écran à l’autre.' },
+      { kind: 'better', text: 'Espace enseignant : onglets soulignés (l’onglet choisi a un trait rouge), cartes « À suivre » et pastilles aux traits fins, volets avec un « + » rond. Un seul geste risqué, « Nouveaux codes pour la classe », est à part, en rouge, et sa confirmation dit ce qu’elle fait.' },
+      { kind: 'better', text: 'Cibles tactiles : les boutons « i », les onglets et les volets répondent au doigt sur 44 px au moins. La bulle d’un cahier n’apparaît plus sur écran tactile, où elle débordait de la page.' },
+    ],
+  },
+  {
     version: '1.58',
     date: '15 décembre 2026',
     iso: '2026-12-15',

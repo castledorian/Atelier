@@ -253,8 +253,8 @@ export function ClassPanel({
             <h2 id="res-h" className="subhead">
               Élèves et résultats · {cls.name}
             </h2>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" data-observe-ok className="btn btn-ghost" onClick={() => void reload()}>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" data-observe-ok className="btn btn-quiet" onClick={() => void reload()}>
                 Actualiser
               </button>
               <button type="button" data-observe-ok className="btn btn-ghost" onClick={exportRuns}>
@@ -265,7 +265,8 @@ export function ClassPanel({
               </button>
               <button
                 type="button"
-                className="btn btn-ghost"
+                className="btn btn-risk"
+                data-confirm={confirm === 'class-codes' ? 'true' : undefined}
                 disabled={!rows?.length}
                 onClick={async () => {
                   if (confirm !== 'class-codes') {
@@ -282,7 +283,7 @@ export function ClassPanel({
                   }
                 }}
               >
-                {confirm === 'class-codes' ? 'Confirmer : nouveaux codes' : 'Nouveaux codes pour la classe'}
+                {confirm === 'class-codes' ? 'Oui, changer tous les codes' : 'Nouveaux codes pour la classe'}
               </button>
             </div>
           </div>
@@ -450,7 +451,7 @@ export function ClassPanel({
                                                           </button>
                               <button
                                                             type="button"
-                                                            className="link"
+                                                            className="link link-danger"
                                                             onClick={async () => {
                                                               if (confirm !== r.id) {
                                                                 setConfirm(r.id);
@@ -468,7 +469,7 @@ export function ClassPanel({
                                                             }}
                                                             onBlur={() => setConfirm(null)}
                                                           >
-                                                            <span aria-hidden="true">{confirm === r.id ? 'Confirmer' : 'Retirer'}</span>
+                                                            <span aria-hidden="true">{confirm === r.id ? 'Oui, retirer' : 'Retirer'}</span>
                                                             <span className="sr-only">{confirm === r.id ? `Confirmer la suppression de ${r.name}` : `Supprimer ${r.name}`}</span>
                                                           </button>
                             </span>
