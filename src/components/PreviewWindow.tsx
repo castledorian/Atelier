@@ -46,17 +46,20 @@ export default function PreviewWindow({ game, grade, onClose, onPlay }: { game: 
     if (!canvas) return;
     if (game === 'typing') {
       const g = new Game(canvas, sfx, { onGameOver: () => {}, onHint: () => {}, onCharge: () => {} });
+      g.setBare(true);
       g.setDemoSound(true);
       g.startDemo();
       return () => g.destroy();
     }
     if (game === 'math') {
       const g = new CourseGame(canvas, sfx, { onOver: () => {} });
+      g.setBare(true);
       g.startDemo(levelOf(grade), true);
       return () => g.destroy();
     }
     if (game === 'lexique') {
       const g = new LexiqueGame(canvas, sfx, { onOver: () => {} });
+      g.setBare(true);
       g.setDemoSound(true);
       g.startDemo();
       return () => g.destroy();
@@ -64,12 +67,14 @@ export default function PreviewWindow({ game, grade, onClose, onPlay }: { game: 
     if (game === 'carte') {
       const g = new CarteGame(canvas, sfx, { onOver: () => {}, onAnnounce: () => {} });
       g.setOptions({ shake: false, demoSound: true });
+      g.setBare(true);
       g.startDemo('france', levelOf(grade));
       return () => g.destroy();
     }
     if (game === 'memory') {
       const g = new MemoryGame(canvas, sfx, { onOver: () => {} });
       g.setGrade(levelOf(grade));
+      g.setBare(true);
       g.setDemoSound(true);
       g.startDemo();
       return () => g.destroy();
@@ -110,24 +115,24 @@ export default function PreviewWindow({ game, grade, onClose, onPlay }: { game: 
     <div className="pw-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={dialogRef} className="pw" role="dialog" aria-modal="true" aria-labelledby="pw-title">
         <div className="pw-bar">
-          <span className="pw-lights" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
-          <span id="pw-title" className="pw-tab">
+                    <span id="pw-title" className="pw-tab">
             Extrait · {info.title}
           </span>
           <button type="button" className="pw-icon" aria-pressed={sound} aria-label={sound ? 'Couper le son' : 'Activer le son'} onClick={() => setSound((v) => !v)}>
-            <span aria-hidden="true">{sound ? '🔊' : '🔇'}</span>
+            <svg className="pw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
+              {sound ? <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}
+            </svg>
             <span className="pw-icon-text">{sound ? 'Son' : 'Muet'}</span>
           </button>
           <button type="button" className="pw-icon" aria-label="Fermer l’extrait" onClick={onClose}>
-            <span aria-hidden="true">✕</span>
+            <svg className="pw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
           </button>
         </div>
 
-        <div className={`pw-view${game === 'spelling' || game === 'facteur' || game === 'pliage' ? ' pw-doc' : ''}`}>
+        <div data-game={game} className={`pw-view${game === 'spelling' || game === 'facteur' || game === 'pliage' ? ' pw-doc' : ''}`}>
           {game === 'spelling' ? (
             <SpellingScene step={step} />
           ) : game === 'facteur' ? (

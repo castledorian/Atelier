@@ -340,11 +340,13 @@ export abstract class LexiqueRender extends LexiqueBase {
     c.fillStyle = INK;
     const sc = fmt(this.shown);
     const k = 1 + this.scorePunch * 0.2;
-    c.save();
-    c.translate(12, hudH / 2);
-    c.scale(k, k);
-    c.fillText(`${sc} pts`, 0, 0);
-    c.restore();
+    if (this.mode !== 'demo') {
+      c.save();
+      c.translate(12, hudH / 2);
+      c.scale(k, k);
+      c.fillText(`${sc} pts`, 0, 0);
+      c.restore();
+    }
     const w0 = c.measureText(`${sc} pts`).width;
     if (this.mode !== 'demo') {
       c.fillStyle = 'rgba(27,25,21,.7)';

@@ -233,6 +233,14 @@ export class LexiqueGame extends LexiqueRender {
     this.resize();
   }
 
+  private bare = false;
+  /** Extrait des fenêtres « i » : pas de bandeau du haut (vide en démo), le jeu occupe tout le cadre. */
+  setBare(on: boolean) {
+    this.bare = on;
+    this.W = 0;
+    this.resize();
+  }
+
   protected resize = () => {
     const rect = this.canvas.getBoundingClientRect();
     const W = Math.max(240, Math.round(rect.width));
@@ -247,7 +255,7 @@ export class LexiqueGame extends LexiqueRender {
     this.canvas.width = Math.round(W * dpr);
     this.canvas.height = Math.round(H * dpr);
     this.compact = H < 360;
-    this.hudH = this.compact ? 42 : 58;
+    this.hudH = this.bare ? 0 : this.compact ? 42 : 58;
     this.cx = W / 2;
     this.cy = this.hudH + (H - this.hudH) / 2;
     this.u = clamp(Math.min(W, H) / 620, 0.72, 1.1);

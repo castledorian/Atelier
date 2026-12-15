@@ -751,6 +751,13 @@ export class CarteGame {
     return this.narrow || this.short ? 12 : Math.max(13, Math.round(13 * Math.min(this.ui, 1.35)));
   }
 
+  private bare = false;
+  /** Extrait des fenêtres « i » : pas de bandeau du haut (il est vide en démo), la carte est centrée dans tout le cadre. */
+  setBare(on: boolean) {
+    this.bare = on;
+    this.resize(true);
+  }
+
   private resize = (force?: unknown) => {
     const rect = this.canvas.getBoundingClientRect();
     const W = Math.max(260, Math.round(rect.width));
@@ -768,7 +775,7 @@ export class CarteGame {
     this.ui = clamp(Math.min(W / 760, H / 520), 1, 1.7);
     const uh = (this.uh = Math.min(this.ui, 1.35));
     // bandeau du haut : une ligne (score · consigne · vies) ou deux sur un écran étroit
-    this.hud = this.narrow ? 118 : this.short ? 56 : Math.round(74 * uh);
+    this.hud = this.bare ? 0 : this.narrow ? 118 : this.short ? 56 : Math.round(74 * uh);
     const fs = this.gridFont();
     const mR = this.narrow ? 10 : 20;
     this.vx = (this.narrow ? 8 : 20) + Math.round(fs * 1.35);

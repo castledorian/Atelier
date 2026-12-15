@@ -224,6 +224,14 @@ export class CourseGame extends CourseRender {
     this.resize();
   }
 
+  private bare = false;
+  /** Extrait des fenêtres « i » : pas de bandeau du haut (vide en démo), le jeu occupe tout le cadre. */
+  setBare(on: boolean) {
+    this.bare = on;
+    this.W = 0;
+    this.resize();
+  }
+
   protected resize = () => {
     const rect = this.canvas.getBoundingClientRect();
     const W = Math.max(240, Math.round(rect.width));
@@ -240,7 +248,7 @@ export class CourseGame extends CourseRender {
     this.sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.compact = H < 420;
     this.u = clamp(Math.min(W / 640, H / 640), 0.7, 1.2);
-    this.hudH = this.compact ? 40 : 56;
+    this.hudH = this.bare ? 0 : this.compact ? 40 : 56;
     this.qH = this.compact ? 46 : clamp(Math.round(H * 0.12), 58, 86);
     this.topY = this.hudH + this.qH + 10;
     this.colW = W / 3;

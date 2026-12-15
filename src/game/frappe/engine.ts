@@ -213,6 +213,14 @@ export class Game extends GameRender {
     this.resize();
   }
 
+  private bare = false;
+  /** Extrait des fenêtres « i » : pas de bandeau du haut (vide en démo), le jeu occupe tout le cadre. */
+  setBare(on: boolean) {
+    this.bare = on;
+    this.W = 0;
+    this.resize();
+  }
+
   protected resize = () => {
     this.th = readTheme('frappe');
     const rect = this.canvas.getBoundingClientRect();
@@ -229,7 +237,7 @@ export class Game extends GameRender {
     this.stains.height = this.canvas.height;
     this.sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.compact = H < 360;
-    this.hudH = this.compact ? 42 : 58;
+    this.hudH = this.bare ? 0 : this.compact ? 42 : 58;
     this.baseH = this.compact ? 24 : 32;
     this.dangerY = H - this.baseH - (this.compact ? 30 : 38);
     this.ox = W / 2;

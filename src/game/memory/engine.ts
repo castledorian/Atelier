@@ -69,6 +69,14 @@ export class MemoryGame extends MemoryRender {
   }
 
   /** classe de l'élève : règle la cadence et la taille des grilles */
+  private bare = false;
+  /** Extrait des fenêtres « i » : on retire le bandeau du haut pour centrer la grille dans le cadre. */
+  setBare(on: boolean) {
+    this.bare = on;
+    this.W = 0;
+    this.resize();
+  }
+
   setDemoSound(on: boolean) {
     this.demoSound = on;
   }
@@ -519,8 +527,9 @@ export class MemoryGame extends MemoryRender {
     this.canvas.height = Math.round(H * dpr);
     this.compact = H < 420;
     this.u = clamp(Math.min(W / 640, H / 640), 0.7, 1.2);
-    this.hudH = this.compact ? 40 : 56;
-    this.qH = this.compact ? 44 : clamp(Math.round(H * 0.095), 52, 66);
+    // extrait de démonstration : pas de bandeau vide, les taches sont centrées dans tout le cadre
+    this.hudH = this.bare ? 0 : this.compact ? 40 : 56;
+    this.qH = this.bare ? 0 : this.compact ? 44 : clamp(Math.round(H * 0.095), 52, 66);
     const top = this.hudH + this.qH + 14;
     const side = clamp(Math.min(W - 24, H - top - 14), 120, 620);
     this.gs = side;

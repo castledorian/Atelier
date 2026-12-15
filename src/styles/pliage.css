@@ -577,7 +577,7 @@ button.plg-cell {
 }
 .pw-plg .plg-board,
 .pw-plg .plg-stage {
-  --s: min(150px, 34vh);
+  --s: min(260px, 60cqh, 70cqw);
 }
 
 /* ── tableau des scores ── */

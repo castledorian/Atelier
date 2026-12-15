@@ -83,3 +83,57 @@
 .desk[data-jeu] .hx { --red: var(--attention); --gold: var(--dore-fonce); }
 .desk[data-jeu] .hx-point { background: var(--marine); color: var(--ivoire); }
 .desk[data-jeu] .hx-hearts .on path { fill: #b02a18; } /* les cœurs gardent le rouge du ruban : ce sont les vies, pas une erreur */
+
+/* ─── Fenêtre d'extrait (bouton « i » des jeux) ─── */
+.pw-back { padding: var(--esp-3); background: rgba(20, 43, 80, 0.62); }
+.pw {
+  max-width: 920px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--papier-clair);
+  box-shadow: var(--ombre-levee);
+  color: var(--encre);
+}
+.pw-bar { gap: var(--esp-2); padding: var(--esp-2) var(--esp-3) var(--esp-2) var(--esp-5); border-bottom: 1px solid var(--trait); background: var(--papier); }
+.pw-lights { display: none; }
+.pw-tab { font: 700 17px/24px var(--font-texte); letter-spacing: 0; color: var(--marine); }
+.pw-icon {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  padding: 0 var(--esp-3);
+  border: 2px solid var(--marine);
+  border-radius: var(--rayon-rond);
+  background: transparent;
+  color: var(--marine);
+  font: 700 15px/20px var(--font-texte);
+}
+.pw-icon:hover { background: rgba(20, 43, 80, 0.08); }
+.pw-icon:focus-visible { outline: 3px solid var(--encre-bleue); outline-offset: 2px; }
+.pw-ico { width: 22px; height: 22px; flex: none; }
+.pw-view { border-bottom: 1px solid var(--trait); background: var(--papier); }
+.pw-body { padding: var(--esp-3) var(--esp-5) var(--esp-4); }
+.pw-goal { color: var(--encre-douce); font-size: 15px; }
+.pw-step-title { font: 700 clamp(19px, min(2.6vw, 3.4vh), 26px) / 1.15 var(--font-titre); letter-spacing: 0; }
+.pw-step-n { width: 32px; height: 32px; border-radius: var(--rayon-rond); background: var(--marine); color: var(--ivoire); font: 700 17px/1 var(--font-texte); }
+.pw-ex { border-left: 0; border-radius: var(--rayon-controle); background: var(--papier-voile); padding: var(--esp-2) var(--esp-3); }
+.pw-ex-label { letter-spacing: 0; text-transform: none; color: var(--or-encre); font-size: 14px; }
+.pw-ex-label::after { content: ' :'; }
+.pw-count { font: 700 16px/20px var(--font-texte); }
+.pw-dots button::after { border-color: var(--marine); }
+.pw-dots button.on::after { background: var(--dore); border-color: var(--marine); }
+.pw-dots button:focus-visible { outline: 3px solid var(--encre-bleue); outline-offset: 0; border-radius: 50%; }
+@media (max-width: 600px) {
+  .pw-back { padding: var(--esp-2); }
+  .pw-bar { padding-left: var(--esp-4); }
+  .pw-body { padding: var(--esp-3) var(--esp-4) var(--esp-3); }
+  /* le jeu garde une vraie hauteur pour que carte et taches ne soient jamais coupées */
+  .pw-view { height: auto; aspect-ratio: 4 / 3; max-height: 40dvh; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  /* téléphone tenu à l'horizontale : le jeu à gauche, le texte à droite */
+  .pw { flex-direction: row; flex-wrap: wrap; }
+  .pw-bar { flex: 0 0 100%; }
+  .pw-view { flex: 1 1 52%; aspect-ratio: auto; height: auto; max-height: none; min-height: 0; border-bottom: 0; border-right: 1px solid var(--trait); }
+  .pw-body { flex: 1 1 44%; overflow-y: auto; padding: var(--esp-2) var(--esp-4); }
+}
