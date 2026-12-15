@@ -1,8 +1,7 @@
 import { ConfirmButton } from '../../components/ConfirmButton';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { BackButton } from '../../components/BackButton';
-import { useFit } from '../../components/FitCard';
+import { GameMenu, GameSub } from '../../components/GameMenu';
 import { GameProgress } from '../../components/GameProgress';
 import { MEM_DIFFS, memBoard, MODES, PAGES } from '../../game/memory/rounds';
 import type { MemDiff, Mode } from '../../game/memory/rounds';
@@ -37,7 +36,6 @@ export interface MenuProps {
 }
 
 export function MenuScreen({ view, setView, grade, mode, setMode, diff, setDiff, settings, account, onChange, onStart, startPage, setStartPage, onHome }: MenuProps) {
-  const fit = useFit<HTMLElement>(view);
   const [sMode, setSMode] = useState<Mode>(mode);
   const [sDiff, setSDiff] = useState<MemDiff>(diff);
   const sBoard = memBoard(sMode, sDiff);
@@ -132,153 +130,58 @@ export function MenuScreen({ view, setView, grade, mode, setMode, diff, setDiff,
         />
       );
     } else {
-      body = <SettingsRow settings={settings} onChange={onChange} shake />;
+      body = <SettingsRow settings={settings} onChange={onChange} shake askName={!account} />;
     }
     return (
-      <div className="overlay">
-        <section ref={fit} className="card card-game w-full max-w-[600px]" aria-labelledby="sub-title">
-          <div className="card-top">
-            <BackButton label="Retour" onClick={() => setView('main')} autoFocus />
-          </div>
-          <h2 id="sub-title" className="title-sm">
-            {titles[view]}
-          </h2>
-          <div className="rule" aria-hidden="true" />
-          <div className="sub-body">{body}</div>
-        </section>
-      </div>
+      <GameSub game="memory" title={titles[view]} onBack={() => setView('main')}>
+        {body}
+      </GameSub>
     );
   }
 
+  const stampsNow = loadProgress(board).stamps;
   return (
-    <div className="overlay">
-      <section ref={fit} className="card card-game card-menu card-compact w-full max-w-[600px]" aria-labelledby="game-title">
-        <div className="menu-a">
-          <div className="card-top">
-            <BackButton onClick={onHome} />
-          </div>
-          <p className="eyebrow">Mémoire · {gradeLabel(grade)}</p>
-          <h1 id="game-title" className="title title-2l" aria-label="Mémoire d’encre">
-            <span className="tl" aria-hidden="true">
-              {'MÉMOIRE'.split('').map((ch, i) => (
-                <span key={i} style={{ animationDelay: `${80 + i * 70}ms` }}>
-                  {ch}
-                </span>
-              ))}
-            </span>{' '}
-            <span className="tl" aria-hidden="true">
-              <span className="text-ribbon" style={{ animationDelay: '600ms' }}>
-                D’
-              </span>
-              {'ENCRE'.split('').map((ch, i) => (
-                <span key={i} style={{ animationDelay: `${670 + i * 70}ms` }}>
-                  {ch}
-                </span>
-              ))}
-            </span>
-          </h1>
-          <div className="rule" aria-hidden="true" />
-          <p className="tagline menu-opt">Retiens ce que l’encre te montre, puis refais-le&nbsp;!</p>
-          <div className="tools" data-n="4" role="group" aria-label="Plus d’options">
-            <button type="button" className="tool" onClick={() => setView('howto')}>
-              <span aria-hidden="true">?</span> Comment jouer
-            </button>
-            <button type="button" className="tool" onClick={() => setView('scores')}>
-              <span aria-hidden="true">★</span> Scores
-            </button>
-            <button type="button" className="tool" onClick={() => setView('progress')}>
-              <span aria-hidden="true">↗</span> Mes progrès
-            </button>
-            <button type="button" className="tool" onClick={() => setView('settings')}>
-              <span aria-hidden="true">⚙</span> Réglages
-            </button>
-          </div>
-        </div>
-        <div className="menu-b">
-          {account ? (
-            <p className="text-[15px] leading-snug">
-              <span className="subhead">Joueur</span>&nbsp; <strong>{account.student.name}</strong>
-              <span className="text-ink/70"> · {account.class.name}</span>
-            </p>
-          ) : (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <label className="subhead" htmlFor="player-name">
-                Prénom
-              </label>
-              <input
-                id="player-name"
-                className="field"
-                value={settings.name}
-                maxLength={12}
-                size={12}
-                placeholder="TON PRÉNOM"
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                enterKeyHint="done"
-                onChange={(e) => onChange({ name: e.target.value.toUpperCase() })}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === 'Escape') {
-                    e.preventDefault();
-                    e.currentTarget.blur();
-                  }
-                }}
-              />
-            </div>
-          )}
-          <h2 className="subhead mt-[var(--sp)]">Ta difficulté</h2>
-          <div className="seg mt-1" role="radiogroup" aria-label="Difficulté">
-            {MEM_DIFFS.map((d) => (
-              <button key={d.id} type="button" role="radio" aria-checked={diff === d.id} className="seg-b" onClick={() => setDiff(d.id)}>
-                {d.label}
-              </button>
-            ))}
-          </div>
-          <p className="menu-hint mt-1 text-[14px] leading-snug text-ink/75">{MEM_DIFFS.find((d) => d.id === diff)?.hint}</p>
-          <h2 className="subhead mt-[var(--sp)]">Choisis ton jeu</h2>
-          <div className="games games-levels" data-n="2">
-            {MODES.map((m) => {
-              const best = loadMemoryScores(memBoard(m.id, diff))[0]?.score;
-              const stamps = loadProgress(memBoard(m.id, diff)).stamps;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  className="gcard"
-                  autoFocus={m.id === mode}
-                  onFocus={() => setMode(m.id)}
-                  onClick={() => onStart(m.id)}
-                >
-                  <span className="gcard-name">{m.label}</span>
-                  <span className="gcard-text">{m.hint}</span>
-                  <span className="gcard-stamps menu-opt" role="img" aria-label={`Tampons : ${stamps} sur ${PAGES}`}>
-                    {Array.from({ length: PAGES }, (_, k) => (k < stamps ? '●' : '○')).join(' ')}
-                  </span>
-                  <span className="gcard-go">{best ? `Record : ${fmt(best)}` : 'Jouer →'}</span>
+    <GameMenu
+      game="memory"
+      subject="Mémoire"
+      grade={gradeLabel(grade)}
+      title="Mémoire d’encre"
+      phrase="Retiens ce que l’encre te montre, puis refais-le."
+      onHome={onHome}
+      diff={{ options: MEM_DIFFS, value: diff, hint: MEM_DIFFS.find((d) => d.id === diff)?.hint, onChange: setDiff }}
+      variant={{
+        legend: 'Jeu',
+        value: mode,
+        onChange: setMode,
+        options: MODES.map((m) => {
+          const b = loadMemoryScores(memBoard(m.id, diff))[0]?.score;
+          const st = loadProgress(memBoard(m.id, diff)).stamps;
+          const bits = [b ? `Record ${fmt(b)}` : '', st > 0 ? `${st}/${PAGES} tampons` : ''].filter(Boolean);
+          return { id: m.id, label: m.label, hint: m.hint, record: bits.length ? bits.join(' · ') : undefined };
+        }),
+      }}
+      extra={
+        stampsNow > 0 ? (
+          <>
+            <h2 className="gm-legende" id="gm-depart">
+              Départ
+            </h2>
+            <div className="at-seg gm-seg" role="radiogroup" aria-labelledby="gm-depart">
+              {Array.from({ length: Math.min(PAGES, stampsNow + 1) }, (_, k) => (
+                <button key={k} type="button" role="radio" aria-checked={Math.min(startPage, stampsNow) === k} onClick={() => setStartPage(k)}>
+                  <span>{k === 0 ? 'Début' : `Page ${k + 1}`}</span>
                 </button>
-              );
-            })}
-          </div>
-          {loadProgress(board).stamps > 0 && (
-            <div className="menu-opt mt-2 flex flex-wrap items-center gap-2" role="group" aria-label="Page de départ">
-              <span className="subhead">Départ</span>
-              <div className="seg">
-                {Array.from({ length: Math.min(PAGES, loadProgress(board).stamps + 1) }, (_, k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    className="seg-b"
-                    aria-pressed={Math.min(startPage, loadProgress(board).stamps) === k}
-                    onClick={() => setStartPage(k)}
-                  >
-                    {k === 0 ? 'Début' : `Page ${k + 1}`}
-                  </button>
-                ))}
-              </div>
+              ))}
             </div>
-          )}
-        </div>
-      </section>
-    </div>
+          </>
+        ) : undefined
+      }
+      onPlay={() => onStart(mode)}
+      player={account ? `${account.student.name} · ${account.class.name}` : undefined}
+      onHowto={() => setView('howto')}
+      onScores={() => setView('scores')}
+      onProgress={() => setView('progress')}
+      onSettings={() => setView('settings')}
+    />
   );
 }

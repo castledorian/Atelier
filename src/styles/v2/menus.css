@@ -1,0 +1,283 @@
+/* Menu de lancement commun aux huit jeux (GameMenu.tsx) : composant « MenuJeu » du système de design.
+   Une seule feuille pour les huit menus ; la couleur vient de `data-jeu` (jetons jeu-*). Aucune valeur en dur. */
+
+.gm {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+  max-height: calc(100dvh - 20px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  padding: var(--esp-4) var(--esp-6) var(--esp-5) calc(var(--esp-7) + var(--esp-4));
+  font-family: var(--font-texte);
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--encre);
+  text-align: left;
+}
+.gm::before {
+  left: var(--esp-7);
+}
+.gm-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin: 0 0 calc(-1 * var(--esp-2)) calc(-1 * var(--esp-3));
+}
+.gm-joueur {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--encre-douce);
+}
+
+/* La couverture du cahier, avec son étiquette : le lien avec l'accueil */
+.gm-couv {
+  position: relative;
+  padding: var(--esp-4) var(--esp-5) var(--esp-4) var(--esp-6);
+  border-radius: var(--rayon-papier) 6px 6px var(--rayon-papier);
+  background-color: var(--jeu);
+  background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0 10px, rgba(255, 255, 255, 0.1) 10px 11px, transparent 11px), radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: auto, 4px 4px;
+  box-shadow: var(--ombre-cahier);
+}
+.gm-couv::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: var(--esp-4);
+  width: 5px;
+  background: rgba(0, 0, 0, 0.28);
+}
+.gm-etiquette {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: 2px;
+  background: var(--papier-clair);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.gm-matiere {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 0;
+}
+.gm-titre {
+  margin: 2px 0 0;
+  font: 400 clamp(30px, 6vw, 40px) / 1.1 var(--font-titre);
+  color: var(--encre);
+}
+.gm-phrase {
+  margin: var(--esp-1) 0 0;
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--encre-douce);
+}
+
+/* Blocs : difficulté, choix du jeu, options */
+.gm-bloc {
+  min-width: 0;
+}
+.gm-legende {
+  margin: 0 0 var(--esp-2);
+  font: 700 18px/24px var(--font-texte);
+}
+.gm-seg {
+  display: flex;
+  width: 100%;
+  max-width: 440px;
+}
+.gm-seg > button {
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.gm-seg > button > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--esp-3);
+  border-radius: 5px;
+  font: 700 17px/20px var(--font-texte);
+  color: var(--encre-douce);
+  transition: background-color var(--duree-courte);
+}
+.gm-seg > button:hover > span {
+  background: var(--papier-voile);
+  color: var(--encre);
+}
+.gm-seg > button[aria-checked='true'] > span {
+  background: var(--jeu-encre);
+  color: var(--sur-accent);
+}
+.gm-aide {
+  margin: var(--esp-1) 0 0;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+/* Cartes de choix (consigne, jeu, carte, son) : on choisit, puis on joue */
+.gm-choix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: var(--esp-2);
+}
+.gm-choix[data-n='4'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.gm-carte {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-height: 48px;
+  padding: var(--esp-2) var(--esp-3);
+  border: 2px solid var(--trait-fort);
+  border-radius: var(--rayon-controle);
+  background: var(--papier-clair);
+  color: var(--encre);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--duree-courte), border-color var(--duree-courte);
+}
+.gm-carte:hover {
+  background: var(--papier-voile);
+}
+.gm-carte[aria-checked='true'] {
+  border-color: var(--jeu-encre);
+  background: var(--jeu-voile);
+  box-shadow: inset 0 0 0 1px var(--jeu-encre);
+}
+.gm-carte:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: var(--trait);
+  background: transparent;
+}
+.gm-carte__nom {
+  font: 700 17px/22px var(--font-texte);
+}
+.gm-carte[aria-checked='true'] .gm-carte__nom {
+  color: var(--jeu-encre);
+}
+.gm-carte__texte {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--encre-douce);
+}
+.gm-carte__record {
+  margin-top: 2px;
+  font: 700 13px/16px var(--font-machine);
+  color: var(--encre-douce);
+}
+
+/* Action */
+.gm-action {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+  margin-top: var(--esp-1);
+}
+.gm-jouer {
+  min-width: 168px;
+}
+.gm-record {
+  margin: 0 0 0 auto;
+  font: 700 15px/20px var(--font-machine);
+  color: var(--encre-douce);
+}
+.gm-note {
+  margin: calc(-1 * var(--esp-2)) 0 0;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--encre-douce);
+}
+.gm-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-2);
+  margin: 0 0 0 calc(-1 * var(--esp-3));
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--trait);
+}
+.gm-liens .at-btn {
+  min-height: 44px;
+  font-size: 16px;
+}
+.gm-liens svg {
+  color: var(--jeu-encre);
+}
+
+/* Rubriques (Comment jouer, Scores, Mes progrès, Réglages) */
+.gm--rubrique {
+  gap: var(--esp-3);
+}
+.gm-filet {
+  height: 8px;
+  margin: 0 calc(-1 * var(--esp-6)) 0 calc(-1 * (var(--esp-7) + var(--esp-4)));
+  background: var(--jeu);
+}
+.gm-titre--rubrique {
+  font-size: 30px;
+}
+.gm-corps {
+  min-width: 0;
+}
+
+/* Focus */
+.gm-seg > button:focus-visible,
+.gm-carte:focus-visible {
+  outline: 3px solid var(--encre-bleue);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--papier-clair);
+}
+
+/* Téléphone */
+@media (max-width: 559px) {
+  .gm {
+    gap: var(--esp-3);
+    padding: var(--esp-3) var(--esp-3) var(--esp-4) calc(var(--esp-4) + var(--esp-4));
+  }
+  .gm::before {
+    left: var(--esp-4);
+  }
+  .gm-couv {
+    padding: var(--esp-3) var(--esp-4) var(--esp-3) var(--esp-5);
+  }
+  .gm-filet {
+    margin: 0 calc(-1 * var(--esp-3)) 0 calc(-1 * (var(--esp-4) + var(--esp-4)));
+  }
+  .gm-phrase {
+    font-size: 17px;
+    line-height: 24px;
+  }
+  .gm-record {
+    margin-left: 0;
+    width: 100%;
+  }
+  .gm-jouer {
+    min-width: 0;
+    padding: 0 var(--esp-5);
+  }
+  .gm-liens {
+    gap: 0;
+  }
+  .gm-liens .at-btn {
+    padding: 0 var(--esp-2);
+    font-size: 15px;
+  }
+  .gm-liens svg {
+    width: 18px;
+    height: 18px;
+  }
+}

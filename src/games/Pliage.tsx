@@ -4,7 +4,8 @@ import { BackButton } from '../components/BackButton';
 import { ConfirmButton } from '../components/ConfirmButton';
 import { GameProgress } from '../components/GameProgress';
 import { PauseDialog, useAutoPause } from '../components/PauseDialog';
-import { SettingsRow, StampTitle } from '../components/MenuParts';
+import { SettingsRow } from '../components/MenuParts';
+import { GameMenu, GameSub } from '../components/GameMenu';
 import { Board, FoldStage, lastShape } from '../components/PliageParts';
 import { Sfx } from '../game/audio';
 import { feedBoss } from '../game/boss/state';
@@ -650,18 +651,9 @@ export default function Pliage({ account, onHome }: Props) {
       <div className="desk">
         <main className="sheet">
           <div className="stage">
-            <div className="overlay">
-              <section className="card card-game w-full max-w-[600px]" aria-labelledby="sub-title">
-                <div className="card-top">
-                  <BackButton label="Retour" onClick={() => setView('main')} autoFocus />
-                </div>
-                <h2 id="sub-title" className="title-sm">
-                  {view === 'howto' ? 'Comment jouer' : view === 'scores' ? 'Scores' : view === 'progress' ? 'Mes progrès' : 'Réglages'}
-                </h2>
-                <div className="rule" aria-hidden="true" />
-                <div className="sub-body">{body}</div>
-              </section>
-            </div>
+            <GameSub game="pliage" title={view === 'howto' ? 'Comment jouer' : view === 'scores' ? 'Scores' : view === 'progress' ? 'Mes progrès' : 'Réglages'} onBack={() => setView('main')}>
+              {body}
+            </GameSub>
           </div>
         </main>
       </div>
@@ -672,57 +664,30 @@ export default function Pliage({ account, onHome }: Props) {
     <div className="desk">
       <main className="sheet">
         <div className="stage">
-          <div className="overlay">
-            <section className="card card-game card-menu card-compact w-full max-w-[600px]" aria-labelledby="game-title">
-              <div className="menu-a">
-                <div className="card-top">
-                  <BackButton onClick={onHome} />
-                </div>
-                <p className="eyebrow">Géométrie · {gradeLabel(grade)}</p>
-                <StampTitle id="game-title" beta label="Pliage" lines={[{ text: 'PLIAGE' }]} />
-                <div className="rule" aria-hidden="true" />
-                <p className="tagline menu-opt">Plie, tamponne, déplie : où sera l’encre&nbsp;?</p>
-                <div className="tools" data-n="4" role="group" aria-label="Plus d’options">
-                  <button type="button" className="tool" onClick={() => setView('howto')}>
-                    <span aria-hidden="true">?</span> Comment jouer
-                  </button>
-                  <button type="button" className="tool" onClick={() => setView('scores')}>
-                    <span aria-hidden="true">★</span> Scores
-                  </button>
-                  <button type="button" className="tool" onClick={() => setView('progress')}>
-                    <span aria-hidden="true">↗</span> Mes progrès
-                  </button>
-                  <button type="button" className="tool" onClick={() => setView('settings')}>
-                    <span aria-hidden="true">⚙</span> Réglages
-                  </button>
-                </div>
-              </div>
-              <div className="menu-b">
-                <h2 className="subhead mt-[var(--sp)]">Ta difficulté</h2>
-                <div className="seg mt-1" role="radiogroup" aria-label="Difficulté">
-                  {P_DIFFS.map((d) => (
-                    <button key={d.id} type="button" role="radio" aria-checked={diff === d.id} className="seg-b" onClick={() => setDiff(d.id)}>
-                      {d.label}
-                    </button>
-                  ))}
-                </div>
-                <p className="menu-hint mt-1 text-[14px] leading-snug text-ink/75">{P_DIFFS.find((d) => d.id === diff)?.hint}</p>
-                <h2 className="subhead mt-[var(--sp)]">Choisis ton jeu</h2>
-                <div className="games games-levels" data-n="3">
-                  {P_MODES.map((m) => {
-                    const b = loadPBest(m.id, grade, diff);
-                    return (
-                      <button key={m.id} type="button" className="gcard" autoFocus={m.id === mode} onFocus={() => setMode(m.id)} onClick={() => begin(m.id, diff)}>
-                        <span className="gcard-name">{m.label}</span>
-                        <span className="gcard-text">{m.hint}</span>
-                        <span className="gcard-go">{b ? `${stars(b.stars)} · ${fmt(b.score)}` : 'Jouer →'}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </section>
-          </div>
+          <GameMenu
+            game="pliage"
+            subject="Géométrie"
+            grade={gradeLabel(grade)}
+            title="Pliage"
+            beta
+            phrase="Plie, tamponne, déplie : où sera l’encre ?"
+            onHome={onHome}
+            diff={{ options: P_DIFFS, value: diff, hint: P_DIFFS.find((d) => d.id === diff)?.hint, onChange: setDiff }}
+            variant={{
+              legend: 'Jeu',
+              value: mode,
+              onChange: setMode,
+              options: P_MODES.map((m) => {
+                const b = loadPBest(m.id, grade, diff);
+                return { id: m.id, label: m.label, hint: m.hint, record: b ? `${stars(b.stars)} · ${fmt(b.score)}` : undefined };
+              }),
+            }}
+            onPlay={() => begin(mode, diff)}
+            onHowto={() => setView('howto')}
+            onScores={() => setView('scores')}
+            onProgress={() => setView('progress')}
+            onSettings={() => setView('settings')}
+          />
         </div>
       </main>
     </div>

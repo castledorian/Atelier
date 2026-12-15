@@ -1,8 +1,7 @@
 import { ConfirmButton } from '../../components/ConfirmButton';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { BackButton } from '../../components/BackButton';
-import { useFit } from '../../components/FitCard';
+import { GameMenu, GameSub } from '../../components/GameMenu';
 import { GameProgress } from '../../components/GameProgress';
 import type { RuleId } from '../../game/encre/rules';
 import { boardKey, COURSE_DIFFS } from '../../game/course/questions';
@@ -34,7 +33,6 @@ export interface MenuProps {
 }
 
 export function MenuScreen({ view, setView, level, diff, setDiff, settings, account, onChange, onStart, onTrain, onHome }: MenuProps) {
-  const fit = useFit<HTMLElement>(view);
   const [scores, setScores] = useState<CourseScore[]>(() => loadCourseScores(boardKey(level, diff)));
   useEffect(() => {
     setScores(loadCourseScores(boardKey(level, diff)));
@@ -86,119 +84,32 @@ export function MenuScreen({ view, setView, level, diff, setDiff, settings, acco
     } else if (view === 'progress') {
       body = <GameProgress game="math" onTrain={onTrain} />;
     } else {
-      body = <SettingsRow settings={settings} onChange={onChange} shake />;
+      body = <SettingsRow settings={settings} onChange={onChange} shake askName={!account} />;
     }
     return (
-      <div className="overlay">
-        <section ref={fit} className="card card-game w-full max-w-[600px]" aria-labelledby="sub-title">
-          <div className="card-top">
-            <BackButton label="Retour" onClick={() => setView('main')} autoFocus />
-          </div>
-          <h2 id="sub-title" className="title-sm">
-            {titles[view]}
-          </h2>
-          <div className="rule" aria-hidden="true" />
-          <div className="sub-body">{body}</div>
-        </section>
-      </div>
+      <GameSub game="math" title={titles[view]} onBack={() => setView('main')}>
+        {body}
+      </GameSub>
     );
   }
 
+  const best = loadCourseScores(boardKey(level, diff))[0]?.score;
   return (
-    <div className="overlay">
-      <section ref={fit} className="card card-game card-menu card-compact w-full max-w-[600px]" aria-labelledby="game-title">
-        <div className="menu-a">
-          <div className="card-top">
-            <BackButton onClick={onHome} />
-          </div>
-          <p className="eyebrow">Calcul mental · {levelLabel(level)}</p>
-          <h1 id="game-title" className="title title-2l" aria-label="Course à l’encre">
-            <span className="tl" aria-hidden="true">
-              {'COURSE'.split('').map((ch, i) => (
-                <span key={i} style={{ animationDelay: `${80 + i * 70}ms` }}>
-                  {ch}
-                </span>
-              ))}
-            </span>{' '}
-            <span className="tl" aria-hidden="true">
-              <span className="text-ribbon" style={{ animationDelay: '520ms' }}>
-                À
-              </span>
-              {'\u00a0L’ENCRE'.split('').map((ch, i) => (
-                <span key={i} style={{ animationDelay: `${590 + i * 70}ms` }}>
-                  {ch}
-                </span>
-              ))}
-            </span>
-          </h1>
-          <div className="rule" aria-hidden="true" />
-          <p className="tagline">Choisis la bonne réponse avant qu’elle ne tombe&nbsp;!</p>
-          <div className="tools" data-n="4" role="group" aria-label="Plus d’options">
-            <button type="button" className="tool" onClick={() => setView('howto')}>
-              <span aria-hidden="true">?</span> Comment jouer
-            </button>
-            <button type="button" className="tool" onClick={() => setView('scores')}>
-              <span aria-hidden="true">★</span> Scores
-            </button>
-            <button type="button" className="tool" onClick={() => setView('progress')}>
-              <span aria-hidden="true">↗</span> Mes progrès
-            </button>
-            <button type="button" className="tool" onClick={() => setView('settings')}>
-              <span aria-hidden="true">⚙</span> Réglages
-            </button>
-          </div>
-        </div>
-        <div className="menu-b">
-          {account ? (
-            <p className="text-[15px] leading-snug">
-              <span className="subhead">Joueur</span>&nbsp; <strong>{account.student.name}</strong>
-              <span className="text-ink/70"> · {account.class.name}</span>
-            </p>
-          ) : (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <label className="subhead" htmlFor="player-name">
-                Prénom
-              </label>
-              <input
-                id="player-name"
-                className="field"
-                value={settings.name}
-                maxLength={12}
-                size={12}
-                placeholder="TON PRÉNOM"
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                enterKeyHint="done"
-                onChange={(e) => onChange({ name: e.target.value.toUpperCase() })}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === 'Escape') {
-                    e.preventDefault();
-                    e.currentTarget.blur();
-                  }
-                }}
-              />
-            </div>
-          )}
-          <h2 className="subhead mt-[var(--sp)]">Choisis ta difficulté</h2>
-          <div className="seg mt-1" role="radiogroup" aria-label="Difficulté">
-            {COURSE_DIFFS.map((d) => (
-              <button key={d.id} type="button" role="radio" aria-checked={diff === d.id} className="seg-b" onClick={() => setDiff(d.id)}>
-                {d.label}
-              </button>
-            ))}
-          </div>
-          <p className="mt-1 text-[14px] leading-snug text-ink/75">{COURSE_DIFFS.find((d) => d.id === diff)?.hint}</p>
-          <div className="mt-[var(--sp)]">
-            <button type="button" className="btn btn-primary" autoFocus onClick={() => onStart(level)}>
-              Jouer
-            </button>
-            {loadCourseScores(boardKey(level, diff))[0] && (
-              <span className="ml-3 text-[15px]">Record : {fmt(loadCourseScores(boardKey(level, diff))[0].score)}</span>
-            )}
-          </div>
-        </div>
-      </section>
-    </div>
+    <GameMenu
+      game="math"
+      subject="Calcul mental"
+      grade={levelLabel(level)}
+      title="Course à l’encre"
+      phrase="Choisis la bonne réponse avant qu’elle ne tombe."
+      onHome={onHome}
+      diff={{ options: COURSE_DIFFS, value: diff, hint: COURSE_DIFFS.find((d) => d.id === diff)?.hint, onChange: setDiff }}
+      onPlay={() => onStart(level)}
+      record={best ? `Record\u00a0: ${fmt(best)}` : undefined}
+      player={account ? `${account.student.name} · ${account.class.name}` : undefined}
+      onHowto={() => setView('howto')}
+      onScores={() => setView('scores')}
+      onProgress={() => setView('progress')}
+      onSettings={() => setView('settings')}
+    />
   );
 }

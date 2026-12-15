@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { BackButton } from '../components/BackButton';
 import { ConfirmButton } from '../components/ConfirmButton';
-import { SettingsRow, StampTitle } from '../components/MenuParts';
+import { SettingsRow } from '../components/MenuParts';
+import { GameMenu, GameSub } from '../components/GameMenu';
 import { SessionIntro, SessionOver, useSessionRun } from '../components/SessionPanels';
 import { Sfx } from '../game/audio';
 import { newRunId } from '../game/history';
@@ -29,6 +30,9 @@ import { preloadVoices, say as readAloud, stopSaying } from '../game/facteur/voi
 import { F_LEVELS, WORDS, isFLevel, plain } from '../game/facteur/words';
 import type { FLevel } from '../game/facteur/words';
 import type { SessionInfo, StudentAccount } from '../server/types';
+
+/** Côté élève, « Niveau » est réservé à la classe (CP à CM2) : les quatre paliers de sons s'appellent des étapes. */
+const stepName = (n: number) => `Étape ${n}`;
 
 /**
  * « Le facteur » — lecture au CP : des colis (une image) arrivent sur le tapis, on les range dans la boîte aux lettres qui porte le bon mot.
@@ -440,7 +444,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
                 <div className="mt-[var(--sp)] grid gap-3">
                   {next ? (
                     <button type="button" className="btn btn-primary" autoFocus onClick={() => begin(next)}>
-                      Niveau {next} →
+                      {stepName(next)} →
                     </button>
                   ) : null}
                   <button type="button" className={next ? 'btn btn-ghost' : 'btn btn-primary'} autoFocus={!next} onClick={() => begin(r.level)}>
@@ -502,7 +506,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
               const b = loadFBest(l.id);
               return (
                 <li key={l.id}>
-                  <strong>{l.label}</strong>
+                  <strong>{stepName(l.id)}</strong>
                   <span>{b ? `${stars(b.stars)} · ${fmt(b.score)} points` : 'Pas encore joué'}</span>
                 </li>
               );
@@ -530,18 +534,9 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
       <div className="desk">
         <main className="sheet">
           <div className="stage">
-            <div className="overlay">
-              <section className="card card-game w-full max-w-[600px]" aria-labelledby="sub-title">
-                <div className="card-top">
-                  <BackButton label="Retour" onClick={() => setView('main')} autoFocus />
-                </div>
-                <h2 id="sub-title" className="title-sm">
-                  {view === 'howto' ? 'Comment jouer' : view === 'scores' ? 'Scores' : view === 'progress' ? 'Mes progrès' : 'Réglages'}
-                </h2>
-                <div className="rule" aria-hidden="true" />
-                <div className="sub-body">{body}</div>
-              </section>
-            </div>
+            <GameSub game="facteur" title={view === 'howto' ? 'Comment jouer' : view === 'scores' ? 'Scores' : view === 'progress' ? 'Mes progrès' : 'Réglages'} onBack={() => setView('main')}>
+              {body}
+            </GameSub>
           </div>
         </main>
       </div>
@@ -552,49 +547,33 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
     <div className="desk">
       <main className="sheet">
         <div className="stage">
-          <div className="overlay">
-            <section className="card card-game card-menu card-compact w-full max-w-[600px]" aria-labelledby="game-title">
-              <div className="menu-a">
-                <div className="card-top">
-                  <BackButton onClick={onHome} />
-                </div>
-                <p className="eyebrow">Lecture · {gradeLabel(grade ?? 'cp')}</p>
-                <StampTitle id="game-title" beta label="Le facteur" lines={[{ text: 'FACTEUR', ribbon: 'LE' }]} />
-                <div className="rule" aria-hidden="true" />
-                <p className="tagline menu-opt">Range chaque colis dans la bonne boîte&nbsp;!</p>
-                <div className="tools" data-n="4" role="group" aria-label="Plus d’options">
-                  <button type="button" className="tool" onClick={() => setView('howto')}>
-                    <span aria-hidden="true">?</span> Comment jouer
-                  </button>
-                  <button type="button" className="tool" onClick={() => setView('scores')}>
-                    <span aria-hidden="true">★</span> Scores
-                  </button>
-                  <button type="button" className="tool" onClick={() => setView('progress')}>
-                    <span aria-hidden="true">↗</span> Mes progrès
-                  </button>
-                  <button type="button" className="tool" onClick={() => setView('settings')}>
-                    <span aria-hidden="true">⚙</span> Réglages
-                  </button>
-                </div>
-              </div>
-              <div className="menu-b">
-                <h2 className="subhead mt-[var(--sp)]">Choisis ton niveau</h2>
-                <div className="games games-levels" data-n="4">
-                  {F_LEVELS.map((l) => {
-                    const b = loadFBest(l.id);
-                    return (
-                      <button key={l.id} type="button" className="gcard" autoFocus={l.id === level} onFocus={() => isFLevel(l.id) && setLevel(l.id)} onClick={() => begin(l.id)} aria-disabled={!ready(l.id) || undefined}>
-                        <span className="gcard-name">{l.label}</span>
-                        <span className="gcard-text">{l.hint}</span>
-                        <span className="gcard-go">{ready(l.id) ? (b ? `${stars(b.stars)} · ${fmt(b.score)}` : 'Jouer →') : 'Bientôt'}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                {missing && <p className="menu-hint mt-2 text-[15px] text-ribbon">Il manque encore des images pour ce niveau.</p>}
-              </div>
-            </section>
-          </div>
+          <GameMenu
+            game="facteur"
+            subject="Lecture"
+            grade={gradeLabel(grade ?? 'cp')}
+            title="Le facteur"
+            beta
+            phrase="Range chaque colis dans la bonne boîte."
+            onHome={onHome}
+            variant={{
+              legend: 'Étape',
+              value: String(level),
+              onChange: (v) => {
+                const n = Number(v);
+                if (isFLevel(n)) setLevel(n);
+              },
+              options: F_LEVELS.map((l) => {
+                const b = loadFBest(l.id);
+                return { id: String(l.id), label: stepName(l.id), hint: l.hint, disabled: !ready(l.id), record: ready(l.id) ? (b ? `${stars(b.stars)} · ${fmt(b.score)}` : undefined) : 'Bientôt' };
+              }),
+            }}
+            extra={missing ? <p className="gm-note">Il manque encore des images pour cette étape.</p> : undefined}
+            onPlay={() => begin(level)}
+            onHowto={() => setView('howto')}
+            onScores={() => setView('scores')}
+            onProgress={() => setView('progress')}
+            onSettings={() => setView('settings')}
+          />
         </div>
       </main>
     </div>

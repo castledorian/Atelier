@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { BackButton } from '../components/BackButton';
-import { useFit } from '../components/FitCard';
+import { GameMenu, GameSub } from '../components/GameMenu';
 import { GameProgress } from '../components/GameProgress';
 import { InkEnemy } from '../components/InkEnemy';
-import { SettingsRow, StampTitle } from '../components/MenuParts';
+import { SettingsRow } from '../components/MenuParts';
 import { COURSE_DIFFS, boardKey } from '../game/course/questions';
 import type { CourseDiff, Level } from '../game/course/questions';
 import type { RuleId } from '../game/encre/rules';
@@ -68,7 +67,6 @@ interface Props {
 
 export function SpellingMenu({ view, setView, level, diff, setDiff, hint, settings, onChange, onStart, onTrain, onHome }: Props) {
   const [sDiff, setSDiff] = useState<CourseDiff>(diff);
-  const fit = useFit<HTMLElement>(view);
 
   if (view !== 'main') {
     const titles = { howto: 'Comment jouer', scores: 'Scores', progress: 'Mes progrès', settings: 'Réglages' } as const;
@@ -125,66 +123,28 @@ export function SpellingMenu({ view, setView, level, diff, setDiff, hint, settin
       body = <SettingsRow settings={settings} onChange={onChange} />;
     }
     return (
-      <div className="overlay">
-        <section ref={fit} className="card card-game w-full max-w-[600px]" aria-labelledby="sub-title">
-          <div className="card-top">
-            <BackButton label="Retour" onClick={() => setView('main')} autoFocus />
-          </div>
-          <h2 id="sub-title" className="title-sm">
-            {titles[view]}
-          </h2>
-          <div className="rule" aria-hidden="true" />
-          <div className="sub-body">{body}</div>
-        </section>
-      </div>
+      <GameSub game="spelling" title={titles[view]} onBack={() => setView('main')}>
+        {body}
+      </GameSub>
     );
   }
 
   const best = loadSpellingScores(boardKey(level, diff))[0]?.score;
   return (
-    <div className="overlay">
-      <section ref={fit} className="card card-game card-menu card-compact w-full max-w-[600px]" aria-labelledby="sp-title">
-        <div className="menu-a">
-          <div className="card-top">
-            <BackButton onClick={onHome} />
-          </div>
-          <p className="eyebrow">Orthographe · {gradeLabel(level)}</p>
-          <StampTitle id="sp-title" label="Chasse aux fautes" lines={[{ text: 'CHASSE' }, { ribbon: 'AUX', text: 'FAUTES' }]} />
-          <div className="rule" aria-hidden="true" />
-          <p className="tagline menu-opt">Trouve la faute cachée dans chaque phrase&nbsp;!</p>
-          <div className="tools" data-n="4" role="group" aria-label="Plus d’options">
-            <button type="button" className="tool" onClick={() => setView('howto')}>
-              <span aria-hidden="true">?</span> Comment jouer
-            </button>
-            <button type="button" className="tool" onClick={() => setView('scores')}>
-              <span aria-hidden="true">★</span> Scores
-            </button>
-            <button type="button" className="tool" onClick={() => setView('progress')}>
-              <span aria-hidden="true">↗</span> Mes progrès
-            </button>
-            <button type="button" className="tool" onClick={() => setView('settings')}>
-              <span aria-hidden="true">⚙</span> Réglages
-            </button>
-          </div>
-        </div>
-        <div className="menu-b">
-          <h2 className="subhead">Ta difficulté</h2>
-          <div className="seg mt-1" role="radiogroup" aria-label="Difficulté">
-            {COURSE_DIFFS.map((d) => (
-              <button key={d.id} type="button" role="radio" aria-checked={diff === d.id} className="seg-b" onClick={() => setDiff(d.id)}>
-                {d.label}
-              </button>
-            ))}
-          </div>
-          <p className="menu-hint mt-1 text-[14px] leading-snug text-ink/75">{hint}</p>
-          <div className="mt-[var(--sp)] flex flex-wrap items-center gap-x-4 gap-y-2">
-            <button type="button" className="btn btn-primary btn-play" autoFocus onClick={onStart}>
-              Commencer
-            </button>
-            {best ? <span className="text-[15px]">Record&nbsp;: <strong>{fmt(best)}</strong></span> : null}
-          </div>
-        </div>
-      </section>
-    </div>
+    <GameMenu
+      game="spelling"
+      subject="Orthographe"
+      grade={gradeLabel(level)}
+      title="Chasse aux fautes"
+      phrase="Trouve la faute cachée dans chaque phrase, puis corrige-la."
+      onHome={onHome}
+      diff={{ options: COURSE_DIFFS, value: diff, hint, onChange: setDiff }}
+      onPlay={onStart}
+      record={best ? `Record\u00a0: ${fmt(best)}` : undefined}
+      onHowto={() => setView('howto')}
+      onScores={() => setView('scores')}
+      onProgress={() => setView('progress')}
+      onSettings={() => setView('settings')}
+    />
   );
 }

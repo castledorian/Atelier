@@ -1,8 +1,7 @@
 import { ConfirmButton } from '../../components/ConfirmButton';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { BackButton } from '../../components/BackButton';
-import { useFit } from '../../components/FitCard';
+import { GameMenu, GameSub } from '../../components/GameMenu';
 import { GameProgress } from '../../components/GameProgress';
 import { gradeLabel } from '../../game/grade';
 import type { Grade } from '../../game/grade';
@@ -62,7 +61,6 @@ export function MissedList({ list, onClear }: { list: Missed[]; onClear: () => v
 }
 
 export function MenuScreen({ view, setView, grade, level, rel, setRel, diff, setDiff, settings, account, onChange, onStart, onHome }: MenuProps) {
-  const fit = useFit<HTMLElement>(view);
   const [sRel, setSRel] = useState<Rel>(rel);
   const [sDiff, setSDiff] = useState<LexDiff>(diff);
   const sBoard = lexBoard(sRel, sDiff);
@@ -144,125 +142,40 @@ export function MenuScreen({ view, setView, grade, level, rel, setRel, diff, set
         />
       );
     } else {
-      body = <SettingsRow settings={settings} onChange={onChange} shake />;
+      body = <SettingsRow settings={settings} onChange={onChange} shake askName={!account} />;
     }
     return (
-      <div className="overlay">
-        <section ref={fit} className="card card-game w-full max-w-[600px]" aria-labelledby="sub-title">
-          <div className="card-top">
-            <BackButton label="Retour" onClick={() => setView('main')} autoFocus />
-          </div>
-          <h2 id="sub-title" className="title-sm">
-            {titles[view]}
-          </h2>
-          <div className="rule" aria-hidden="true" />
-          <div className="sub-body">{body}</div>
-        </section>
-      </div>
+      <GameSub game="lexique" title={titles[view]} onBack={() => setView('main')}>
+        {body}
+      </GameSub>
     );
   }
 
   const best = (r: Rel) => loadLexScores(lexBoard(r, diff))[0]?.score;
   return (
-    <div className="overlay">
-      <section ref={fit} className="card card-game card-menu card-compact w-full max-w-[600px]" aria-labelledby="game-title">
-        <div className="menu-a">
-          <div className="card-top">
-            <BackButton onClick={onHome} />
-          </div>
-          <p className="eyebrow">Vocabulaire · {gradeLabel(grade)}</p>
-          <h1 id="game-title" className="title title-2l" aria-label="Mots en orbite">
-            <span className="tl" aria-hidden="true">
-              {'MOTS'.split('').map((ch, i) => (
-                <span key={i} style={{ animationDelay: `${80 + i * 70}ms` }}>
-                  {ch}
-                </span>
-              ))}
-            </span>{' '}
-            <span className="tl" aria-hidden="true">
-              <span className="text-ribbon" style={{ animationDelay: '400ms' }}>
-                EN
-              </span>
-              {' ORBITE'.split('').map((ch, i) => (
-                <span key={i} style={{ animationDelay: `${470 + i * 70}ms` }}>
-                  {ch === ' ' ? ' ' : ch}
-                </span>
-              ))}
-            </span>
-          </h1>
-          <div className="rule" aria-hidden="true" />
-          <p className="tagline menu-opt">Touche le bon mot avant que l’encre n’arrive au centre&nbsp;!</p>
-          <div className="tools" data-n="4" role="group" aria-label="Plus d’options">
-            <button type="button" className="tool" onClick={() => setView('howto')}>
-              <span aria-hidden="true">?</span> Comment jouer
-            </button>
-            <button type="button" className="tool" onClick={() => setView('scores')}>
-              <span aria-hidden="true">★</span> Scores
-            </button>
-            <button type="button" className="tool" onClick={() => setView('progress')}>
-              <span aria-hidden="true">↗</span> Mes progrès
-            </button>
-            <button type="button" className="tool" onClick={() => setView('settings')}>
-              <span aria-hidden="true">⚙</span> Réglages
-            </button>
-          </div>
-        </div>
-        <div className="menu-b">
-          {account ? (
-            <p className="text-[15px] leading-snug">
-              <span className="subhead">Joueur</span>&nbsp; <strong>{account.student.name}</strong>
-              <span className="text-ink/70"> · {account.class.name} · mots {levelWord(level)}</span>
-            </p>
-          ) : (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <label className="subhead" htmlFor="player-name">
-                Prénom
-              </label>
-              <input
-                id="player-name"
-                className="field"
-                value={settings.name}
-                maxLength={12}
-                size={12}
-                placeholder="TON PRÉNOM"
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                enterKeyHint="done"
-                onChange={(e) => onChange({ name: e.target.value.toUpperCase() })}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === 'Escape') {
-                    e.preventDefault();
-                    e.currentTarget.blur();
-                  }
-                }}
-              />
-            </div>
-          )}
-          <h2 className="subhead mt-[var(--sp)]">Ta difficulté</h2>
-          <div className="seg mt-1" role="radiogroup" aria-label="Difficulté">
-            {LEX_DIFFS.map((d) => (
-              <button key={d.id} type="button" role="radio" aria-checked={diff === d.id} className="seg-b" onClick={() => setDiff(d.id)}>
-                {d.label}
-              </button>
-            ))}
-          </div>
-          <p className="menu-hint mt-1 text-[14px] leading-snug text-ink/75">{LEX_DIFFS.find((d) => d.id === diff)?.hint}</p>
-          <h2 className="subhead mt-[var(--sp)]">Choisis ta consigne</h2>
-          <div className="games games-levels" data-n="4">
-            {LEX_RELS.map((r) => {
-              const b = best(r.id);
-              return (
-                <button key={r.id} type="button" className="gcard" autoFocus={r.id === rel} onFocus={() => setRel(r.id)} onClick={() => onStart(r.id)}>
-                  <span className="gcard-name">{r.label}</span>
-                  <span className="gcard-text">{r.hint}</span>
-                  <span className="gcard-go">{b ? `Record : ${fmt(b)}` : 'Jouer →'}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-    </div>
+    <GameMenu
+      game="lexique"
+      subject="Vocabulaire"
+      grade={gradeLabel(grade)}
+      title="Mots en orbite"
+      phrase="Relie le mot du centre au bon mot autour."
+      onHome={onHome}
+      diff={{ options: LEX_DIFFS, value: diff, hint: LEX_DIFFS.find((d) => d.id === diff)?.hint, onChange: setDiff }}
+      variant={{
+        legend: 'Consigne',
+        value: rel,
+        onChange: setRel,
+        options: LEX_RELS.map((r) => {
+          const b = best(r.id);
+          return { id: r.id, label: r.label, hint: r.hint, record: b ? `Record ${fmt(b)}` : undefined };
+        }),
+      }}
+      onPlay={() => onStart(rel)}
+      player={account ? `${account.student.name} · ${account.class.name} · mots ${levelWord(level)}` : undefined}
+      onHowto={() => setView('howto')}
+      onScores={() => setView('scores')}
+      onProgress={() => setView('progress')}
+      onSettings={() => setView('settings')}
+    />
   );
 }

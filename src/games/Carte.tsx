@@ -4,7 +4,8 @@ import { BackButton, useFitRows } from '../components/BackButton';
 import { ConfirmButton } from '../components/ConfirmButton';
 import { Dialog } from '../components/Dialog';
 import { GameProgress } from '../components/GameProgress';
-import { SettingsRow, StampTitle } from '../components/MenuParts';
+import { SettingsRow } from '../components/MenuParts';
+import { GameMenu, GameSub } from '../components/GameMenu';
 import { Sfx } from '../game/audio';
 import { feedBoss } from '../game/boss/state';
 import { CarteGame } from '../game/carte/engine';
@@ -357,75 +358,39 @@ export default function Carte({ account, onHome }: Props) {
       ) : view === 'progress' ? (
         <GameProgress game="carte" />
       ) : (
-        <SettingsRow settings={settings} onChange={change} shake />
+        <SettingsRow settings={settings} onChange={change} shake askName={!account} />
       );
     menu = (
-      <div className="overlay">
-        <section className="card card-game w-full max-w-[600px]" aria-labelledby="sub-title">
-          <div className="card-top">
-            <BackButton label="Retour" onClick={() => setView('main')} autoFocus />
-          </div>
-          <h2 id="sub-title" className="title-sm">
-            {view === 'howto' ? 'Comment jouer' : view === 'scores' ? 'Scores' : view === 'progress' ? 'Mes progrès' : 'Réglages'}
-          </h2>
-          <div className="rule" aria-hidden="true" />
-          <div className="sub-body">{body}</div>
-        </section>
-      </div>
+      <GameSub game="carte" title={view === 'howto' ? 'Comment jouer' : view === 'scores' ? 'Scores' : view === 'progress' ? 'Mes progrès' : 'Réglages'} onBack={() => setView('main')}>
+        {body}
+      </GameSub>
     );
   } else if (phase === 'menu') {
     menu = (
-      <div className="overlay">
-        <section className="card card-game card-menu card-compact w-full max-w-[600px]" aria-labelledby="game-title">
-          <div className="menu-a">
-            <div className="card-top">
-              <BackButton onClick={onHome} />
-            </div>
-            <p className="eyebrow">Géographie · {gradeLabel(grade)}</p>
-            <StampTitle id="game-title" beta label="Le cartographe" lines={[{ text: 'CARTOGRAPHE' }]} />
-            <div className="rule" aria-hidden="true" />
-            <p className="tagline menu-opt">Une goutte d’encre, un lieu&nbsp;: vise juste, et vite&nbsp;!</p>
-            <div className="tools" data-n="4" role="group" aria-label="Plus d’options">
-              <button type="button" className="tool" onClick={() => setView('howto')}>
-                <span aria-hidden="true">?</span> Comment jouer
-              </button>
-              <button type="button" className="tool" onClick={() => setView('scores')}>
-                <span aria-hidden="true">★</span> Scores
-              </button>
-              <button type="button" className="tool" onClick={() => setView('progress')}>
-                <span aria-hidden="true">↗</span> Mes progrès
-              </button>
-              <button type="button" className="tool" onClick={() => setView('settings')}>
-                <span aria-hidden="true">⚙</span> Réglages
-              </button>
-            </div>
-          </div>
-          <div className="menu-b">
-            <h2 className="subhead mt-[var(--sp)]">Ta difficulté</h2>
-            <div className="seg mt-1" role="radiogroup" aria-label="Difficulté">
-              {C_DIFFS.map((d) => (
-                <button key={d.id} type="button" role="radio" aria-checked={diff === d.id} className="seg-b" onClick={() => setDiff(d.id)}>
-                  {d.label}
-                </button>
-              ))}
-            </div>
-            <p className="menu-hint mt-1 text-[14px] leading-snug text-ink/75">{C_DIFFS.find((d) => d.id === diff)?.hint}</p>
-            <h2 className="subhead mt-[var(--sp)]">Choisis ta carte</h2>
-            <div className="games games-levels" data-n={scenes.length}>
-              {scenes.map((s) => {
-                const b = bestC(s, grade, diff);
-                return (
-                  <button key={s} type="button" className="gcard" autoFocus={s === scene} onFocus={() => pickScene(s)} onPointerEnter={() => pickScene(s)} onClick={() => begin(s, diff)}>
-                    <span className="gcard-name">{SCENE_INFO[s].label}</span>
-                    <span className="gcard-text">{SCENE_INFO[s].hint}</span>
-                    <span className="gcard-go">{b ? `★ ${fmt(b)}` : 'Jouer →'}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      </div>
+      <GameMenu
+        game="carte"
+        subject="Géographie"
+        grade={gradeLabel(grade)}
+        title="Le cartographe"
+        beta
+        phrase="Une goutte d’encre, un lieu : vise juste, et vite !"
+        onHome={onHome}
+        diff={{ options: C_DIFFS, value: diff, hint: C_DIFFS.find((d) => d.id === diff)?.hint, onChange: setDiff }}
+        variant={{
+          legend: 'Carte',
+          value: scene,
+          onChange: pickScene,
+          options: scenes.map((sc) => {
+            const b = bestC(sc, grade, diff);
+            return { id: sc, label: SCENE_INFO[sc].label, hint: SCENE_INFO[sc].hint, record: b ? `★ ${fmt(b)}` : undefined };
+          }),
+        }}
+        onPlay={() => begin(scene, diff)}
+        onHowto={() => setView('howto')}
+        onScores={() => setView('scores')}
+        onProgress={() => setView('progress')}
+        onSettings={() => setView('settings')}
+      />
     );
   }
 
@@ -573,7 +538,7 @@ export default function Carte({ account, onHome }: Props) {
                 </div>
               </div>
               <div className="mt-[var(--sp)] border-t-2 border-dashed border-ink/25 pt-2">
-                <SettingsRow settings={settings} onChange={change} shake />
+                <SettingsRow settings={settings} onChange={change} shake askName={!account} />
               </div>
             </Dialog>
           </div>

@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.62',
+    date: '15 décembre 2026',
+    iso: '2026-12-15',
+    title: 'Les huit jeux se lancent de la même façon',
+    changes: [
+      { kind: 'better', text: 'Un seul menu pour tous les jeux : la couleur du cahier, la difficulté, le choix du jeu, puis « Jouer ».' },
+      { kind: 'better', text: 'Le prénom n’est plus demandé avant de jouer : sans compte, il se règle une fois dans « Réglages ».' },
+      { kind: 'better', text: 'Le facteur : les quatre paliers de sons s’appellent désormais des étapes.' },
+    ],
+  },
+  {
     version: '1.61',
     date: '15 décembre 2026',
     iso: '2026-12-15',

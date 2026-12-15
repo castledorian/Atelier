@@ -7,9 +7,43 @@ import type { Settings, TextSize } from '../game/storage';
 const TEXT_LABEL: Record<TextSize, string> = { normal: 'normal', large: 'grand', xlarge: 'très grand' };
 const NEXT_SIZE: Record<TextSize, TextSize> = { normal: 'large', large: 'xlarge', xlarge: 'normal' };
 
-/** Rubrique « Réglages » : son, lecture confortable, taille du texte (et secousses quand le jeu en a). */
-export function SettingsRow({ settings, onChange, shake = false }: { settings: Settings; onChange: (p: Partial<Settings>) => void; shake?: boolean }) {
+/**
+ * Prénom affiché dans les meilleurs scores de cet appareil (sans compte élève seulement).
+ * Il n'est plus demandé dans le menu pour lancer une partie : on le règle ici, une fois, pour tous les jeux.
+ */
+export function PlayerName({ settings, onChange }: { settings: Settings; onChange: (p: Partial<Settings>) => void }) {
   return (
+    <div className="mt-[var(--sp)] flex flex-wrap items-center gap-x-3 gap-y-1">
+      <label className="subhead" htmlFor="player-name">
+        Prénom pour les scores
+      </label>
+      <input
+        id="player-name"
+        className="field"
+        value={settings.name}
+        maxLength={12}
+        size={12}
+        placeholder="TON PRÉNOM"
+        autoComplete="off"
+        autoCapitalize="characters"
+        spellCheck={false}
+        enterKeyHint="done"
+        onChange={(e) => onChange({ name: e.target.value.toUpperCase() })}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === 'Escape') {
+            e.preventDefault();
+            e.currentTarget.blur();
+          }
+        }}
+      />
+    </div>
+  );
+}
+
+/** Rubrique « Réglages » : son, lecture confortable, taille du texte (et secousses quand le jeu en a) ; `askName` : prénom des scores (sans compte). */
+export function SettingsRow({ settings, onChange, shake = false, askName = false }: { settings: Settings; onChange: (p: Partial<Settings>) => void; shake?: boolean; askName?: boolean }) {
+  return (
+    <>
     <div className="flex flex-wrap gap-x-2 gap-y-1" role="group" aria-label="Options">
       <Check on={settings.sound} onClick={() => onChange({ sound: !settings.sound })}>
         Son
@@ -31,6 +65,8 @@ export function SettingsRow({ settings, onChange, shake = false }: { settings: S
         Texte&nbsp;: <strong className="text-ribbon">{TEXT_LABEL[settings.textSize]}</strong>
       </button>
     </div>
+    {askName && <PlayerName settings={settings} onChange={onChange} />}
+    </>
   );
 }
 

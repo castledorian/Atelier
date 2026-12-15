@@ -31,6 +31,7 @@
 /* Système de design v2 (phase A) */
 @import "./styles/v2/tokens.css" layer(composants);
 @import "./styles/v2/composants.css" layer(composants);
+@import "./styles/v2/menus.css" layer(composants); /* Menu de lancement commun aux huit jeux (phase C) */
 @import "./styles/v2/accueil.css" layer(pages); /* Accueil élève (phase B) */
 
 @font-face {

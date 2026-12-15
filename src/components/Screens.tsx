@@ -10,8 +10,9 @@ import { scoresFor } from '../game/storage';
 import type { Layout, ScoreEntry, Settings, TextSize } from '../game/storage';
 import type { StudentAccount } from '../server/types';
 import { BackButton, useFitRows } from './BackButton';
-import { useFit } from './FitCard';
 import { ScoresPanel } from './Extras';
+import { GameMenu, GameSub } from './GameMenu';
+import { PlayerName } from './MenuParts';
 
 const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
 
@@ -73,36 +74,6 @@ export function Options({ settings, kbOn, onChange }: OptionsProps) {
 const TEXT_LABEL: Record<TextSize, string> = { normal: 'normal', large: 'grand', xlarge: 'très grand' };
 const NEXT_SIZE: Record<TextSize, TextSize> = { normal: 'large', large: 'xlarge', xlarge: 'normal' };
 
-// ───────────────────────── Difficulté ─────────────────────────
-
-function DifficultyPicker({ value, onChange }: { value: Difficulty; onChange: (d: Difficulty) => void }) {
-  // « Perso » est réservé aux séances de l'enseignant : visible seulement quand il est actif
-  const modes = DIFFICULTIES_ORDER.filter((d) => d !== 'perso' || value === 'perso');
-  return (
-    <div>
-      <h2 className="subhead mb-2" id="diff-title">
-        Niveau
-      </h2>
-      <div className="diff-grid" data-n={modes.length} role="radiogroup" aria-labelledby="diff-title">
-        {modes.map((d) => (
-          <button
-            key={d}
-            type="button"
-            role="radio"
-            aria-checked={value === d}
-            className="diff"
-            onClick={() => onChange(d)}
-          >
-            {DIFFICULTIES[d].label}
-          </button>
-        ))}
-      </div>
-      <p className="diff-desc" aria-live="polite">
-        {value === 'perso' ? DIFFICULTIES.perso.tagline : DIFFICULTIES[value].tagline}
-      </p>
-    </div>
-  );
-}
 
 // ───────────────────────── Séance personnalisée (enseignant) ─────────────────────────
 
@@ -341,7 +312,6 @@ export function Menu({ scores, settings, kbOn, install, onStart, onChange, onCle
   const list = scoresFor(scores, diff);
   const assist = diff === 'perso' ? settings.custom.autoTarget : DIFFICULTIES[diff].autoTarget;
   const [view, setView] = useState<MenuView>('main');
-  const fit = useFit<HTMLElement>(view);
   const rows = useFitRows(330, 31, 3, 10);
   const back = () => setView('main');
 
@@ -359,149 +329,66 @@ export function Menu({ scores, settings, kbOn, install, onStart, onChange, onCle
   }, [view]);
 
   const sub = (title: string, children: ReactNode) => (
-    <section ref={fit} className="card card-game w-full max-w-[600px]" aria-labelledby="sub-title">
-      <div className="card-top">
-        <BackButton onClick={back} label="Retour" autoFocus />
-      </div>
-      <h2 id="sub-title" className="title-sm">
-        {title}
-      </h2>
-      <div className="rule" aria-hidden="true" />
-      <div className="sub-body">{children}</div>
-    </section>
+    <GameSub game="typing" title={title} onBack={back}>
+      {children}
+    </GameSub>
   );
 
   if (view === 'howto') {
-    return (
-      <div className="overlay">
-        {sub(
-          'Comment jouer',
-          <>
-            <HowTo assist={assist} kbOn={kbOn} />
-            <button type="button" className="btn btn-primary mt-[var(--sp)]" onClick={onStart}>
-              J’ai compris, jouer&nbsp;!
-            </button>
-          </>,
-        )}
-      </div>
+    return sub(
+      'Comment jouer',
+      <>
+        <HowTo assist={assist} kbOn={kbOn} />
+        <button type="button" className="at-btn at-btn--principal mt-[var(--sp)]" data-jeu="frappe" onClick={onStart}>
+          Jouer
+        </button>
+      </>,
     );
   }
   if (view === 'scores') {
-    return (
-      <div className="overlay">
-        {sub('Meilleurs scores', <ScoresPanel diff={diff} local={list} account={account} limit={rows} onClear={onClear} bare />)}
-      </div>
-    );
+    return sub('Meilleurs scores', <ScoresPanel diff={diff} local={list} account={account} limit={rows} onClear={onClear} bare />);
   }
   if (view === 'settings') {
-    return (
-      <div className="overlay">
-        {sub(
-          'Réglages',
-          <>
-            <Options settings={settings} kbOn={kbOn} onChange={onChange} />
-            {install.mode === 'prompt' && (
-              <button type="button" className="btn btn-ghost mt-[var(--sp)]" onClick={install.onInstall}>
-                Installer l’application
-              </button>
-            )}
-            {install.mode === 'ios' && (
-              <p className="mt-[var(--sp)] text-[14px] leading-snug text-ink/75">
-                Pour installer le jeu&nbsp;: touche <strong>Partager</strong> puis <strong>Sur l’écran d’accueil</strong>.
-              </p>
-            )}
-          </>,
+    return sub(
+      'Réglages',
+      <>
+        <Options settings={settings} kbOn={kbOn} onChange={onChange} />
+        {!account && <PlayerName settings={settings} onChange={onChange} />}
+        {install.mode === 'prompt' && (
+          <button type="button" className="btn btn-ghost mt-[var(--sp)]" onClick={install.onInstall}>
+            Installer l’application
+          </button>
         )}
-      </div>
+        {install.mode === 'ios' && (
+          <p className="mt-[var(--sp)] text-[14px] leading-snug text-ink/75">
+            Pour installer le jeu&nbsp;: touche <strong>Partager</strong> puis <strong>Sur l’écran d’accueil</strong>.
+          </p>
+        )}
+      </>,
     );
   }
 
+  // « Perso » est réservé aux séances de l'enseignant : visible seulement quand il est actif
+  const modes = DIFFICULTIES_ORDER.filter((d) => d !== 'perso' || diff === 'perso');
+  const best = list[0]?.score;
   return (
-    <div className="overlay">
-      <section ref={fit} className="card card-game card-menu card-compact w-full max-w-[600px]" aria-labelledby="game-title">
-        <div className="menu-a">
-          <div className="card-top">
-            <BackButton onClick={onHome} />
-          </div>
-          <p className="eyebrow">Défense dactylographique</p>
-          <h1 id="game-title" className="title" aria-label="Frappe !">
-            {'FRAPPE'.split('').map((ch, i) => (
-              <span key={i} aria-hidden="true" style={{ animationDelay: `${80 + i * 70}ms` }}>
-                {ch}
-              </span>
-            ))}
-            <span aria-hidden="true" className="text-ribbon" style={{ animationDelay: '560ms' }}>
-              !
-            </span>
-          </h1>
-          <div className="rule" aria-hidden="true" />
-          <p className="tagline menu-opt">Tape les mots pour faire éclater les taches avant la marge.</p>
-
-          <div className="tools" data-n="4" role="group" aria-label="Plus d’options">
-            <button type="button" className="tool" onClick={() => setView('howto')}>
-              <span aria-hidden="true">?</span> Comment jouer
-            </button>
-            <button type="button" className="tool" onClick={() => setView('scores')}>
-              <span aria-hidden="true">★</span> Scores
-            </button>
-            <button type="button" className="tool" onClick={onProgress}>
-              <span aria-hidden="true">↗</span> Mes progrès
-            </button>
-            <button type="button" className="tool" onClick={() => setView('settings')}>
-              <span aria-hidden="true">⚙</span> Réglages
-            </button>
-          </div>
-        </div>
-
-        <div className="menu-b">
-          <DifficultyPicker value={diff} onChange={(d) => onChange({ difficulty: d })} />
-
-          {account ? (
-            <p className="mt-[var(--sp)] text-[15px] leading-snug">
-              <span className="subhead">Joueur</span>&nbsp; <strong>{account.student.name}</strong>
-              <span className="text-ink/70"> · {account.class.name}</span>
-            </p>
-          ) : (
-            <div className="mt-[var(--sp)] flex flex-wrap items-center gap-x-3 gap-y-1">
-              <label className="subhead" htmlFor="player-name">
-                Prénom
-              </label>
-              <input
-                id="player-name"
-                className="field"
-                value={settings.name}
-                maxLength={12}
-                size={12}
-                placeholder="TON PRÉNOM"
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                enterKeyHint="done"
-                onChange={(e) => onChange({ name: e.target.value.toUpperCase() })}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === 'Escape') {
-                    e.preventDefault();
-                    e.currentTarget.blur();
-                  }
-                }}
-              />
-            </div>
-          )}
-
-          <div className="mt-[var(--sp)] flex flex-wrap items-center gap-x-4 gap-y-2">
-            <button type="button" className="btn btn-primary btn-play" autoFocus={!kbOn} onClick={onStart}>
-              Jouer
-            </button>
-            {!kbOn && (
-              <span className="enter-hint text-[14px] text-ink/70">
-                ou <kbd className="kbd">Entrée ↵</kbd>
-              </span>
-            )}
-          </div>
-          {diff === 'perso' && <p className="mt-2 text-[14px] leading-snug text-ink/75">Séance de la classe : pas de classement.</p>}
-        </div>
-      </section>
-    </div>
+    <GameMenu
+      game="typing"
+      subject="Clavier"
+      title={'Frappe\u00a0!'}
+      phrase="Tape les mots pour faire éclater les taches avant la marge."
+      onHome={onHome}
+      diff={{ options: modes.map((d) => ({ id: d, label: DIFFICULTIES[d].label })), value: diff, hint: DIFFICULTIES[diff].tagline, onChange: (d) => onChange({ difficulty: d }) }}
+      onPlay={onStart}
+      focusPlay={!kbOn}
+      record={best ? `Record\u00a0: ${fmt(best)}` : undefined}
+      player={account ? `${account.student.name} · ${account.class.name}` : undefined}
+      note={diff === 'perso' ? 'Séance de la classe : pas de classement.' : undefined}
+      onHowto={() => setView('howto')}
+      onScores={() => setView('scores')}
+      onProgress={onProgress}
+      onSettings={() => setView('settings')}
+    />
   );
 }
 
