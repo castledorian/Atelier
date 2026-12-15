@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.67',
+    date: '15 décembre 2026',
+    iso: '2026-12-15',
+    title: 'Tout le site dans la même encre',
+    changes: [
+      { kind: 'better', text: 'Connexion, séances, espace école, informations et Ma goutte : même fond ivoire, même encre marine, mêmes boutons que l’accueil.' },
+      { kind: 'better', text: 'Une seule police, Andika, conçue pour apprendre à lire, sur tout le site (les polices machine à écrire ne sont plus chargées : le site est plus léger).' },
+      { kind: 'fix', text: 'L’accueil défile de nouveau à la molette, sur ordinateur, tablette et téléphone.' },
+    ],
+  },
+  {
     version: '1.66',
     date: '15 décembre 2026',
     iso: '2026-12-15',
