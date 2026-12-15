@@ -58,12 +58,12 @@
 }
 
 @theme {
-  --color-ink: #1b1915;
-  --color-paper: #efe6d2;
-  --color-paper-hi: #faf5e8;
+  --color-ink: #142b50;
+  --color-paper: #f7f3ec;
+  --color-paper-hi: #fffdf8;
   --color-ribbon: #b02a18;
-  --font-display: "Special Elite", "Courier New", monospace;
-  --font-body: "Courier Prime", "Courier New", monospace;
+  --font-display: Andika, "Segoe UI", system-ui, sans-serif;
+  --font-body: Andika, "Segoe UI", system-ui, sans-serif;
 }
 
 html,

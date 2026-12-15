@@ -59,7 +59,7 @@
 .fct-belt::before {
   right: -10px;
   left: calc(-10px - 4cqw);
-  background: repeating-linear-gradient(90deg, #3a342c 0 2cqw, #4a4338 2cqw 4cqw);
+  background: repeating-linear-gradient(90deg, #142b50 0 2cqw, #1d3a68 2cqw 4cqw);
   animation: fct-belt calc(var(--ride, 44s) / 25) linear infinite;
   will-change: transform;
 }
@@ -86,7 +86,7 @@
   padding: min(2.4cqw, 1.8cqh); /* en cq, pas en % : un % se calcule sur la largeur du parent */
   border: 3px solid var(--color-ink);
   border-radius: 12px;
-  background: #d2aa6c;
+  background: #f5b536;
   box-shadow: 0 3px 0 rgba(27, 25, 21, 0.45); /* l'ombre touche le tapis */
   animation: fct-ride var(--ride, 44s) linear infinite;
 }
@@ -226,7 +226,7 @@
   padding: 2px 6px 5px;
   border: 2px solid var(--color-ink);
   border-radius: 8px;
-  background: #fffaf0;
+  background: #fffdf8;
   font-size: clamp(20px, 5.4cqw, 46px);
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -235,7 +235,7 @@
   white-space: nowrap;
 }
 .fct-mute {
-  color: #8a8478;
+  color: #566179;
   font-weight: 400;
 }
 .fct-box[data-state="off"],

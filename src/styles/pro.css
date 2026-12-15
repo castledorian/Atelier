@@ -6,8 +6,8 @@
    boutons plus calmes. Cette feuille vient en dernier : à égalité, elle l'emporte. */
 
 .desk[data-theme='pro'] {
-  --color-paper: #f2ebdb;
-  --color-paper-hi: #fffdf6;
+  --color-paper: #f7f3ec;
+  --color-paper-hi: #fffdf8;
   --pro-line: #d6cbb2;
   --pro-line-strong: #b4a78a;
   --pro-r: 12px;

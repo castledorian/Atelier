@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.66',
+    date: '15 décembre 2026',
+    iso: '2026-12-15',
+    title: 'Toute l’Atelier passe à l’encre marine',
+    changes: [
+      { kind: 'better', text: 'Les menus de jeu ont une nouvelle présentation : l’illustration du jeu, son nom et sa consigne, sur fond ivoire.' },
+      { kind: 'better', text: 'Les jeux utilisent maintenant les couleurs de l’accueil : encre marine, papier ivoire, touches dorées, et une police plus facile à lire.' },
+    ],
+  },
+  {
     version: '1.65',
     date: '15 décembre 2026',
     iso: '2026-12-15',

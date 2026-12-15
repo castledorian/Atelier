@@ -95,7 +95,7 @@ export const LEAD = 0.6; // pause avant la première tache de la suite
 export const FLIP = 0.22; // durée du réveil / de l'endormissement d'une tache (s)
 export const VARIANTS = 6; // formes de taches différentes
 /** Teinte du papier : elle change très doucement à chaque page, pour sentir qu'on avance. */
-export const TINTS = ['#efe6d2', '#ece8d3', '#e8eadb', '#e6e9e2', '#ebe6e2', '#f2e6cf'];
+export const TINTS = ['#f7f3ec', '#eff1f4', '#f3f0e6', '#eef2f2', '#f1eef3', '#f6f1e4'];
 export const WIN_BONUS = FINISH_BONUS;
 export const PERFECT_PAGE = PAGE_BONUS;
 export const OK_WORDS = ['Bravo !', 'Bien joué !', 'Super !', 'Excellent !'];

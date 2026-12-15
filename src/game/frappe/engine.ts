@@ -254,10 +254,10 @@ export class Game extends GameRender {
     // grain du papier
     const specks = Math.min(4500, Math.round((W * H) / 320));
     for (let i = 0; i < specks; i++) {
-      c.fillStyle = Math.random() < 0.5 ? 'rgba(90,70,40,.07)' : 'rgba(255,255,255,.22)';
+      c.fillStyle = Math.random() < 0.5 ? 'rgba(20,43,80,.07)' : 'rgba(255,255,255,.22)';
       c.fillRect(rand(-m, W + m), rand(-m, H + m), rand(0.6, 1.6), rand(0.6, 1.6));
     }
-    c.strokeStyle = 'rgba(90,70,40,.06)';
+    c.strokeStyle = 'rgba(20,43,80,.06)';
     c.lineWidth = 0.7;
     for (let i = 0; i < 70; i++) {
       const x = rand(0, W);
@@ -280,8 +280,8 @@ export class Game extends GameRender {
     c.stroke();
     // bords légèrement vieillis
     const g = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
-    g.addColorStop(0, 'rgba(120,90,40,0)');
-    g.addColorStop(1, 'rgba(120,90,40,.2)');
+    g.addColorStop(0, 'rgba(20,43,80,0)');
+    g.addColorStop(1, 'rgba(20,43,80,.1)');
     c.fillStyle = g;
     c.fillRect(-m, -m, W + m * 2, H + m * 2);
   }

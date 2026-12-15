@@ -7,16 +7,16 @@
 export const TAU = Math.PI * 2;
 
 /** Palette « cahier » : papier, encre, ruban rouge. */
-export const INK = '#1b1915';
-export const PAPER = '#efe6d2';
-export const PAPER_HI = '#faf5e8';
-export const HEAD = '#e4d9bf';
+export const INK = '#142b50';
+export const PAPER = '#f7f3ec';
+export const PAPER_HI = '#fffdf8';
+export const HEAD = '#ece6d8';
 export const RED = '#b02a18';
 export const RED_HI = '#f2603f';
 
 /** Polices : titres de machine à écrire, mots du jeu. */
-export const F_DISP = '"Special Elite", "Courier New", monospace';
-export const F_WORD = '"Courier Prime", "Courier New", monospace';
+export const F_DISP = 'Andika, "Segoe UI", system-ui, sans-serif';
+export const F_WORD = 'Andika, "Segoe UI", system-ui, sans-serif';
 
 /** Police du texte (système de design v2) : consignes et messages des jeux. Les scores gardent F_WORD (Courier Prime). */
 export const F_TEXT = 'Andika, "Segoe UI", system-ui, sans-serif';
@@ -50,10 +50,10 @@ const FALLBACK: Record<string, string> = {
   'jeu-frappe-encre': '#2b3f63',
   'jeu-frappe-voile': '#e6e4e0',
   encre: INK,
-  'encre-douce': '#5d564a',
-  'papier-clair': '#fffbf1',
-  'papier-voile': '#efe5cf',
-  trait: '#d9cfba',
+  'encre-douce': '#44506a',
+  'papier-clair': '#fffdf8',
+  'papier-voile': '#efeadf',
+  trait: '#ddd6c6',
   attention: '#9a4a12',
   or: '#c8961e',
   'or-encre': '#7a5a10',

@@ -266,7 +266,7 @@ export class LexiqueGame extends LexiqueRender {
     c.fillRect(0, 0, W, H);
     const specks = Math.min(3500, Math.round((W * H) / 360));
     for (let i = 0; i < specks; i++) {
-      c.fillStyle = Math.random() < 0.5 ? 'rgba(90,70,40,.07)' : 'rgba(255,255,255,.22)';
+      c.fillStyle = Math.random() < 0.5 ? 'rgba(20,43,80,.07)' : 'rgba(255,255,255,.22)';
       c.fillRect(rand(0, W), rand(0, H), rand(0.6, 1.6), rand(0.6, 1.6));
     }
     // cible de cahier : des cercles autour du mot central, comme des ondes déjà passées
@@ -285,8 +285,8 @@ export class LexiqueGame extends LexiqueRender {
     c.lineTo(W, this.cy);
     c.stroke();
     const g = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
-    g.addColorStop(0, 'rgba(120,90,40,0)');
-    g.addColorStop(1, 'rgba(120,90,40,.2)');
+    g.addColorStop(0, 'rgba(20,43,80,0)');
+    g.addColorStop(1, 'rgba(20,43,80,.1)');
     c.fillStyle = g;
     c.fillRect(0, 0, W, H);
   }

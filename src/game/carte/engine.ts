@@ -941,7 +941,7 @@ export class CarteGame {
     };
     const specks = Math.min(2600, Math.round((W * H) / 420));
     for (let i = 0; i < specks; i++) {
-      c.fillStyle = r() < 0.5 ? 'rgba(90,70,40,.07)' : 'rgba(255,255,255,.22)';
+      c.fillStyle = r() < 0.5 ? 'rgba(20,43,80,.07)' : 'rgba(255,255,255,.22)';
       c.fillRect(r() * W, r() * H, 0.6 + r(), 0.6 + r());
     }
   }
