@@ -24,7 +24,6 @@
 @import "./styles/goutte.css" layer(ancien); /* La goutte de l’élève */
 @import "./styles/accueil.css" layer(ancien); /* Accueil : en-tête, grille des jeux (portrait et paysage), cartes aérées */
 @import "./styles/ui.css" layer(ancien); /* Pièces des pages de données : fiche élève, conseils, bulles « i », impression */
-@import "./styles/cahier.css" layer(ancien); /* Les cahiers de l'accueil (étagère) et l'animation d'ouverture */
 @import "./styles/pro.css" layer(ancien); /* Habillage « pro » (accueil, enseignant, administration, informations) : en dernier, il l'emporte à égalité */
 @import "./styles/refonte.css" layer(ancien); /* Refonte v1.60 : réglure Seyès, fiches bristol, cahiers à plat sur téléphone */
 

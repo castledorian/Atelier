@@ -39,14 +39,6 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
-.observe-tree ul {
-  list-style: none;
-  margin: 0;
-  padding-left: 1rem;
-}
-.observe-tree li {
-  margin: 0.25rem 0;
-}
 .observe-row {
   display: flex;
   flex-wrap: wrap;

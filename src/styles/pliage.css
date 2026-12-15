@@ -502,9 +502,6 @@ button.plg-cell {
 .plg-say[data-ok='false'] {
   color: var(--color-ribbon);
 }
-.plg-pts {
-  font-family: var(--font-display);
-}
 .plg-stars {
   margin: 4px 0;
   color: var(--color-ribbon);
@@ -536,9 +533,6 @@ button.plg-cell {
   .plg-count {
     padding: 2px 8px;
     font-size: 14px;
-  }
-  .plg-long {
-    display: none;
   }
 }
 @media (max-height: 640px) {

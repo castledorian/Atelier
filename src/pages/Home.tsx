@@ -159,12 +159,12 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
     { id: 'jeux', label: 'Mes jeux', icon: ICONS.jeux, onClick: toGames, phone: true },
     ...(student ? [{ id: 'seances', label: 'Mes séances', icon: ICONS.seances, onClick: onSessions, badge: todo, phone: true }] : []),
     ...(showGoutte ? [{ id: 'goutte', label: 'Ma goutte', icon: ICONS.goutte, onClick: onGoutte, phone: true }] : []),
-    ...(showCave ? [{ id: 'grotte', label: 'La grotte', icon: ICONS.grotte, onClick: onCave, phone: !showGoutte }] : []),
+    ...(showCave ? [{ id: 'grotte', label: 'La grotte', icon: ICONS.grotte, onClick: onCave, phone: !showGoutte && !(teacher && onAdmin) }] : []),
     ...(teacher ? [{ id: 'ecole', label: 'Mon espace école', icon: ICONS.ecole, onClick: onDashboard, phone: true }] : []),
-    ...(teacher && onAdmin ? [{ id: 'admin', label: 'Administration', icon: ICONS.reglages, onClick: onAdmin }] : []),
+    ...(teacher && onAdmin ? [{ id: 'admin', label: 'Administration', court: 'Admin', icon: ICONS.admin, onClick: onAdmin, phone: true }] : []),
     ...(!connected && online ? [{ id: 'code', label: 'J’ai un code', icon: ICONS.code, onClick: () => onLogin('student'), phone: true }] : []),
     { id: 'son', label: 'Réglages du son', icon: ICONS.son, onClick: () => setSoundOpen(true) },
-    { id: 'aide', label: 'Aide et contact', icon: ICONS.aide, onClick: () => onInfo('contact'), phone: true },
+    { id: 'aide', label: 'Aide et contact', icon: ICONS.aide, onClick: () => onInfo('contact'), phone: !(teacher && onAdmin) },
   ];
   return (
     <div className="ac-app" data-ds="eleve" data-theme="pro">
@@ -194,6 +194,11 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
               <button type="button" className="at-btn at-btn--principal" onClick={onDashboard}>
                 Mon espace école
               </button>
+              {onAdmin && (
+                <button type="button" className="at-btn at-btn--secondaire" onClick={onAdmin}>
+                  Administration
+                </button>
+              )}
               <button type="button" className="at-btn at-btn--secondaire ac-sortir" onClick={onLogout} title={teacher.email || undefined}>
                 Se déconnecter
               </button>

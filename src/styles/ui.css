@@ -110,12 +110,6 @@
   text-transform: uppercase;
   line-height: 1.25;
 }
-.u-card-note {
-  margin: 4px 0 0;
-  font-size: 14px;
-  line-height: 1.4;
-  opacity: 0.8;
-}
 
 .u-grid-stats {
   display: grid;
@@ -210,13 +204,6 @@
 }
 .u-name:hover {
   color: var(--color-ribbon);
-}
-.u-up {
-  font-weight: 700;
-}
-.u-down {
-  color: var(--color-ribbon);
-  font-weight: 700;
 }
 .u-watch {
   display: grid;

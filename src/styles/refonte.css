@@ -25,8 +25,7 @@
 }
 
 /* ─── La réglure Seyès, réutilisable ─── */
-.desk[data-theme='pro'] .sheet:not(.sheet-cave),
-.hm-pad {
+.desk[data-theme='pro'] .sheet:not(.sheet-cave) {
   --mx: clamp(26px, 5.5vw, 68px); /* position de la marge rouge */
   background-color: #f7f3ec;
   background-image:
@@ -177,7 +176,6 @@
 .desk[data-theme='pro'] .u-card,
 .desk[data-theme='pro'] .u-stat,
 .desk[data-theme='pro'] .u-lead,
-.desk[data-theme='pro'] .gcard,
 .desk[data-theme='pro'] .card,
 .desk[data-theme='pro'] .adm-kpis li,
 .desk[data-theme='pro'] .facts li,
@@ -306,194 +304,20 @@
 }
 
 /* ─── L'accueil ─── */
-.desk-scene .hm-brand .title {
-  color: #f8f1de;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-}
-.desk-scene .hm-brand .title {
-  letter-spacing: 0.04em;
-}
-.desk-scene .hm-brand .eyebrow {
-  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
-  font-size: 15px;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  color: #efcf9f;
-}
-.desk-scene .acct-btn {
-  border-radius: 6px;
-  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
-}
-.desk-scene .acct-btn:last-child {
-  border-color: #f8f1de;
-  background: #f8f1de;
-  color: var(--color-ink);
-}
-.desk-scene .acct-btn:last-child:hover {
-  background: #fff;
-}
 
 /* Le sous-main devient un bloc de feuilles réglées posé sur le bureau (tranche visible en bas) */
-.hm-pad {
-  position: relative;
-  margin-top: clamp(22px, 3.4vw, 36px);
-  padding: clamp(20px, 3.4vw, 38px) clamp(14px, 3vw, 36px) clamp(18px, 3vw, 30px) calc(var(--mx) + clamp(12px, 2.4vw, 26px));
-  border-radius: 6px 6px 8px 8px;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.7) inset,
-    0 2px 0 #e3d9c2,
-    0 4px 0 #efe6d2,
-    0 6px 0 #ddd2b9,
-    0 34px 60px -20px rgba(0, 0, 0, 0.75);
-}
 
 /* le niveau choisi, rappelé en haut de la page */
-.hm-pad .grade-pop > summary {
-  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
-  font-size: 16px;
-}
-.hm-pad .grade-now {
-  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
-  font-size: 22px;
-  font-weight: 400;
-}
 
 /* Sans niveau choisi : le choix du niveau est la première chose à faire, on le rend évident */
-.hm-pad .grade-fold:not(.grade-pop) > summary {
-  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
-  font-size: clamp(20px, 3.4vw, 26px);
-  font-weight: 400;
-}
-.hm-pad .grade-fold:not(.grade-pop) > summary::before {
-  display: none;
-}
-.hm-pad .grade-fold:not(.grade-pop) .seg {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-  max-width: 520px;
-}
-.hm-pad .grade-fold:not(.grade-pop) .seg-b {
-  min-height: 56px;
-  margin: 0;
-  font-size: 19px;
-}
-.hm-ask {
-  color: rgba(27, 25, 21, 0.78);
-}
 /* la liste des jeux, écrite à la main sur les lignes */
-.hm-pad .intro-games {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 14px 28px;
-  margin-top: 8px;
-  font-size: 15px;
-  line-height: 1.4;
-}
-.hm-pad .intro-games li {
-  padding-left: 14px;
-  border-left: 2px solid var(--seyes-line-strong);
-}
-.hm-pad .intro-games strong {
-  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
-  font-size: 18px;
-  font-weight: 400;
-}
-.hm-pad .hm-sub {
-  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
-  font-size: 18px;
-  letter-spacing: 0.02em;
-  text-transform: none;
-}
 
 /* ─── Les cahiers ─── */
-
-.nb-name {
-  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
-}
-.nb-label {
-  border-radius: 2px;
-  background: #fffdf8;
-}
-.nb-tag {
-  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
-  font-size: 14px;
-}
-.nb-blurb {
-  display: none;
-}
 /* le « i » est posé sur le coin du cahier (et non sous lui) */
-.desk .nb-item .info-btn.info-btn-sm {
-  position: absolute;
-  top: -10px;
-  right: -10px;
-}
 /* tablette et ordinateur : trois ou quatre cahiers par rangée, la taille suit aussi la hauteur de l'écran */
-@media (min-width: 560px) {
-  .nb-grid {
-    --nb-w: clamp(150px, min(calc((100vh - 420px) * 0.375), calc((100vw - 260px) / 3)), 240px);
-  }
-}
 
 /* Téléphone en portrait : les cahiers sont posés à plat, l'un sous l'autre, avec leur phrase lisible
    (pas de bulle au survol sur écran tactile : la phrase est donc écrite sur l'étiquette) */
-@media (max-width: 559px) {
-  .nb-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
-    padding: 4px 0 10px;
-  }
-  .nb-item,
-  .nb-item:active {
-    transform: none;
-  }
-  .nb-art {
-    aspect-ratio: auto;
-    min-height: 96px;
-    border-radius: 3px 8px 8px 3px;
-  }
-  .nb-art::before {
-    width: 22px;
-  }
-  .nb-art::after {
-    right: 18px;
-  }
-  .nb-label {
-    position: relative;
-    inset: auto;
-    margin: 12px 34px 12px 34px;
-    padding: 8px 10px 9px;
-    gap: 3px;
-    background: #fbf6ea;
-  }
-  .nb-name {
-    font-size: 19px;
-  }
-  .nb-blurb {
-    display: block;
-    font: 400 14px/1.35 system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-    color: rgba(27, 25, 21, 0.82);
-  }
-  .nb-stamps {
-    position: relative;
-    left: auto;
-    right: auto;
-    bottom: auto;
-    width: auto;
-    margin: -2px 34px 12px;
-    gap: 6px;
-  }
-  .nb-stamps i {
-    max-width: 10px;
-    border-width: 1.5px;
-  }
-  .desk .nb-item .info-btn.info-btn-sm {
-    top: 8px;
-    right: 8px;
-  }
-  .nb-label {
-    margin-right: 46px;
-  }
-}
 
 /* ─── Les menus des jeux : des fiches bristol ─── */
 .desk:not([data-theme='pro']) .card {
@@ -529,8 +353,7 @@
 
 /* Impression : pas de réglure ni de bureau */
 @media print {
-  .desk[data-theme='pro'] .sheet:not(.sheet-cave),
-  .hm-pad {
+  .desk[data-theme='pro'] .sheet:not(.sheet-cave) {
     background: #fff;
   }
   .desk[data-theme='pro'] .sheet:not(.sheet-cave) .page {
@@ -554,8 +377,7 @@
 
 /* Téléphone : la marge rouge se rapproche du bord pour laisser la place au contenu */
 @media (max-width: 480px) {
-  .desk[data-theme='pro'] .sheet:not(.sheet-cave),
-  .hm-pad {
+  .desk[data-theme='pro'] .sheet:not(.sheet-cave) {
     --mx: 18px;
   }
 }
@@ -673,9 +495,6 @@
   background: rgba(244, 237, 220, 0.92);
 }
 /* liste des jeux de l'accueil : un peu d'air autour des mots */
-.hm-pad .intro-games li {
-  padding: 4px 0 4px 14px;
-}
 /* pages d'information et formulaires : le contenu est sur une feuille unie, la réglure reste dans les marges */
 .desk[data-theme='pro'] .sheet:not(.sheet-cave) .page-in {
   padding: clamp(12px, 2.4vw, 22px);

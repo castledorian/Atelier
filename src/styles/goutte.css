@@ -16,9 +16,6 @@
     translate: 0 -3px;
   }
 }
-.gt-jump .gt-bob {
-  animation: gt-jump 0.5s ease-out 2;
-}
 @keyframes gt-jump {
   40% {
     translate: 0 -14px;
@@ -93,12 +90,6 @@
   font-size: 16px;
   line-height: 1.35;
 }
-.mg-name {
-  margin-top: 10px;
-  font-family: var(--font-display);
-  font-size: clamp(24px, 4vw, 34px);
-  line-height: 1.1;
-}
 .mg-stage-name {
   font-size: 16px;
 }
@@ -141,17 +132,6 @@
 }
 .mg-seg .seg-b {
   flex: 1 1 auto;
-}
-.mg-name-pick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: end;
-}
-.mg-name-pick label {
-  display: grid;
-  gap: 2px;
-  font-size: 14px;
 }
 .mg-items {
   display: grid;
@@ -301,8 +281,7 @@
   font-size: 13px;
   opacity: 0.8;
 }
-.mg-facts,
-.mg-how {
+.mg-facts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 18px;
@@ -310,10 +289,6 @@
   padding: 0;
   list-style: none;
   font-size: 16px;
-}
-.mg-how {
-  display: grid;
-  gap: 6px;
 }
 .mg-games {
   margin: 8px 0 0;
@@ -343,28 +318,26 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ib-breathe,
-  .ib-drip,
-  .ib-aura,
-  .ib-zzz text,
-  .cave-ink-drop,
-  .cave-veins,
-  .cave-lamp-on circle,
-  .gt-bob,
-  .gt-jump .gt-bob,
-  .gt-aura,
-  .gt-spark,
-  .mg-hearts i,
-  .gain,
-  .gt-eyes,
-  .gt-chew,
-  .mg-pet,
-  .mg-pet > *,
-  .mg-fly,
-  .mg-crumbs i,
-  .mg-new-taste,
-  .gift-box,
-  .gift-lid,
-  .gift-rays {
+.ib-drip,
+.ib-aura,
+.ib-zzz text,
+.cave-ink-drop,
+.cave-veins,
+.gt-bob,
+.gt-aura,
+.gt-spark,
+.mg-hearts i,
+.gain,
+.gt-eyes,
+.gt-chew,
+.mg-pet,
+.mg-pet > *,
+.mg-fly,
+.mg-crumbs i,
+.mg-new-taste,
+.gift-box,
+.gift-lid,
+.gift-rays {
     animation: none !important;
   }
   .mg-fly {
@@ -933,51 +906,6 @@
   margin-top: 0;
   overflow: hidden;
 }
-.lair .cave-door-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.nook {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  height: 112px;
-  padding: 10px 12px 10px 8px;
-  border: 2px solid var(--trait-fort);
-  background: var(--color-paper-hi);
-  box-shadow: var(--ombre-feuille);
-  color: var(--color-ink);
-  text-align: left;
-  cursor: pointer;
-  overflow: hidden;
-  touch-action: manipulation;
-  border-radius: 14px;
-}
-.nook:hover {
-  background: var(--color-paper);
-}
-.nook:active {
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--color-ink);
-}
-.nook:focus-visible {
-  outline: 3px solid var(--color-ribbon);
-  outline-offset: 3px;
-}
-.nook-art {
-  display: block;
-  width: 84px;
-  height: 84px;
-}
-.nook-art .gt {
-  width: 100%;
-  height: 100%;
-  animation: nook-bob 3.2s ease-in-out infinite;
-  transform-origin: 50% 90%;
-}
 @keyframes nook-bob {
   0%,
   100% {
@@ -987,53 +915,9 @@
     transform: translateY(-3px) scale(0.98, 1.02);
   }
 }
-.nook-txt {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-.nook-name {
-  font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 1.05;
-}
-.nook-lv {
-  font-size: 14px;
-}
-.nook-xp {
-  display: block;
-  height: 8px;
-  border: 2px solid var(--trait-fort);
-  border-radius: 999px;
-  background: var(--color-paper);
-  overflow: hidden;
-}
-.nook-xp i {
-  display: block;
-  height: 100%;
-  background: var(--color-ink);
-}
-.nook-state {
-  overflow: hidden;
-  font-size: 14px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.nook-state[data-alert='yes'] {
-  color: var(--color-ribbon);
-  font-weight: 700;
-}
 @media (max-width: 560px) {
   .lair {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .nook {
-    height: 96px;
-    grid-template-columns: 72px minmax(0, 1fr);
-  }
-  .nook-art {
-    width: 72px;
-    height: 72px;
   }
 }
 
@@ -1246,7 +1130,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nook-art .gt,
   .mg-shake {
     animation: none !important;
   }

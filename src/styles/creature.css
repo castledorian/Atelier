@@ -78,9 +78,6 @@
 .cave-fall {
   opacity: 0.9;
 }
-.cave-lamp-on circle {
-  animation: cave-lamp 3.2s ease-in-out infinite;
-}
 @keyframes cave-lamp {
   50% {
     opacity: 0.7;
@@ -88,17 +85,6 @@
 }
 
 /* étapes de la créature et lanternes */
-.cave-lanterns {
-  margin: 10px auto 0;
-  max-width: 34em;
-  text-align: center;
-  font-size: 16px;
-  line-height: 1.4;
-}
-.cave-lanterns > span:first-child {
-  color: #f2c869;
-  letter-spacing: 2px;
-}
 /* courbe d'évolution */
 .cc {
   margin-top: 22px;

@@ -3,79 +3,7 @@
    60-30-10 : papier (fonds), encre (texte, traits), ruban rouge (le petit tag de chaque jeu, rien d'autre).
    Les cartes des menus de jeux gardent leurs styles (.gcard) : tout ce qui suit est propre à l'accueil. */
 
-.hm-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-}
-.hm-brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-.hm-logo {
-  flex: none;
-  width: clamp(44px, 9vw, 64px);
-  height: auto;
-  border: 2px solid var(--color-ink);
-}
-.hm-brand .eyebrow {
-  font-size: 14px;
-}
-.hm-brand .title,
-.page .hm-brand .title {
-  margin-top: 4px;
-  font-size: clamp(32px, 7.4vw, 56px);
-}
-.hm-head .acct-in {
-  flex: 0 1 18rem;
-  margin-left: auto;
-  font-size: 14px;
-  line-height: 1.35;
-}
-.hm-head .acct-who strong {
-  font-family: var(--font-display);
-  font-size: 16px;
-}
-.hm-head .acct-link {
-  min-height: 44px;
-  margin-top: 2px;
-  white-space: nowrap;
-}
-.hm-head .acct {
-  align-items: flex-end;
-}
-.hm-rule {
-  height: 2px;
-  margin: clamp(14px, 2.6vh, 22px) 0 0;
-  background: var(--color-ink);
-  opacity: 0.85;
-}
-
 /* Bande d'actions : l'action principale, puis le niveau */
-.hm-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-  margin-top: clamp(16px, 3vh, 24px);
-}
-.hm-bar .grade-fold {
-  margin-top: 0;
-  flex: 1 1 260px;
-}
-.hm-note {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.35;
-  color: rgba(27, 25, 21, 0.78);
-}
-
-.hm-sub {
-  margin: clamp(22px, 4vh, 34px) 0 12px;
-}
 
 /* « i » discret : 28 px visibles, zone tactile de 44 px */
 .info-btn.info-btn-sm {
@@ -110,12 +38,10 @@
   margin-top: clamp(24px, 4.4vh, 38px);
   gap: clamp(14px, 2.2vw, 22px);
 }
-.lair > .cave-door,
-.nook {
+.lair > .cave-door {
   box-shadow: 2px 2px 0 var(--color-ink);
 }
-.lair > .cave-door:hover,
-.nook:hover {
+.lair > .cave-door:hover {
   box-shadow: 4px 4px 0 var(--color-ink);
 }
 
@@ -125,30 +51,9 @@
   }
 }
 /* Boutons de connexion : côte à côte */
-.hm-head nav.acct {
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-}
 
 /* Petits écrans en hauteur (téléphone en paysage) : moins de marges, les cartes restent lisibles */
-@media (max-height: 520px) {
-  .hm-sub {
-    margin-top: 16px;
-  }
-  .hm-logo {
-    display: none;
-  }
-}
 /* Téléphone en portrait : marges un peu réduites, texte inchangé (14 px mini) */
-@media (max-width: 480px) {
-  .hm-logo {
-    width: 44px;
-  }
-  .hm-head .acct-in {
-    flex-basis: 10.5rem;
-  }
-}
 
 /* Niveau : un petit panneau posé sur la page, qui ne pousse rien. Ouvert, il apparaît en fondu. */
 .grade-pop {

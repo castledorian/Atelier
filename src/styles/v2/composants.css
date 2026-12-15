@@ -2,7 +2,7 @@
    Toutes les valeurs viennent de v2/tokens.css. Préfixe `at-` : aucun risque de collision avec les anciennes feuilles. */
 
 /* Focus : un seul anneau pour tout le site, visible sur papier comme sur le bureau */
-.at-focus:focus-visible, .at-btn:focus-visible, .at-seg input:focus-visible + span, .at-cahier:focus-visible, .at-reprise:focus-visible, .at-lien:focus-visible {
+.at-btn:focus-visible, .at-seg input:focus-visible + span, .at-reprise:focus-visible, .at-lien:focus-visible {
   outline: 3px solid var(--encre-bleue); outline-offset: 2px; box-shadow: 0 0 0 7px var(--papier-clair);
 }
 
@@ -56,18 +56,6 @@
 [data-jeu] .at-etiquette { color: var(--jeu-encre); }
 .at-beta { display: inline-block; font: 700 11px/14px var(--font-machine); letter-spacing: .1em; text-transform: uppercase; color: var(--attention); border: 1.5px solid currentColor; border-radius: 3px; padding: 2px 5px; transform: rotate(-2deg); }
 
-/* Cahier de l'accueil */
-.at-cahier { --tilt: 0deg; position: relative; display: block; width: var(--cahier-l, 200px); aspect-ratio: 3 / 4; border: 0; padding: 0; background: none; cursor: pointer; text-align: left; transform: rotate(var(--tilt)); transition: transform var(--duree-moyenne), filter var(--duree-moyenne); }
-.at-cahier__couv { position: absolute; inset: 0; border-radius: var(--rayon-papier) 6px 6px var(--rayon-papier); background-color: var(--jeu);
-  background-image: linear-gradient(90deg, rgba(0,0,0,.30) 0 10px, rgba(255,255,255,.10) 10px 11px, transparent 11px), radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
-  background-size: auto, 4px 4px; box-shadow: var(--ombre-cahier); }
-.at-cahier__etiquette { position: absolute; left: 22px; right: 12px; top: 22%; background: var(--papier-clair); border-radius: 2px; padding: 10px 12px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
-.at-cahier__matiere { display: block; font: 700 12px/14px var(--font-machine); letter-spacing: .08em; text-transform: uppercase; color: var(--jeu-encre); margin-bottom: 4px; }
-.at-cahier__nom { display: block; font: 400 clamp(16px, calc(var(--cahier-l, 200px) * 0.1), 20px)/1.2 var(--font-titre); color: var(--encre); hyphens: auto; overflow-wrap: break-word; }
-.at-cahier__elastique { position: absolute; top: 0; bottom: 0; right: 18px; width: 5px; background: rgba(0,0,0,.28); }
-.at-cahier:hover { transform: rotate(0deg) translateY(-4px); }
-.at-cahier:hover .at-cahier__couv { box-shadow: var(--ombre-levee); }
-
 /* Goutte compagnon */
 .at-goutte { display: grid; grid-template-columns: auto 1fr; gap: var(--esp-4); align-items: center; }
 .at-goutte__art svg { display: block; }
@@ -78,7 +66,7 @@
 .at-goutte__suite { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--encre-douce); }
 @keyframes at-respire { 0%,100% { transform: translateY(0) scale(1,1); } 50% { transform: translateY(-2px) scale(1.02,.98); } }
 .at-respire .gt-bob { animation: at-respire var(--duree-goutte) ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .at-respire .gt-bob { animation: none; } .at-cahier, .at-btn { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .at-respire .gt-bob { animation: none; } .at-btn { transition: none; } }
 
 /* Reprise rapide */
 .at-reprise { display: flex; align-items: center; gap: var(--esp-4); width: 100%; max-width: 460px; padding: var(--esp-3) var(--esp-4) var(--esp-3) var(--esp-3); border: 2px solid var(--trait-fort); border-radius: var(--rayon-controle); background: var(--papier-clair); color: var(--encre); text-decoration: none; cursor: pointer; font: inherit; text-align: left; }
@@ -90,14 +78,6 @@
 .at-reprise__fleche { width: 24px; height: 24px; color: var(--jeu-encre); }
 
 /* Tableau (enseignant) */
-.at-table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 22px; background: var(--papier-clair); border-radius: var(--rayon-papier); overflow: hidden; box-shadow: var(--ombre-cahier); }
-.at-table th { text-align: left; font-weight: 700; font-size: 14px; color: var(--encre-douce); background: var(--papier-voile); padding: 10px var(--esp-4); border-bottom: 1px solid var(--trait-fort); }
-.at-table td { padding: 12px var(--esp-4); border-bottom: 1px solid var(--trait); }
-.at-table td.num, .at-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
-.at-table tr:last-child td { border-bottom: 0; }
-.at-pastille { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
-.at-pastille::before { content: ""; width: 10px; height: 10px; border-radius: var(--rayon-rond); background: currentColor; }
-.at-pastille--ok { color: var(--reussite); } .at-pastille--suivre { color: var(--attention); }
 .at-lien { color: var(--encre-bleue); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ───── Réglages du son (v1.65) : panneau + bouton « muet » ───── */

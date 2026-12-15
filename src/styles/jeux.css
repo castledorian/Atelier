@@ -47,12 +47,6 @@
 }
 
 /* Boutons secondaires du menu (ouvrent un écran au lieu de rallonger la page) */
-.tools {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: var(--sp);
-}
 .tool {
   display: flex;
   align-items: center;
@@ -77,33 +71,11 @@
   font-weight: 700;
   color: var(--color-ribbon);
 }
-@media (max-width: 560px) {
-  .tools {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 
 /* Menu : partie « jouer » sous le titre ; les outils passent en bas */
 .card-menu {
   display: flex;
   flex-direction: column;
-}
-.card-menu .menu-a {
-  display: contents;
-}
-.card-menu .tools {
-  order: 3;
-}
-.card-menu .menu-b {
-  order: 2;
-  margin-top: var(--sp);
-}
-.btn-play {
-  min-width: 200px;
-}
-
-.sub-body {
-  margin-top: var(--sp);
 }
 .howto-list {
   display: grid;
@@ -122,38 +94,8 @@
 }
 
 /* Fin de partie : une colonne sur téléphone, deux sur grand écran */
-.card-over {
-  max-width: 520px;
-}
-.over-b {
-  margin-top: var(--sp);
-}
-@media (min-width: 760px) {
-  .card-over {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 28px;
-    max-width: 860px;
-  }
-  .over-b {
-    margin-top: 0;
-    padding-left: 24px;
-    border-left: 1px solid rgba(27, 25, 21, 0.22);
-  }
-}
-.over-a {
-  position: relative;
-}
-.card-over .stamp {
-  top: 2px;
-  right: 0;
-  font-size: 14px;
-}
 
 /* Progrès : deux graphiques côte à côte quand il y a la place */
-.card-progress {
-  max-width: 620px;
-}
 .charts {
   display: grid;
   gap: 4px 18px;
@@ -189,12 +131,6 @@
   .card .title {
     font-size: clamp(32px, 12vh, 52px);
   }
-  .diff-desc {
-    min-height: 0;
-  }
-  .enter-hint {
-    display: none;
-  }
   .back-btn,
   .tool {
     min-height: 38px;
@@ -209,15 +145,6 @@
     column-gap: 24px;
     max-width: 820px;
     align-items: start;
-  }
-  .card-menu .menu-a {
-    display: block;
-  }
-  .card-menu .menu-b {
-    margin-top: 0;
-  }
-  .card-menu .tools {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -242,34 +169,10 @@
 .page .tagline {
   margin-top: 6px;
 }
-.games-levels {
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-}
 @media (max-width: 600px), (max-height: 700px) {
-  .gcard {
-    min-height: 0;
-    gap: 3px;
-    padding: 10px 12px 9px;
-  }
-  .gcard-name {
-    font-size: 22px;
-  }
-  .gcard-text {
-    font-size: 14px;
-  }
   .who {
     margin-top: 10px;
     padding: 9px 12px;
-  }
-}
-@media (max-height: 700px) {
-  .gcard-soon {
-    display: none;
-  }
-}
-@media (max-width: 600px) {
-  .gcard-go {
-    display: none;
   }
 }
 @media (max-height: 560px) and (min-width: 600px) {
@@ -286,17 +189,6 @@
   min-height: 44px;
   padding: 2px 10px 0;
   font-size: 14px;
-}
-@container (max-width: 520px) {
-  .tbl .row-actions {
-    white-space: normal;
-  }
-  .tbl .row-actions .link {
-    display: block;
-    margin: 0;
-    min-height: 32px;
-    text-align: left;
-  }
 }
 @media (max-height: 620px) {
   .dash-head .eyebrow {
@@ -342,23 +234,6 @@ html[data-text='xlarge'] .card .title {
 }
 
 /* Course à l'encre : 3 outils et 2 niveaux */
-.tools[data-n='3'] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-@media (max-width: 560px) {
-  .tools[data-n='3'] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .tools[data-n='3'] .tool {
-    font-size: 14px;
-    flex-direction: column;
-    gap: 2px;
-  }
-}
-.games-levels[data-n='2'],
-.games-levels[data-n='4'] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 
 /* Course : écrans courts (petits PC, téléphones) — rien ne dépasse, rien ne défile */
 @media (max-height: 660px) {
@@ -491,12 +366,6 @@ html[data-text='xlarge'] .card .title {
 }
 
 /* Tampons du cahier (Mémoire d'encre) */
-.gcard-stamps {
-  display: block;
-  font-size: 14px;
-  letter-spacing: 0.08em;
-  color: var(--color-ink);
-}
 
 @media print {
   .no-print {
@@ -512,8 +381,6 @@ html[data-text='xlarge'] .card .title {
 .sess-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; border: 2px solid var(--color-ink); background: rgba(255, 255, 255, 0.35); }
 .sess-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 260px; }
 .sess-title { font-size: 18px; line-height: 1.2; }
-.sess-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 8px 0; border-top: 1px solid rgba(27, 25, 21, 0.22); }
-.sess-runs { margin: 0; padding-left: 18px; font-size: 14px; }
 
 /* Lecture confortable : lettres plus espacées, interligne large, titres sans texture */
 html[data-comfort='on'] body {

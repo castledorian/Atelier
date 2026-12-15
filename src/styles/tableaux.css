@@ -107,9 +107,6 @@
 /* Tableau des élèves : lignes compactes à la souris (plus d'élèves visibles d'un coup).
    Au doigt, les cibles gardent leurs 44 px : la règle ne s'applique qu'aux pointeurs précis. */
 @media (pointer: fine) {
-  .tbl .row-actions .link {
-    min-height: 30px;
-  }
   .tbl tbody td {
     padding-top: 3px;
     padding-bottom: 2px;
@@ -133,12 +130,6 @@
 
 /* Petit écran : les actions de chaque élève restent visibles, collées à droite, pendant que le tableau glisse */
 @container (max-width: 620px) {
-  .tbl .row-actions {
-    position: sticky;
-    right: 0;
-    background: inherit;
-    box-shadow: -6px 0 6px -6px rgba(27, 25, 21, 0.5);
-  }
   .tbl tbody tr {
     background: var(--color-paper-hi);
   }

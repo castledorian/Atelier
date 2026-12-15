@@ -124,7 +124,6 @@
 .desk[data-theme='pro'] .u-stat,
 .desk[data-theme='pro'] .u-advice-item,
 .desk[data-theme='pro'] .u-lead,
-.desk[data-theme='pro'] .gcard,
 .desk[data-theme='pro'] .card,
 .desk[data-theme='pro'] .adm-kpis li,
 .desk[data-theme='pro'] .facts li,
@@ -218,87 +217,10 @@
 }
 
 /* En-tête posé sur le bois : texte clair */
-.desk-scene .hm-head {
-  padding: 0 clamp(2px, 1vw, 8px);
-}
-.desk-scene .hm-brand .eyebrow {
-  color: #ecc99a;
-}
-.desk-scene .hm-brand .title {
-  color: #f8f1de;
-  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-}
-.desk-scene .hm-logo {
-  border: 0;
-  border-radius: 12px;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
-}
-.desk-scene .acct-who,
-.desk-scene .acct-sub,
-.desk-scene .acct-link {
-  color: #f6efdc;
-}
-.desk-scene .acct-link {
-  opacity: 0.92;
-}
-.desk-scene .acct-btn {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid rgba(246, 239, 220, 0.5);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #f8f1de;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  text-transform: none;
-}
-.desk-scene .acct-btn:hover {
-  border-color: #f8f1de;
-  background: rgba(255, 255, 255, 0.16);
-}
 
 /* Le sous-main */
-.hm-pad {
-  margin-top: clamp(14px, 2.6vw, 26px);
-  padding: clamp(16px, 3vw, 34px);
-  border-radius: 20px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 120px),
-    #f1ebdc;
-  box-shadow:
-    0 28px 50px -18px rgba(0, 0, 0, 0.7),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.6);
-  color: var(--color-ink);
-}
-.hm-pad .hm-bar {
-  margin-top: 0;
-}
-.hm-ask {
-  margin: 14px 0 0;
-  font-size: 16px;
-  line-height: 1.4;
-}
 
 /* Téléphone en portrait : l'en-tête passe sur deux lignes (marque, puis connexion) au lieu de se chevaucher */
-@media (max-width: 560px) {
-  .desk-scene .hm-head {
-    flex-wrap: wrap;
-  }
-  .desk-scene .hm-head .acct,
-  .desk-scene .hm-head .acct-in {
-    flex: 1 1 100%;
-    margin-left: 0;
-    align-items: flex-start;
-    text-align: left;
-  }
-  .desk-scene .hm-brand .title {
-    font-size: clamp(30px, 10vw, 44px);
-  }
-}
 
 /* La grotte et la goutte restent dans l'univers du jeu, avec leur propre style de cahier */
 .desk[data-theme='pro'] .lair {
@@ -313,19 +235,6 @@
 @media (max-height: 520px) {
   .scene {
     padding-top: 10px;
-  }
-  .desk-scene .hm-brand .eyebrow {
-    display: none;
-  }
-  .desk-scene .hm-brand .title {
-    font-size: 30px;
-  }
-  .hm-pad {
-    margin-top: 10px;
-    padding: 12px 16px;
-  }
-  .nb-grid {
-    gap: 16px 14px;
   }
 }
 
@@ -418,13 +327,11 @@
 
 /* Cibles tactiles : le « i » reste petit à l'œil, mais la zone qui répond au doigt fait 44 px */
 .desk[data-theme='pro'] .info-btn,
-.desk[data-theme='pro'] .tip-i,
-.desk .nb-item .info-btn {
+.desk[data-theme='pro'] .tip-i {
   position: relative;
 }
 .desk[data-theme='pro'] .info-btn::after,
-.desk[data-theme='pro'] .tip-i::after,
-.desk .nb-item .info-btn::after {
+.desk[data-theme='pro'] .tip-i::after {
   content: '';
   position: absolute;
   inset: -9px;

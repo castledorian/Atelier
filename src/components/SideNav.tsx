@@ -16,6 +16,8 @@ export interface NavItem {
   current?: boolean;
   /** pastille de nombre (séances à faire) */
   badge?: number | null;
+  /** libellé abrégé pour la barre du bas (téléphone) */
+  court?: string;
   /** présent dans la barre du bas sur téléphone (cinq au plus) */
   phone?: boolean;
 }
@@ -71,6 +73,11 @@ export const ICONS = {
       <path d="M11 11l9-8M16 6l3 3M14 8l2 2" />
     </Ico>
   ),
+  admin: (
+    <Ico>
+      <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6ZM9 12l2 2 4-4" />
+    </Ico>
+  ),
   son: (
     <Ico>
       <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5ZM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
@@ -101,7 +108,18 @@ export default function SideNav({ items, logo }: { items: NavItem[]; logo: strin
           <li key={it.id} data-phone={it.phone ? 'yes' : 'no'}>
             <button type="button" className="ac-nav__lien" aria-current={it.current ? 'page' : undefined} onClick={it.onClick}>
               <span className="ac-nav__ico">{it.icon}</span>
-              <span className="ac-nav__txt">{it.label}</span>
+              <span className="ac-nav__txt">
+                {it.court ? (
+                  <>
+                    <span className="ac-long">{it.label}</span>
+                    <span className="ac-court" aria-hidden="true">
+                      {it.court}
+                    </span>
+                  </>
+                ) : (
+                  it.label
+                )}
+              </span>
               {it.badge ? (
                 <span className="ac-nav__badge" aria-label={`${it.badge} à faire`}>
                   {it.badge}

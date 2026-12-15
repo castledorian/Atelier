@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.68',
+    date: '15 décembre 2026',
+    iso: '2026-12-15',
+    title: 'Nouveau logo et espace Administration',
+    changes: [
+      { kind: 'new', text: 'Nouveau logo : un « A » ivoire sur fond marine, avec sa goutte d’encre dorée. Il se retrouve dans l’onglet du navigateur et sur l’écran d’accueil du téléphone ou de la tablette.' },
+      { kind: 'fix', text: 'L’espace Administration est de nouveau accessible depuis l’accueil, sur ordinateur comme sur téléphone (bouton dans l’en-tête et entrée « Admin » de la barre du bas).' },
+      { kind: 'better', text: 'Environ 1 300 lignes de styles devenus inutiles ont été supprimées : le site est un peu plus léger.' },
+    ],
+  },
+  {
     version: '1.67',
     date: '15 décembre 2026',
     iso: '2026-12-15',

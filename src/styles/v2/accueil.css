@@ -891,3 +891,10 @@ button.ac-goutte .at-goutte__nom {
     transform: none;
   }
 }
+
+/* Libellé abrégé dans la barre du bas : le long reste lu par les lecteurs d'écran */
+.ac-court { display: none; }
+@media (max-width: 819px) {
+  .ac-court { display: inline; }
+  .ac-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

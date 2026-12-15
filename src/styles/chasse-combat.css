@@ -13,15 +13,6 @@
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
-.en-idle .en-body {
-  animation: en-breathe 2.6s ease-in-out infinite;
-}
-.en-dead .en-body {
-  animation: en-splat 0.55s ease-in forwards;
-}
-.en-attack .en-body {
-  animation: en-breathe 0.9s ease-in-out infinite;
-}
 
 @keyframes en-breathe {
   50% {
@@ -38,10 +29,6 @@
 @media (prefers-reduced-motion: reduce) {
   .en-body {
     animation: none !important;
-  }
-  .en-dead .en-body {
-    transform: scale(1.25, 0.04);
-    opacity: 0;
   }
 }
 
@@ -88,14 +75,6 @@
 }
 
 /* ennemis vivants : ils flottent, clignent, regardent autour d'eux et dégoulinent */
-.en-idle,
-.en-angry {
-  animation: en-float 3.1s ease-in-out infinite;
-  animation-delay: var(--d, 0s);
-}
-.en-angry {
-  animation-duration: 1.6s;
-}
 .en-eye {
   transform-box: fill-box;
   transform-origin: center;
@@ -159,14 +138,8 @@
     transform: translateY(30px) scale(0.8);
   }
 }
-.en-dead .en-eye,
-.en-dead .en-look {
-  animation: none;
-}
 @media (prefers-reduced-motion: reduce) {
-  .en-idle,
-.en-angry,
-.en-eye,
+  .en-eye,
 .en-look,
 .en-drip {
     animation: none !important;
@@ -180,19 +153,6 @@
     display: flex;
     flex-direction: column;
     box-shadow: none;
-  }
-  .sp-card .sp-play {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-  }
-  .sp-card .sp-arena {
-    flex: 1 1 auto;
-    justify-content: space-evenly;
-  }
-  .sp-card .sp-battle {
-    flex: 1 1 auto;
-    align-items: center;
   }
   .page:has(.sp-card) {
     padding-bottom: max(14px, env(safe-area-inset-bottom));
@@ -246,11 +206,6 @@
   100% {
     transform: translate(0, 0);
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  
-  
 }
 
 /* ───────── Proportions du combat : une seule unité (--u) règle le canon, les ennemis et les plaques ─────────
