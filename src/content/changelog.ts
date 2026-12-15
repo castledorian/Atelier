@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.61',
+    date: '15 décembre 2026',
+    iso: '2026-12-15',
+    title: 'Un nouvel accueil',
+    changes: [
+      { kind: 'better', text: 'L’accueil est plus clair : tes cahiers au centre, ta goutte et la grotte à côté.' },
+      { kind: 'new', text: 'Un bouton « Reprendre » ramène à la séance de ta classe ou au dernier jeu joué.' },
+      { kind: 'better', text: 'Un texte plus facile à lire, avec une police faite pour apprendre à lire.' },
+    ],
+  },
+  {
     version: '1.60',
     date: '15 décembre 2026',
     iso: '2026-12-15',

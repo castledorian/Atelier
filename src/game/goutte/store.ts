@@ -1,4 +1,4 @@
-import { ITEMS, cleanCounters, cleanLook, defaultLook, emptyCounters, gainBetween, mergeCounters, progressOf, treatsEarned, unlocked, wearable } from './rules';
+import { GAME_IDS, ITEMS, cleanCounters, cleanLook, defaultLook, emptyCounters, gainBetween, mergeCounters, progressOf, treatsEarned, unlocked, wearable } from './rules';
 import type { Counters, Gain, GameId, Look, Progress } from './rules';
 import { FOODS, foodAt, seedOf, tastedIds } from './foods';
 import type { Food } from './foods';
@@ -134,6 +134,24 @@ export function currentView(seed = 0): GoutteView {
   return { counters, look, fed, progress, treatsLeft: Math.max(0, treatsEarned(counters) - fed), sat, joy, mood: liveMood(sat, joy, counters.last, now), seed: fs };
 }
 
+/**
+ * Le dernier jeu vraiment joué (partie comptée, donc d'au moins 20 secondes), par élève : il sert seulement
+ * au bouton « Reprendre » de l'accueil. Rien n'est inventé : sans partie comptée, il n'y a pas de reprise.
+ */
+export interface LastGame {
+  game: GameId;
+  at: number;
+}
+const lastKey = () => `atelier.last.v1:${owner}`;
+
+export function loadLastGame(): LastGame | null {
+  const v = read<Partial<LastGame>>(lastKey());
+  if (!v || typeof v !== 'object') return null;
+  if (typeof v.game !== 'string' || !(GAME_IDS as readonly string[]).includes(v.game)) return null;
+  if (typeof v.at !== 'number' || !Number.isFinite(v.at) || v.at <= 0) return null;
+  return { game: v.game as GameId, at: v.at };
+}
+
 const parisDay = (t: number) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
 
 /**
@@ -162,6 +180,7 @@ export function noteGame(game: GameId, board: string, score: number, seconds?: n
   // une partie rend la goutte heureuse (même perdue : c'est l'effort qui compte)
   l.joy = bump(l.joy, 15, JOY_HOURS, now);
   write(key(), l);
+  write(lastKey(), { game, at: now } satisfies LastGame);
   const after = currentView();
   const gain = gainBetween(before.progress, after.progress);
   try {

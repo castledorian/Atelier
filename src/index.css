@@ -1,28 +1,37 @@
+/* Ordre des couches : les anciennes feuilles (« ancien ») gardent leur priorité sur les utilitaires Tailwind,
+   comme avant ; le nouveau système (v2 : jetons, composants, pages) passe au-dessus sans dépendre de l'ordre des imports.
+   Migration progressive : une page passée en v2 n'utilise plus les classes anciennes ; elles seront retirées en phase F. */
+@layer theme, base, components, utilities, ancien, composants, pages;
 @import "tailwindcss";
 
 /* Feuilles du site, dans l’ordre de la cascade (ne pas réordonner : une règle plus bas l’emporte à égalité). */
-@import "./styles/base.css"; /* Socle : page, bureau, écrans, clavier tactile, animations, accessibilité */
-@import "./styles/pages.css"; /* Pages hors jeu : accueil, connexion, espace enseignant */
-@import "./styles/jeux.css"; /* Écrans des jeux : tout tient dans l’écran, sans faire défiler */
-@import "./styles/extraits.css"; /* Bouton « i » et fenêtres d’extraits animés de l’accueil */
-@import "./styles/chasse-combat.css"; /* Chasse aux fautes : combat, HUD, cibles tactiles, canon, proportions */
-@import "./styles/admin.css"; /* Espace administrateur */
-@import "./styles/paysage.css"; /* Téléphone en paysage : message « tourne ton téléphone » */
-@import "./styles/infos.css"; /* Pages d’information : pied de page, nouveautés, à propos, crédits, contact */
-@import "./styles/chasse-ecran.css"; /* Chasse aux fautes : l’écran de jeu (scène, feuille, réponses) */
-@import "./styles/tableaux.css"; /* Espaces enseignant et administration : tableaux et lecture en diagonale */
-@import "./styles/grotte.css"; /* La grotte et le Boss de l’encre */
-@import "./styles/observation.css"; /* Mode observation (administrateur, lecture seule) */
-@import "./styles/facteur.css"; /* Le facteur (CP) */
-@import "./styles/pliage.css"; /* Pliage : feuille qui se plie, tache d'encre, figure à compléter */
-@import "./styles/creature.css"; /* La créature de la grotte (InkBoss) */
-@import "./styles/monster.css"; /* Le monstre animé et le carrousel des formes */
-@import "./styles/goutte.css"; /* La goutte de l’élève */
-@import "./styles/accueil.css"; /* Accueil : en-tête, grille des jeux (portrait et paysage), cartes aérées */
-@import "./styles/ui.css"; /* Pièces des pages de données : fiche élève, conseils, bulles « i », impression */
-@import "./styles/cahier.css"; /* Les cahiers de l'accueil (étagère) et l'animation d'ouverture */
-@import "./styles/pro.css"; /* Habillage « pro » (accueil, enseignant, administration, informations) : en dernier, il l'emporte à égalité */
-@import "./styles/refonte.css"; /* Refonte v1.60 : réglure Seyès, fiches bristol, cahiers à plat sur téléphone (tout en dernier) */
+@import "./styles/base.css" layer(ancien); /* Socle : page, bureau, écrans, clavier tactile, animations, accessibilité */
+@import "./styles/pages.css" layer(ancien); /* Pages hors jeu : accueil, connexion, espace enseignant */
+@import "./styles/jeux.css" layer(ancien); /* Écrans des jeux : tout tient dans l’écran, sans faire défiler */
+@import "./styles/extraits.css" layer(ancien); /* Bouton « i » et fenêtres d’extraits animés de l’accueil */
+@import "./styles/chasse-combat.css" layer(ancien); /* Chasse aux fautes : combat, HUD, cibles tactiles, canon, proportions */
+@import "./styles/admin.css" layer(ancien); /* Espace administrateur */
+@import "./styles/paysage.css" layer(ancien); /* Téléphone en paysage : message « tourne ton téléphone » */
+@import "./styles/infos.css" layer(ancien); /* Pages d’information : pied de page, nouveautés, à propos, crédits, contact */
+@import "./styles/chasse-ecran.css" layer(ancien); /* Chasse aux fautes : l’écran de jeu (scène, feuille, réponses) */
+@import "./styles/tableaux.css" layer(ancien); /* Espaces enseignant et administration : tableaux et lecture en diagonale */
+@import "./styles/grotte.css" layer(ancien); /* La grotte et le Boss de l’encre */
+@import "./styles/observation.css" layer(ancien); /* Mode observation (administrateur, lecture seule) */
+@import "./styles/facteur.css" layer(ancien); /* Le facteur (CP) */
+@import "./styles/pliage.css" layer(ancien); /* Pliage : feuille qui se plie, tache d'encre, figure à compléter */
+@import "./styles/creature.css" layer(ancien); /* La créature de la grotte (InkBoss) */
+@import "./styles/monster.css" layer(ancien); /* Le monstre animé et le carrousel des formes */
+@import "./styles/goutte.css" layer(ancien); /* La goutte de l’élève */
+@import "./styles/accueil.css" layer(ancien); /* Accueil : en-tête, grille des jeux (portrait et paysage), cartes aérées */
+@import "./styles/ui.css" layer(ancien); /* Pièces des pages de données : fiche élève, conseils, bulles « i », impression */
+@import "./styles/cahier.css" layer(ancien); /* Les cahiers de l'accueil (étagère) et l'animation d'ouverture */
+@import "./styles/pro.css" layer(ancien); /* Habillage « pro » (accueil, enseignant, administration, informations) : en dernier, il l'emporte à égalité */
+@import "./styles/refonte.css" layer(ancien); /* Refonte v1.60 : réglure Seyès, fiches bristol, cahiers à plat sur téléphone */
+
+/* Système de design v2 (phase A) */
+@import "./styles/v2/tokens.css" layer(composants);
+@import "./styles/v2/composants.css" layer(composants);
+@import "./styles/v2/accueil.css" layer(pages); /* Accueil élève (phase B) */
 
 @font-face {
   font-family: "Special Elite";

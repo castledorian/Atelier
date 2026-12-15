@@ -1,10 +1,12 @@
+import type { CSSProperties } from 'react';
 import { GoutteArt } from './GoutteArt';
 import { useGoutte } from './useGoutte';
-import { levelProgress, stageOf, xpOf } from '../game/goutte/rules';
+import { STAGES, levelProgress, stageOf, xpOf } from '../game/goutte/rules';
 
 /**
- * Le coin de la goutte sur l'accueil, juste à côté de la porte de la grotte : elle garde l'entrée.
- * Cadre de taille fixe : ni le texte ni l'humeur ne le font grandir ou bouger (une seule ligne d'état, coupée si trop longue).
+ * La carte de la goutte sur l'accueil (composant « Goutte » du système de design) : le vrai dessin, son nom,
+ * son stade et son niveau, la jauge d'expérience (en or : c'est une récompense) et une ligne d'état.
+ * Toute la carte ouvre « Ma goutte ». Elle respire au repos, sauf si l'appareil demande moins d'animations.
  */
 export default function GoutteNook({ token, onOpen }: { token: string | null; onOpen: () => void }) {
   const { view } = useGoutte(token, false);
@@ -13,24 +15,28 @@ export default function GoutteNook({ token, onOpen }: { token: string | null; on
   const { mood, treatsLeft } = view;
   const state =
     mood === 'sleep'
-      ? 'Elle dort'
+      ? 'Elle dort : joue pour la réveiller.'
       : mood === 'hungry'
         ? 'Elle a faim !'
         : treatsLeft > 0
-          ? `${treatsLeft > 99 ? '99+' : treatsLeft} friandise${treatsLeft > 1 ? 's' : ''}`
+          ? `${treatsLeft > 99 ? '99+' : treatsLeft} friandise${treatsLeft > 1 ? 's' : ''} à lui donner`
           : 'En pleine forme';
+  const pct = Math.round(lp.fill * 100);
   return (
-    <button type="button" className="nook" onClick={onOpen} aria-label={`Ma goutte, niveau ${lp.level} : ${state}. Ouvrir.`}>
-      <span className="nook-art" aria-hidden="true">
-        <GoutteArt look={view.look} stage={stage} mood={mood} />
+    <button type="button" className="at-fiche at-goutte at-respire ac-goutte" onClick={onOpen} aria-label={`Ma goutte ${view.look.name}, niveau ${lp.level} : ${state}. Ouvrir.`}>
+      <span className="at-goutte__art" aria-hidden="true">
+        <GoutteArt look={view.look} stage={stage} mood={mood} size={96} />
       </span>
-      <span className="nook-txt" aria-hidden="true">
-        <span className="nook-name">Ma goutte</span>
-        <span className="nook-lv">Niveau {lp.level}</span>
-        <span className="nook-xp">
-          <i style={{ width: `${Math.round(lp.fill * 100)}%` }} />
+      <span className="ac-goutte__txt" aria-hidden="true">
+        <span className="at-etiquette">Ma goutte</span>
+        <span className="at-goutte__nom">{view.look.name}</span>
+        <span className="at-goutte__stade">
+          {STAGES[stage].name} · niveau {lp.level}
         </span>
-        <span className="nook-state" data-alert={mood === 'hungry' ? 'yes' : 'no'}>
+        <span className="at-jauge" style={{ '--rempli': `${pct}%` } as CSSProperties}>
+          <i />
+        </span>
+        <span className="at-goutte__suite" data-alert={mood === 'hungry' ? 'yes' : 'no'}>
           {state}
         </span>
       </span>

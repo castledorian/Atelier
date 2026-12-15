@@ -1,0 +1,95 @@
+/* Atelier — jetons du système de design (copie de l’artefact « Atelier — système de design »).
+   Une seule source de valeurs pour tout le site : les composants v2 n’écrivent aucune couleur, taille ou ombre en dur.
+   Thèmes : `eleve` par défaut ; `enseignant` (papier uni, sans réglure) via data-ds="enseignant". */
+:root, [data-ds="eleve"] {
+  --bureau: #3b2a1d;
+  --papier: #f6efdf;
+  --papier-clair: #fffbf1;
+  --papier-voile: #efe5cf;
+  --encre: #1b1915;
+  --encre-douce: #5d564a;
+  --encre-pale: #6a6255;
+  --trait: #d9cfba;
+  --trait-fort: #8a7f6a;
+  --ruban: #b02a18;
+  --ruban-fonce: #8c2112;
+  --sur-accent: #ffffff;
+  --encre-bleue: #26407c;
+  --seyes: #4668be17;
+  --seyes-fort: #4668be2b;
+  --marge: #c43428a6;
+  --or: #c8961e;
+  --or-encre: #7a5a10;
+  --reussite: #2e6b45;
+  --attention: #9a4a12;
+  --jeu-frappe: #2b3f63;
+  --jeu-frappe-encre: #2b3f63;
+  --jeu-frappe-voile: #e6e4e0;
+  --jeu-course: #9b2f27;
+  --jeu-course-encre: #9b2f27;
+  --jeu-course-voile: #f3e3d9;
+  --jeu-chasse: #3c6b4f;
+  --jeu-chasse-encre: #376148;
+  --jeu-chasse-voile: #e8eade;
+  --jeu-orbite: #5b4a7a;
+  --jeu-orbite-encre: #5b4a7a;
+  --jeu-orbite-voile: #ebe6e3;
+  --jeu-memoire: #2f6a73;
+  --jeu-memoire-encre: #2b6069;
+  --jeu-memoire-voile: #e6eae2;
+  --jeu-pliage: #b35a2b;
+  --jeu-pliage-encre: #884421;
+  --jeu-pliage-voile: #f6e8d9;
+  --jeu-carte: #46606e;
+  --jeu-carte-encre: #445d6b;
+  --jeu-carte-voile: #e9e8e1;
+  --jeu-facteur: #b8892b;
+  --jeu-facteur-encre: #70541a;
+  --jeu-facteur-voile: #f6edd9;
+  --ombre-feuille: 0 1px 0 rgba(27,25,21,0.06), 0 10px 24px -14px rgba(27,25,21,0.45);
+  --ombre-cahier: 0 1px 1px rgba(27,25,21,0.18), 0 6px 14px -6px rgba(27,25,21,0.40);
+  --ombre-levee: 0 2px 2px rgba(27,25,21,0.16), 0 14px 24px -10px rgba(27,25,21,0.45);
+}
+[data-ds="enseignant"] {
+  --bureau: #2e2a26;
+  --papier: #f8f3e7;
+  --papier-clair: #fffdf8;
+  --papier-voile: #f0eadc;
+  --seyes: #00000000;
+  --seyes-fort: #00000000;
+}
+:root {
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-5: 24px;
+  --esp-6: 32px;
+  --esp-7: 48px;
+  --esp-8: 64px;
+  --rayon-papier: 3px;
+  --rayon-controle: 8px;
+  --rayon-rond: 999px;
+  --duree-courte: 120ms;
+  --duree-moyenne: 240ms;
+  --duree-goutte: 3200ms;
+  --font-titre: "Special Elite", "Courier New", monospace;
+  --font-texte: Andika, "Segoe UI", system-ui, sans-serif;
+  --font-machine: "Courier Prime", "Courier New", monospace;
+}
+
+
+@font-face {
+  font-family: "Andika";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Andika";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../../node_modules/@fontsource/andika/files/andika-latin-700-normal.woff2") format("woff2");
+}

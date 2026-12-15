@@ -1,0 +1,599 @@
+/* Accueil élève (phase B) : mise en page seulement. Les pièces (cahier, reprise, goutte, boutons) viennent de composants.css,
+   toutes les valeurs de tokens.css. Classes `ac-*` : aucune ancienne feuille ne les connaît.
+   Trois tailles : téléphone (< 560 px : cahiers à plat), tablette (560–1099 px : reprise en haut, compagnon en bas),
+   ordinateur (≥ 1100 px : cahiers au centre, colonne à droite pour la reprise, la goutte et la grotte). */
+
+.desk-scene .scene-in {
+  max-width: 1240px;
+}
+
+/* ─── En-tête posé sur le bureau ─── */
+.ac-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3) var(--esp-4);
+  flex-wrap: wrap;
+  padding: 0 var(--esp-2) var(--esp-5);
+  font-family: var(--font-texte);
+}
+.ac-marque {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+}
+.ac-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--rayon-controle);
+  box-shadow: var(--ombre-cahier);
+}
+.ac-nom {
+  margin: 0;
+  font: 400 38px/1 var(--font-titre);
+  color: var(--papier);
+}
+.ac-compte {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  flex-wrap: wrap;
+}
+.ac-qui {
+  margin: 0 var(--esp-2) 0 0;
+  display: grid;
+  text-align: right;
+  color: var(--papier);
+  font-size: 17px;
+  line-height: 22px;
+}
+.ac-qui span {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--papier-voile);
+}
+.ac-tete .at-btn--discret {
+  color: var(--papier);
+}
+.ac-tete .at-btn--discret:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ─── La feuille ─── */
+.ac-feuille {
+  --ac-marge: var(--esp-8);
+  padding: var(--esp-6) var(--esp-6) var(--esp-4) calc(var(--ac-marge) + var(--esp-6));
+  font-family: var(--font-texte);
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--encre);
+}
+.ac-feuille::before {
+  left: var(--ac-marge);
+}
+.ac-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3) var(--esp-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--esp-5);
+}
+.ac-titre {
+  margin: 0;
+  font: 400 30px/36px var(--font-titre);
+}
+.ac-outils {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  flex-wrap: wrap;
+}
+.ac-compteur {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: var(--rayon-rond);
+  background: var(--ruban);
+  color: var(--sur-accent);
+  font-size: 14px;
+  line-height: 1;
+}
+.ac-note {
+  margin: var(--esp-3) 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--encre-douce);
+}
+.ac-sous-titre {
+  margin: 0 0 var(--esp-3);
+  font: 700 20px/28px var(--font-texte);
+}
+
+/* ─── Niveau (CP à CM2) ─── */
+.ac-niveau {
+  position: relative;
+}
+.ac-niveau__resume {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 48px;
+  padding: 0 var(--esp-4);
+  border: 2px solid var(--trait-fort);
+  border-radius: var(--rayon-controle);
+  background: var(--papier-clair);
+  font: 700 17px/20px var(--font-texte);
+  cursor: pointer;
+  user-select: none;
+}
+.ac-niveau__resume::-webkit-details-marker {
+  display: none;
+}
+.ac-niveau__resume::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 2px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.ac-niveau[open] .ac-niveau__resume::after {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+.ac-niveau__resume:hover {
+  background: var(--papier-voile);
+}
+.ac-niveau__val {
+  font: 400 20px/20px var(--font-titre);
+}
+.ac-niveau__note {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--encre-douce);
+}
+.ac-niveau[data-inline='no'] .ac-niveau__panneau {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--esp-2));
+  z-index: 20;
+  width: max-content;
+  max-width: calc(100vw - 48px);
+  padding: var(--esp-3);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-controle);
+  background: var(--papier-clair);
+  box-shadow: var(--ombre-levee);
+}
+.ac-niveau__choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ac-niveau__b {
+  min-width: 64px;
+  min-height: 48px;
+  padding: 0 var(--esp-3);
+  border: 2px solid var(--trait-fort);
+  border-radius: var(--rayon-controle);
+  background: var(--papier-clair);
+  color: var(--encre);
+  font: 700 17px/20px var(--font-texte);
+  cursor: pointer;
+  transition: background-color var(--duree-courte);
+}
+.ac-niveau__b:hover {
+  background: var(--papier-voile);
+}
+.ac-niveau__b[aria-checked='true'] {
+  background: var(--encre);
+  border-color: var(--encre);
+  color: var(--papier-clair);
+}
+.ac-niveau__point {
+  margin-left: 4px;
+  color: var(--ruban);
+}
+.ac-niveau__b[aria-checked='true'] .ac-niveau__point {
+  color: var(--papier-clair);
+}
+.ac-niveau__retour {
+  display: block;
+  margin-top: var(--esp-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 400 15px/22px var(--font-texte);
+  cursor: pointer;
+}
+/* Sans niveau (ou classe mixte à choisir) : les cinq niveaux en grand, sans volet */
+.ac-niveau[data-inline='yes'] .ac-niveau__resume {
+  display: none;
+}
+.ac-niveau[data-inline='yes'] .ac-niveau__b {
+  min-width: 96px;
+  min-height: 64px;
+  font: 400 24px/24px var(--font-titre);
+}
+.ac-choix-niveau {
+  margin-bottom: var(--esp-6);
+}
+
+/* ─── Zones : jeux, reprise, compagnon ─── */
+.ac-corps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'reprise' 'jeux' 'compagnon';
+  gap: var(--esp-5);
+  margin-bottom: var(--esp-6);
+}
+.ac-zone-reprise {
+  grid-area: reprise;
+}
+.ac-zone-jeux {
+  grid-area: jeux;
+  min-width: 0;
+}
+.ac-zone-compagnon {
+  grid-area: compagnon;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--esp-4);
+  align-content: start;
+}
+.ac-reprise {
+  max-width: none;
+}
+@media (min-width: 1100px) {
+  .ac-corps[data-side='yes'] {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-areas: 'jeux reprise' 'jeux compagnon';
+    grid-template-rows: auto 1fr;
+    column-gap: var(--esp-6);
+    align-items: start;
+  }
+  .ac-zone-compagnon {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ─── Les cahiers ─── */
+.ac-cahiers {
+  --cahier-l: 160px;
+  list-style: none;
+  margin: 0;
+  padding: var(--esp-2) 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--cahier-l), 1fr));
+  gap: var(--esp-6) var(--esp-5);
+}
+.ac-cahier {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+.ac-cahier .at-cahier {
+  width: 100%;
+  max-width: 196px;
+}
+.ac-cahier .at-cahier__matiere {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ac-cahier .at-beta {
+  transform: none;
+}
+.ac-cahier__phrase {
+  display: none;
+}
+.ac-cahier .info-btn {
+  position: absolute;
+  top: -10px;
+  right: max(0px, calc(50% - 98px - 8px));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-rond);
+  background: var(--papier-clair);
+  color: var(--encre);
+  font: italic 700 16px/1 var(--font-texte);
+  box-shadow: var(--ombre-cahier);
+  cursor: pointer;
+}
+.ac-cahier .info-btn:hover {
+  background: var(--encre);
+  color: var(--papier-clair);
+}
+.ac-cahier .info-btn:focus-visible {
+  outline: 3px solid var(--encre-bleue);
+  outline-offset: 2px;
+}
+.ac-tampons {
+  position: absolute;
+  left: 24px;
+  bottom: 14px;
+  display: flex;
+  gap: 4px;
+}
+.ac-tampons i {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--rayon-rond);
+  background: rgba(255, 255, 255, 0.28);
+}
+.ac-tampons i[data-on='yes'] {
+  background: var(--or);
+}
+/* La phrase du jeu en bulle, au survol ou au clavier (la souris seulement : sur écran tactile, le « i » suffit) */
+.ac-bulle {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + var(--esp-2));
+  z-index: 5;
+  width: 220px;
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--rayon-controle);
+  background: var(--encre);
+  color: var(--papier-clair);
+  font-size: 15px;
+  line-height: 20px;
+  box-shadow: var(--ombre-levee);
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--duree-moyenne);
+}
+@media (hover: hover) {
+  .ac-cahier:hover .ac-bulle,
+  .at-cahier:focus-visible ~ .ac-bulle {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* Sans niveau : la liste des jeux, chacun avec le dos de son cahier */
+.ac-apercu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--esp-4) var(--esp-5);
+}
+.ac-apercu li {
+  display: flex;
+  gap: var(--esp-3);
+}
+.ac-apercu__dos {
+  flex: none;
+  width: 10px;
+  border-radius: 2px;
+  background: var(--jeu);
+}
+.ac-apercu__txt {
+  display: grid;
+  gap: 2px;
+}
+.ac-apercu strong {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  font: 400 20px/24px var(--font-titre);
+}
+.ac-apercu__txt > span:last-child {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--encre-douce);
+}
+
+/* ─── Compagnon : la goutte et la grotte ─── */
+.ac-goutte {
+  width: 100%;
+  grid-template-columns: 88px minmax(0, 1fr);
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--encre);
+  cursor: pointer;
+  transition: box-shadow var(--duree-courte);
+}
+button.ac-goutte:hover {
+  box-shadow: var(--ombre-levee);
+}
+.ac-goutte__txt {
+  display: grid;
+  min-width: 0;
+}
+.ac-goutte .at-goutte__nom,
+.ac-goutte .at-goutte__stade,
+.ac-goutte .at-goutte__suite {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ac-goutte .at-goutte__nom {
+  margin: 2px 0 0;
+}
+button.ac-goutte .at-goutte__nom {
+  white-space: nowrap;
+}
+.ac-goutte .at-goutte__suite[data-alert='yes'] {
+  color: var(--attention);
+  font-weight: 700;
+}
+.ac-goutte--invite {
+  padding: var(--esp-4);
+  border: 2px dashed var(--trait-fort);
+  border-radius: var(--rayon-papier);
+  background: transparent;
+  cursor: default;
+}
+.ac-goutte__code {
+  justify-self: start;
+  margin-top: var(--esp-1);
+}
+.ac-grotte {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 24px;
+  gap: var(--esp-3);
+  align-items: center;
+  width: 100%;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--encre);
+  cursor: pointer;
+  transition: box-shadow var(--duree-courte);
+}
+.ac-grotte:hover {
+  box-shadow: var(--ombre-levee);
+}
+.ac-grotte__trou {
+  width: 56px;
+  height: 56px;
+}
+.ac-grotte__txt {
+  display: grid;
+  min-width: 0;
+}
+.ac-grotte__nom {
+  font: 400 20px/24px var(--font-titre);
+}
+.ac-grotte__phrase {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--encre-douce);
+}
+.ac-grotte__fleche svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  color: var(--encre-douce);
+}
+.ac-installer {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  margin-bottom: var(--esp-5);
+}
+
+/* Focus : le même anneau que les composants */
+.ac-goutte:focus-visible,
+.ac-grotte:focus-visible,
+.ac-niveau__b:focus-visible,
+.ac-niveau__resume:focus-visible,
+.ac-niveau__retour:focus-visible {
+  outline: 3px solid var(--encre-bleue);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--papier-clair);
+}
+
+/* ─── Tablette ─── */
+@media (max-width: 1099px) {
+  .ac-cahiers {
+    --cahier-l: 150px;
+  }
+  .ac-feuille {
+    --ac-marge: var(--esp-6);
+    padding: var(--esp-5) var(--esp-5) var(--esp-4) calc(var(--ac-marge) + var(--esp-5));
+  }
+}
+
+/* ─── Téléphone : cahiers à plat, l'un sous l'autre, avec la phrase du jeu ─── */
+@media (max-width: 559px) {
+  .ac-tete {
+    padding-bottom: var(--esp-4);
+  }
+  .ac-nom {
+    font-size: 32px;
+  }
+  .ac-compte {
+    width: 100%;
+  }
+  .ac-qui {
+    text-align: left;
+    flex: 1;
+  }
+  .ac-feuille {
+    --ac-marge: var(--esp-4);
+    padding: var(--esp-4) var(--esp-3) var(--esp-3) calc(var(--ac-marge) + var(--esp-4));
+  }
+  .ac-niveau__note {
+    display: none;
+  }
+  .ac-outils .at-btn,
+  .ac-niveau__resume {
+    padding: 0 var(--esp-3);
+  }
+  .ac-titre {
+    font-size: 26px;
+    line-height: 32px;
+  }
+  .ac-niveau[data-inline='yes'] .ac-niveau__b {
+    min-width: 0;
+    flex: 1 1 56px;
+    font-size: 20px;
+  }
+  .ac-cahiers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--esp-3);
+    padding-top: 0;
+  }
+  .ac-cahier .at-cahier {
+    max-width: none;
+    aspect-ratio: auto;
+    min-height: 92px;
+    transform: none;
+  }
+  .ac-cahier .at-cahier__etiquette {
+    display: block;
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    margin: 10px 52px 10px 24px;
+  }
+  .ac-cahier .at-cahier__nom {
+    font-size: 20px;
+  }
+  .ac-cahier__phrase {
+    display: block;
+    margin-top: 2px;
+    font: 400 15px/20px var(--font-texte);
+    color: var(--encre-douce);
+  }
+  .ac-cahier .info-btn {
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+  }
+  .ac-tampons {
+    left: auto;
+    right: 56px;
+    bottom: 6px;
+  }
+  .ac-bulle {
+    display: none;
+  }
+  .ac-goutte {
+    grid-template-columns: 80px minmax(0, 1fr);
+  }
+}
+@media (min-width: 1100px) {
+  .ac-corps[data-side='yes'][data-reprise='no'] {
+    grid-template-areas: 'jeux compagnon';
+    grid-template-rows: auto;
+  }
+}

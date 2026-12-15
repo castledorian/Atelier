@@ -41,23 +41,23 @@ export default function GradePicker({ grade, homes, ask = false, onPick }: { gra
     if (!inline && ref.current) ref.current.open = false;
   };
   return (
-    <details ref={ref} className={`fold grade-fold mt-[var(--sp)]${inline ? '' : ' grade-pop'}`} open={inline}>
-      <summary>
-        Niveau{grade ? <strong className="grade-now">{gradeLabel(grade)}</strong> : null}
+    <details ref={ref} className="ac-niveau" data-inline={inline ? 'yes' : 'no'} open={inline}>
+      <summary className="ac-niveau__resume">
+        Niveau{grade ? <strong className="ac-niveau__val">{gradeLabel(grade)}</strong> : null}
         {note && (
-          <span className="grade-note" data-shift={side < 0 ? 'down' : side > 0 ? 'up' : 'home'}>
+          <span className="ac-niveau__note" data-shift={side < 0 ? 'down' : side > 0 ? 'up' : 'home'}>
             {note}
           </span>
         )}
       </summary>
-      <div className="grade-in">
-        <div className="seg" role="radiogroup" aria-label="Niveau des jeux">
+      <div className="ac-niveau__panneau">
+        <div className="ac-niveau__choix" role="radiogroup" aria-label="Niveau des jeux">
           {GRADES.map((g) => (
-            <button key={g.id} type="button" role="radio" aria-checked={grade === g.id} className="seg-b grade-b" onClick={() => choose(g.id === single ? null : g.id)}>
+            <button key={g.id} type="button" role="radio" aria-checked={grade === g.id} className="ac-niveau__b" onClick={() => choose(g.id === single ? null : g.id)}>
               {g.label}
               {homes.includes(g.id) && (
                 <>
-                  <span className="grade-dot" aria-hidden="true">
+                  <span className="ac-niveau__point" aria-hidden="true">
                     •
                   </span>
                   <span className="sr-only"> (ma classe)</span>
@@ -67,7 +67,7 @@ export default function GradePicker({ grade, homes, ask = false, onPick }: { gra
           ))}
         </div>
         {homes.length > 0 && side !== 0 && (
-          <button type="button" className="acct-link grade-back" onClick={() => choose(null)}>
+          <button type="button" className="at-lien ac-niveau__retour" onClick={() => choose(null)}>
             Revenir à ma classe ({homes.map(gradeLabel).join(' ou ')})
           </button>
         )}

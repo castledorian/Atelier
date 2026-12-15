@@ -1,17 +1,21 @@
-import { GOUTTE_ON } from '../game/goutte/store';
+import { GOUTTE_ON, loadLastGame } from '../game/goutte/store';
+import { GoutteArt } from '../components/GoutteArt';
+import { defaultLook } from '../game/goutte/rules';
+import { Cahier, GoutteInvite, GrotteCarte, Reprise } from '../components/HomeParts';
+import type { Card } from '../components/HomeParts';
+import { pickResume } from '../game/resume';
+import type { SessionInfo } from '../server/types';
 import GoutteNook from '../components/GoutteNook';
 import { useEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
 import { BetaBadge } from '../components/MenuParts';
 import { Frame } from './Frame';
 import { SiteFooter } from './Info';
 import type { InfoView } from './Info';
-import { InfoButton } from '../components/Preview';
 import { Tip } from '../components/Tip';
 import type { PreviewGame } from '../components/Preview';
 import PreviewWindow from '../components/PreviewWindow';
 import type { InstallInfo } from '../components/Screens';
-import { GAMES } from '../content/games';
+import { GAMES, JEU_THEME } from '../content/games';
 import { serverEnabled } from '../server/api';
 import { fetchSessionsInfo } from '../server/student';
 import type { StudentAccount } from '../server/types';
@@ -45,7 +49,7 @@ interface HomeProps {
 type GameId = HomeProps['onPlay'] extends (g: infer G) => void ? G : never;
 
 /** Les cartes de l'accueil, dans l'ordre d'affichage (seuls les jeux du niveau choisi apparaissent). */
-const CARDS: { id: GameId & PreviewGame; tag: string; name: string; text: string; stamps?: () => number; beta?: boolean }[] = [
+const CARDS: Card[] = [
   { id: 'typing', tag: 'Clavier', name: 'Frappe\u00a0!', text: 'Tape les mots avant que l’encre n’atteigne la marge.', stamps: loadTypingStamps },
   { id: 'math', tag: 'Maths', name: 'Course à l’encre', text: 'Choisis la bonne réponse et fuis la tache d’encre !', stamps: loadCourseStamps },
   { id: 'spelling', tag: 'Orthographe', name: 'Chasse aux fautes', text: 'Trouve la faute dans la phrase, puis corrige-la.' },
@@ -56,23 +60,7 @@ const CARDS: { id: GameId & PreviewGame; tag: string; name: string; text: string
   { id: 'carte', tag: 'Géographie', name: 'Le cartographe', text: 'Pose ta goutte d’encre sur le bon endroit de la carte.', beta: true },
 ];
 
-/**
- * Couleur de couverture de chaque cahier : les teintes sourdes des vrais cahiers d'école (bleu, rouge, vert, jaune, violet…).
- * Le texte de la couverture est sur une étiquette claire : le contraste ne dépend jamais de ces couleurs.
- */
-const COVERS: Record<GameId, string> = {
-  typing: '#2b3f63',
-  math: '#9b2f27',
-  spelling: '#3c6b4f',
-  facteur: '#b8892b',
-  lexique: '#5b4a7a',
-  memory: '#2f6a73',
-  pliage: '#b35a2b',
-  carte: '#46606e',
-};
-
-/** Les cahiers ne sont pas alignés au cordeau : une légère inclinaison, toujours la même pour un même rang. */
-const TILTS = ['-1.4deg', '0.9deg', '-0.6deg', '1.3deg', '-1deg', '0.5deg', '-1.2deg', '1.1deg'];
+const nameOf = (g: GameId): string => CARDS.find((c) => c.id === g)?.name ?? g;
 
 export default function Home({ student, teacher, onPlay, onSessions, onLogin, onDashboard, onAdmin, onCave, onGoutte, onInfo, onLogout, install }: HomeProps) {
   const boss = loadBoss();
@@ -124,7 +112,8 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
     saveGrade(g);
     setGrade(g);
   };
-  const [todo, setTodo] = useState<number | null>(null);
+  const [sessions, setSessions] = useState<SessionInfo[] | null>(null);
+  const todo = sessions ? sessions.filter((s) => s.active && s.attempts_used < s.max_attempts).length : null;
   const token = student?.token ?? null;
   useEffect(() => {
     if (!token) return;
@@ -132,59 +121,64 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
     fetchSessionsInfo(token)
       .then((r) => {
         if (!alive) return;
-        setTodo(r.sessions.filter((s) => s.active && s.attempts_used < s.max_attempts).length);
+        setSessions(r.sessions);
         if (studentId) saveClassGrade(studentId, r.grade, r.grades);
         setClassGradeState(r.grade);
         setClassGradesState(r.grades);
       })
-      .catch(() => alive && setTodo(null));
+      .catch(() => alive && setSessions(null));
     return () => {
       alive = false;
     };
   }, [token, studentId]);
   const shelf = grade === null ? [] : CARDS.filter((c) => isAvailable(c.id, grade));
+  const asking = grade === null || (classGrades.length > 1 && practice === null);
+  const resume = grade === null ? null : pickResume(sessions, student || !teacher ? loadLastGame() : null, (g) => isAvailable(g, grade));
+  const showCave = CAVE_ON && (student || teacher);
+  const showGoutte = GOUTTE_ON && !!student;
+  const showInvite = GOUTTE_ON && !student && !teacher && online;
+  const side = showCave || showGoutte || showInvite;
+  const form = formAt().form;
   return (
     <Frame scene>
-      <header className="hm-head">
-        <div className="hm-brand">
-          <img className="hm-logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={56} height={56} />
-          <div>
-            <p className="eyebrow">Jeux pour apprendre</p>
-            <h1 className="title" aria-label="L’atelier">
-              {'ATELIER'.split('').map((ch, i) => (
-                <span key={i} aria-hidden="true" style={{ animationDelay: `${80 + i * 70}ms` }}>
-                  {ch}
-                </span>
-              ))}
-            </h1>
-          </div>
+      <header className="ac-tete">
+        <div className="ac-marque">
+          <img className="ac-logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={48} height={48} />
+          <p className="ac-nom">Atelier</p>
         </div>
         {student ? (
-          <div className="acct acct-in" role="group" aria-label="Compte élève">
-            <p className="acct-who">
-              <strong>{student.student.name}</strong> · {student.class.name}
+          <div className="ac-compte" role="group" aria-label="Compte élève">
+            <p className="ac-qui">
+              <strong>{student.student.name}</strong>
+              <span>
+                {student.class.name} · {student.school.name}
+              </span>
             </p>
-            <p className="acct-sub">{student.school.name}</p>
-            <button type="button" className="acct-link" onClick={onLogout}>
+            <button type="button" className="at-btn at-btn--discret ac-sortir" onClick={onLogout}>
               Changer d’élève
             </button>
           </div>
         ) : teacher ? (
-          <div className="acct acct-in" role="group" aria-label="Compte enseignant">
-            <p className="acct-who">
-              Enseignant&nbsp;: <strong>{teacher.email || 'connecté'}</strong>
-            </p>
-            <button type="button" className="acct-link" onClick={onLogout}>
+          <div className="ac-compte" role="group" aria-label="Compte enseignant">
+            <button type="button" className="at-btn at-btn--principal" onClick={onDashboard}>
+              Mon espace école
+            </button>
+            {onAdmin && (
+              <button type="button" className="at-btn at-btn--secondaire" onClick={onAdmin}>
+                Administration
+              </button>
+            )}
+            <button type="button" className="at-btn at-btn--discret ac-sortir" onClick={onLogout} title={teacher.email || undefined}>
               Se déconnecter
             </button>
           </div>
         ) : (
           online && (
-            <nav className="acct" aria-label="Connexion">
-              <button type="button" className="acct-btn" aria-label="Connexion élève" onClick={() => onLogin('student')}>
+            <nav className="ac-compte" aria-label="Connexion">
+              <button type="button" className="at-btn at-btn--secondaire" aria-label="Connexion élève" onClick={() => onLogin('student')}>
                 Élève
               </button>
-              <button type="button" className="acct-btn" aria-label="Connexion enseignant" onClick={() => onLogin('teacher')}>
+              <button type="button" className="at-btn at-btn--secondaire" aria-label="Connexion enseignant" onClick={() => onLogin('teacher')}>
                 Enseignant
               </button>
             </nav>
@@ -192,122 +186,84 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
         )}
       </header>
 
-      <div className="hm-pad">
-        <div className="hm-bar">
-          {student && (
-            <button type="button" className="btn btn-primary" onClick={onSessions}>
-              Mes séances{todo ? ` (${todo} à faire)` : ''}
-            </button>
-          )}
-          {teacher && (
-            <>
-              <button type="button" className="btn btn-primary" onClick={onDashboard}>
-                Mon espace école
-              </button>
-              {onAdmin && (
-                <button type="button" className="btn btn-ghost" onClick={onAdmin}>
-                  Administration
-                </button>
-              )}
-            </>
-          )}
-          {!student && !teacher && !online && <p className="hm-note">Tes scores restent sur cet appareil.</p>}
-          <GradePicker grade={grade} homes={classGrades} ask={classGrades.length > 1 && practice === null} onPick={pick} />
-        </div>
-        {grade === null && (
-          <>
-            <p className="hm-ask">Choisis ton niveau pour voir tes jeux.</p>
-            <h2 className="subhead hm-sub">Les jeux</h2>
-            <ul className="intro-games" aria-label="Les jeux d’Atelier">
-              {GAMES.map((g) => (
-                <li key={g.name}>
-                  <strong>{g.name}</strong>
-                  {g.beta && <BetaBadge />} <span className="about-tag">{g.tag} · {g.grades}</span>
-                  <span className="intro-text">{g.short}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-
-        {grade !== null && <h2 className="sr-only">Choisis un cahier</h2>}
-        {grade !== null && (
-          <ul key={grade} className="nb-grid" aria-label="Les jeux">
-            {shelf.map((c, i) => {
-              const stamps = c.stamps?.() ?? 0;
-              return (
-                <li key={c.id} className="nb-item" style={{ '--cover': COVERS[c.id], '--tilt': TILTS[i % TILTS.length] } as CSSProperties}>
-                  <button type="button" className="nb" aria-describedby={`nb-d-${c.id}`} onClick={() => onPlay(c.id)}>
-                    <span className="nb-art">
-                      <span className="nb-label">
-                        <span className="nb-tag">
-                          {c.tag}
-                          {c.beta && <BetaBadge />}
-                        </span>
-                        <span className="nb-name">{c.name}</span>
-                        <span className="nb-blurb" aria-hidden="true">
-                          {c.text}
-                        </span>
-                      </span>
-                      {stamps > 0 && (
-                        <span className="nb-stamps" role="img" aria-label={`Tampons : ${stamps} sur 6`}>
-                          {Array.from({ length: 6 }, (_, k) => (
-                            <i key={k} className={k < stamps ? 'on' : ''} />
-                          ))}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                  <span className="nb-desc" id={`nb-d-${c.id}`}>
-                    {c.text}
-                  </span>
-                  <InfoButton small onClick={() => setPreview(c.id)} label={`Voir un extrait : ${c.name}`} />
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
-        {grade !== null && ((CAVE_ON && (student || teacher)) || (GOUTTE_ON && student)) && (
-          <div className="lair" data-solo={CAVE_ON && GOUTTE_ON && student ? 'no' : 'yes'}>
-            {CAVE_ON && (student || teacher) && (
-              <button type="button" className="cave-door" onClick={onCave}>
-                <span className="cave-door-art" aria-hidden="true">
-                  <span className="cave-door-drop" data-size={sceneStageOf(formAt().form)} />
-                </span>
-                <span className="cave-door-txt">
-                  <span className="cave-door-tag">Fin d’année</span>
-                  <span className="cave-door-name">La grotte</span>
-                  <span className="cave-door-text">
-                    {bossPhase === 'won'
-                      ? 'L’encre a été vaincue. Revoir l’exploit de la classe.'
-                      : bossPhase === 'final'
-                        ? `${formName(formAt().form)} vous attend : le grand combat est ouvert.`
-                        : bossPhase === 'growing'
-                          ? `Quelque chose grossit au fond : on l’appelle déjà ${formName(formAt().form)}.`
-                          : 'Quelque chose dort au fond. Mieux vaut ne pas s’approcher… pour l’instant.'}
-                  </span>
-                </span>
-                <span className="cave-door-go" aria-hidden="true">
-                  →
-                </span>
+      <div className="at-feuille ac-feuille" data-ds="eleve">
+        <div className="ac-haut">
+          <h1 className="ac-titre">{asking ? 'Quel est ton niveau ?' : teacher ? 'Les jeux' : 'Tes jeux'}</h1>
+          <div className="ac-outils">
+            {student && (
+              <button type="button" className="at-btn at-btn--secondaire" onClick={onSessions}>
+                Mes séances{todo ? <span className="ac-compteur">{todo}</span> : null}
               </button>
             )}
-            {GOUTTE_ON && student && <GoutteNook token={token} onOpen={onGoutte} />}
+            {!asking && <GradePicker grade={grade} homes={classGrades} ask={false} onPick={pick} />}
+          </div>
+        </div>
+        {asking && (
+          <div className="ac-choix-niveau">
+            <GradePicker grade={grade} homes={classGrades} ask onPick={pick} />
+            {!student && !teacher && !online && <p className="ac-note">Tes scores restent sur cet appareil.</p>}
           </div>
         )}
 
+        <div className="ac-corps" data-side={side ? 'yes' : 'no'} data-reprise={resume ? 'yes' : 'no'}>
+          {resume && (
+            <div className="ac-zone-reprise">
+              <Reprise r={resume} name={nameOf(resume.game)} onOpen={() => (resume.kind === 'session' ? onSessions() : onPlay(resume.game))} />
+            </div>
+          )}
+          <div className="ac-zone-jeux">
+            {grade === null ? (
+              <>
+                <h2 className="ac-sous-titre">Les jeux</h2>
+                <ul className="ac-apercu" aria-label="Les jeux d’Atelier">
+                  {GAMES.map((g) => (
+                    <li key={g.id} data-jeu={JEU_THEME[g.id]}>
+                      <span className="ac-apercu__dos" aria-hidden="true" />
+                      <span className="ac-apercu__txt">
+                        <span className="at-etiquette">
+                          {g.tag} · {g.grades}
+                        </span>
+                        <strong>
+                          {g.name}
+                          {g.beta && <BetaBadge className="at-beta" />}
+                        </strong>
+                        <span>{g.short}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <>
+                <h2 className="sr-only">Choisis un cahier</h2>
+                <ul key={grade} className="ac-cahiers" aria-label="Les jeux">
+                  {shelf.map((c, i) => (
+                    <Cahier key={c.id} c={c} index={i} onPlay={() => onPlay(c.id)} onPreview={() => setPreview(c.id)} />
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+          {side && (
+            <div className="ac-zone-compagnon">
+              {showGoutte && <GoutteNook token={token} onOpen={onGoutte} />}
+              {showInvite && <GoutteInvite art={<GoutteArt look={defaultLook()} stage={0} mood="sleep" size={112} />} onCode={() => onLogin('student')} />}
+              {showCave && <GrotteCarte phase={bossPhase} formName={formName(form)} size={sceneStageOf(form)} onOpen={onCave} />}
+            </div>
+          )}
+        </div>
+
         {(install.mode === 'prompt' || install.mode === 'ios') && (
-          <section className="sec" aria-label="Installer l’application">
+          <section className="ac-installer" aria-label="Installer l’application">
             {install.mode === 'prompt' ? (
               <>
-                <button type="button" className="btn btn-ghost" onClick={install.onInstall}>
+                <button type="button" className="at-btn at-btn--secondaire" onClick={install.onInstall}>
                   Installer l’application
                 </button>
                 <Tip label="À propos de l’installation">Les jeux s’ouvrent ensuite comme une application, même sans internet.</Tip>
               </>
             ) : (
-              <p className="text-[14px] leading-snug">
+              <p className="ac-note">
                 Pour installer sur iPhone / iPad&nbsp;: touche <strong>Partager</strong> puis <strong>Sur l’écran d’accueil</strong>.
               </p>
             )}

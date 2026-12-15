@@ -1,0 +1,101 @@
+/* Atelier — composants communs du système de design (copie de components/bundle.css de l’artefact).
+   Toutes les valeurs viennent de v2/tokens.css. Préfixe `at-` : aucun risque de collision avec les anciennes feuilles. */
+
+/* Focus : un seul anneau pour tout le site, visible sur papier comme sur le bureau */
+.at-focus:focus-visible, .at-btn:focus-visible, .at-seg input:focus-visible + span, .at-cahier:focus-visible, .at-reprise:focus-visible, .at-lien:focus-visible {
+  outline: 3px solid var(--encre-bleue); outline-offset: 2px; box-shadow: 0 0 0 7px var(--papier-clair);
+}
+
+/* Feuille */
+.at-feuille { position: relative; background-color: var(--papier); border-radius: var(--rayon-papier); box-shadow: var(--ombre-feuille);
+  background-image: linear-gradient(var(--seyes-fort) 1px, transparent 1px), linear-gradient(var(--seyes) 1px, transparent 1px);
+  background-size: 100% 32px, 100% 8px; padding: var(--esp-6) var(--esp-6) var(--esp-6) calc(var(--esp-8) + var(--esp-4)); }
+.at-feuille::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--esp-8); width: 2px; background: var(--marge); }
+.at-fiche { background: var(--papier-clair); border-radius: var(--rayon-papier); box-shadow: var(--ombre-cahier); padding: var(--esp-4); }
+
+/* Boutons */
+.at-btn { --fond: var(--ruban); --fond-survol: var(--ruban-fonce); appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-2);
+  min-height: 48px; padding: 0 var(--esp-5); border-radius: var(--rayon-controle); border: 2px solid transparent;
+  font: 700 17px/20px var(--font-texte); cursor: pointer; transition: background-color var(--duree-courte), transform var(--duree-courte); text-decoration: none; }
+.at-btn svg { width: 20px; height: 20px; flex: none; }
+.at-btn--principal { background: var(--fond); color: var(--sur-accent); box-shadow: inset 0 -3px 0 rgba(0,0,0,.22); }
+.at-btn--principal:hover { background: var(--fond-survol); }
+.at-btn--principal:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 rgba(0,0,0,.22); }
+.at-btn--secondaire { background: var(--papier-clair); color: var(--encre); border-color: var(--trait-fort); }
+.at-btn--secondaire:hover { background: var(--papier-voile); }
+.at-btn--discret { background: transparent; color: var(--encre); padding: 0 var(--esp-3); }
+.at-btn--discret:hover { background: var(--papier-voile); }
+.at-btn[disabled] { opacity: 1; background: var(--papier-voile); color: var(--encre-pale); border-color: var(--trait); box-shadow: none; cursor: not-allowed; }
+.at-btn--large { min-height: 56px; padding: 0 var(--esp-7); font-size: 20px; }
+/* Dans un jeu, le bouton principal prend la couleur du jeu */
+[data-jeu] .at-btn--principal { --fond: var(--jeu); --fond-survol: var(--jeu-encre); }
+[data-jeu="facteur"] .at-btn--principal { --fond: var(--jeu-encre); --fond-survol: #5a4314; }
+
+/* Couleur de chaque jeu (une seule ligne à changer par jeu) */
+[data-jeu="frappe"] { --jeu: var(--jeu-frappe); --jeu-encre: var(--jeu-frappe-encre); --jeu-voile: var(--jeu-frappe-voile); }
+[data-jeu="course"] { --jeu: var(--jeu-course); --jeu-encre: var(--jeu-course-encre); --jeu-voile: var(--jeu-course-voile); }
+[data-jeu="chasse"] { --jeu: var(--jeu-chasse); --jeu-encre: var(--jeu-chasse-encre); --jeu-voile: var(--jeu-chasse-voile); }
+[data-jeu="orbite"] { --jeu: var(--jeu-orbite); --jeu-encre: var(--jeu-orbite-encre); --jeu-voile: var(--jeu-orbite-voile); }
+[data-jeu="memoire"] { --jeu: var(--jeu-memoire); --jeu-encre: var(--jeu-memoire-encre); --jeu-voile: var(--jeu-memoire-voile); }
+[data-jeu="pliage"] { --jeu: var(--jeu-pliage); --jeu-encre: var(--jeu-pliage-encre); --jeu-voile: var(--jeu-pliage-voile); }
+[data-jeu="carte"] { --jeu: var(--jeu-carte); --jeu-encre: var(--jeu-carte-encre); --jeu-voile: var(--jeu-carte-voile); }
+[data-jeu="facteur"] { --jeu: var(--jeu-facteur); --jeu-encre: var(--jeu-facteur-encre); --jeu-voile: var(--jeu-facteur-voile); }
+
+/* Sélecteur segmenté (difficulté, niveau) : le seul modèle de choix exclusif */
+.at-seg { display: inline-flex; border: 2px solid var(--trait-fort); border-radius: var(--rayon-controle); background: var(--papier-clair); padding: 3px; gap: 3px; }
+.at-seg label { position: relative; }
+.at-seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.at-seg span { display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 104px; padding: 0 var(--esp-4); border-radius: 5px; font: 700 17px/20px var(--font-texte); color: var(--encre-douce); transition: background-color var(--duree-courte); }
+.at-seg label:hover span { background: var(--papier-voile); color: var(--encre); }
+.at-seg input:checked + span { background: var(--encre); color: var(--papier-clair); }
+[data-jeu] .at-seg input:checked + span { background: var(--jeu-encre); color: var(--sur-accent); }
+.at-aide { margin: var(--esp-2) 0 0; color: var(--encre-douce); font-size: 17px; line-height: 26px; }
+
+/* Étiquette (machine à écrire) */
+.at-etiquette { font: 700 13px/16px var(--font-machine); letter-spacing: .08em; text-transform: uppercase; color: var(--ruban); }
+[data-jeu] .at-etiquette { color: var(--jeu-encre); }
+.at-beta { display: inline-block; font: 700 11px/14px var(--font-machine); letter-spacing: .1em; text-transform: uppercase; color: var(--attention); border: 1.5px solid currentColor; border-radius: 3px; padding: 2px 5px; transform: rotate(-2deg); }
+
+/* Cahier de l'accueil */
+.at-cahier { --tilt: 0deg; position: relative; display: block; width: var(--cahier-l, 200px); aspect-ratio: 3 / 4; border: 0; padding: 0; background: none; cursor: pointer; text-align: left; transform: rotate(var(--tilt)); transition: transform var(--duree-moyenne), filter var(--duree-moyenne); }
+.at-cahier__couv { position: absolute; inset: 0; border-radius: var(--rayon-papier) 6px 6px var(--rayon-papier); background-color: var(--jeu);
+  background-image: linear-gradient(90deg, rgba(0,0,0,.30) 0 10px, rgba(255,255,255,.10) 10px 11px, transparent 11px), radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: auto, 4px 4px; box-shadow: var(--ombre-cahier); }
+.at-cahier__etiquette { position: absolute; left: 22px; right: 12px; top: 22%; background: var(--papier-clair); border-radius: 2px; padding: 10px 12px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.at-cahier__matiere { display: block; font: 700 12px/14px var(--font-machine); letter-spacing: .08em; text-transform: uppercase; color: var(--jeu-encre); margin-bottom: 4px; }
+.at-cahier__nom { display: block; font: 400 clamp(16px, calc(var(--cahier-l, 200px) * 0.1), 20px)/1.2 var(--font-titre); color: var(--encre); hyphens: auto; overflow-wrap: break-word; }
+.at-cahier__elastique { position: absolute; top: 0; bottom: 0; right: 18px; width: 5px; background: rgba(0,0,0,.28); }
+.at-cahier:hover { transform: rotate(0deg) translateY(-4px); }
+.at-cahier:hover .at-cahier__couv { box-shadow: var(--ombre-levee); }
+
+/* Goutte compagnon */
+.at-goutte { display: grid; grid-template-columns: auto 1fr; gap: var(--esp-4); align-items: center; }
+.at-goutte__art svg { display: block; }
+.at-goutte__nom { font: 400 20px/24px var(--font-titre); margin: 0; }
+.at-goutte__stade { color: var(--encre-douce); font-size: 15px; line-height: 20px; margin: 2px 0 var(--esp-2); }
+.at-jauge { height: 10px; border-radius: var(--rayon-rond); background: var(--papier-voile); box-shadow: inset 0 0 0 1px var(--trait); overflow: hidden; }
+.at-jauge > i { display: block; height: 100%; width: var(--rempli, 40%); background: var(--or); border-radius: inherit; }
+.at-goutte__suite { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--encre-douce); }
+@keyframes at-respire { 0%,100% { transform: translateY(0) scale(1,1); } 50% { transform: translateY(-2px) scale(1.02,.98); } }
+.at-respire .gt-bob { animation: at-respire var(--duree-goutte) ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .at-respire .gt-bob { animation: none; } .at-cahier, .at-btn { transition: none; } }
+
+/* Reprise rapide */
+.at-reprise { display: flex; align-items: center; gap: var(--esp-4); width: 100%; max-width: 460px; padding: var(--esp-3) var(--esp-4) var(--esp-3) var(--esp-3); border: 2px solid var(--trait-fort); border-radius: var(--rayon-controle); background: var(--papier-clair); color: var(--encre); text-decoration: none; cursor: pointer; font: inherit; text-align: left; }
+.at-reprise:hover { border-color: var(--jeu-encre); }
+.at-reprise__mini { flex: none; width: 36px; height: 48px; border-radius: 2px 4px 4px 2px; background: var(--jeu); box-shadow: inset 5px 0 0 rgba(0,0,0,.28); }
+.at-reprise__txt { flex: 1; }
+.at-reprise__txt b { display: block; font: 400 20px/24px var(--font-titre); }
+.at-reprise__txt small { display: block; color: var(--encre-douce); font-size: 15px; line-height: 20px; }
+.at-reprise__fleche { width: 24px; height: 24px; color: var(--jeu-encre); }
+
+/* Tableau (enseignant) */
+.at-table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 22px; background: var(--papier-clair); border-radius: var(--rayon-papier); overflow: hidden; box-shadow: var(--ombre-cahier); }
+.at-table th { text-align: left; font-weight: 700; font-size: 14px; color: var(--encre-douce); background: var(--papier-voile); padding: 10px var(--esp-4); border-bottom: 1px solid var(--trait-fort); }
+.at-table td { padding: 12px var(--esp-4); border-bottom: 1px solid var(--trait); }
+.at-table td.num, .at-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.at-table tr:last-child td { border-bottom: 0; }
+.at-pastille { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
+.at-pastille::before { content: ""; width: 10px; height: 10px; border-radius: var(--rayon-rond); background: currentColor; }
+.at-pastille--ok { color: var(--reussite); } .at-pastille--suivre { color: var(--attention); }
+.at-lien { color: var(--encre-bleue); text-decoration: underline; text-underline-offset: 3px; }
