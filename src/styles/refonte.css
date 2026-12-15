@@ -16,13 +16,12 @@
   --paper-shadow: 0 1px 0 rgba(27, 25, 21, 0.06), 0 10px 24px -14px rgba(27, 25, 21, 0.45);
 }
 
-/* ─── Le bureau : bois plus chaud et plus profond, lumière de fenêtre douce ─── */
+/* ─── Le bureau : fond marine (identité v1.65), lumière dorée douce en haut ─── */
 .desk {
   background:
-    radial-gradient(120% 70% at 50% -10%, rgba(255, 220, 170, 0.18), transparent 65%),
-    radial-gradient(80% 60% at 50% 120%, rgba(0, 0, 0, 0.35), transparent 70%),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 9px),
-    linear-gradient(180deg, #503a2a, #382819 55%, #2b1e15);
+    radial-gradient(120% 70% at 50% -10%, rgba(245, 181, 54, 0.12), transparent 65%),
+    radial-gradient(80% 60% at 50% 120%, rgba(5, 12, 28, 0.4), transparent 70%),
+    linear-gradient(180deg, #1b3866, #142b50 55%, #0f2142);
 }
 
 /* ─── La réglure Seyès, réutilisable ─── */

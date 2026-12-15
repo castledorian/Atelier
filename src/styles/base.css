@@ -31,11 +31,10 @@ h1[tabindex='-1']:focus {
   height: 100vh;
   height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-  /* le même bureau en bois derrière les jeux, l'accueil et les pages « pro » : on ne change pas de pièce en changeant d'écran */
+  /* le même fond marine derrière les jeux, les pages « pro » et les menus : on ne change pas de pièce en changeant d'écran */
   background:
-    radial-gradient(110% 60% at 50% 0%, rgba(255, 214, 160, 0.14), transparent 70%),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 7px, rgba(255, 255, 255, 0.015) 7px 8px),
-    linear-gradient(180deg, #4a3526, #33241a 60%, #2a1d15);
+    radial-gradient(110% 60% at 50% 0%, rgba(245, 181, 54, 0.1), transparent 70%),
+    linear-gradient(180deg, #1b3866, #142b50 55%, #0f2142);
 }
 
 .sheet {
@@ -47,8 +46,8 @@ h1[tabindex='-1']:focus {
   height: 100%;
   background: var(--color-paper);
   box-shadow:
-    0 0 0 1px #000,
-    0 0 70px rgba(0, 0, 0, 0.55);
+    0 0 0 1px rgba(10, 22, 44, 0.9),
+    0 0 70px rgba(5, 12, 28, 0.5);
   overflow: hidden;
 }
 

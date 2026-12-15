@@ -126,9 +126,9 @@ const SCENES: Record<GameId, ReactNode> = {
   ),
 };
 
-export function GameArt({ id }: { id: GameId }) {
+export function GameArt({ id, entier = false }: { id: GameId; entier?: boolean }) {
   return (
-    <svg className="ga" viewBox="0 0 240 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <svg className="ga" viewBox="0 0 240 140" preserveAspectRatio={entier ? 'xMidYMid meet' : 'xMidYMid slice'} aria-hidden="true" focusable="false">
       <rect width="240" height="140" fill="var(--jeu-voile)" />
       <circle cx="30" cy="12" r="70" fill={GAME} opacity=".12" />
       {SCENES[id]}

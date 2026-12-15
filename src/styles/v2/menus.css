@@ -10,7 +10,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--esp-4);
-  padding: var(--esp-4) var(--esp-6) var(--esp-5) calc(var(--esp-7) + var(--esp-4));
+  padding: var(--esp-4) var(--esp-5) var(--esp-5);
+  border-radius: 24px;
+  background-image: none;
   font-family: var(--font-texte);
   font-size: 17px;
   line-height: 26px;
@@ -18,14 +20,14 @@
   text-align: left;
 }
 .gm::before {
-  left: var(--esp-7);
+  display: none;
 }
 .gm-haut {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--esp-3);
-  margin: 0 0 calc(-1 * var(--esp-2)) calc(-1 * var(--esp-3));
+  margin: 0 0 calc(-1 * var(--esp-1)) calc(-1 * var(--esp-2));
 }
 .gm-joueur {
   margin: 0;
@@ -34,44 +36,51 @@
   color: var(--encre-douce);
 }
 
-/* La couverture du cahier, avec son étiquette : le lien avec l'accueil */
+/* L'en-tête : l'illustration du jeu (comme sur sa carte d'accueil), puis matière, nom et une phrase */
 .gm-couv {
   position: relative;
-  padding: var(--esp-4) var(--esp-5) var(--esp-4) var(--esp-6);
-  border-radius: var(--rayon-papier) 6px 6px var(--rayon-papier);
-  background-color: var(--jeu);
-  background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0 10px, rgba(255, 255, 255, 0.1) 10px 11px, transparent 11px), radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: auto, 4px 4px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--jeu-voile);
   box-shadow: var(--ombre-cahier);
 }
-.gm-couv::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: var(--esp-4);
-  width: 5px;
-  background: rgba(0, 0, 0, 0.28);
+.gm-couv {
+  display: grid;
+  grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+  align-items: stretch;
+}
+.gm-art {
+  overflow: hidden;
+  background: var(--jeu-voile);
+}
+.gm-art .ga {
+  height: 100%;
 }
 .gm-etiquette {
   position: relative;
-  z-index: 1;
-  max-width: 440px;
+  align-self: center;
   padding: var(--esp-3) var(--esp-4);
-  border-radius: 2px;
   background: var(--papier-clair);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 .gm-matiere {
   display: flex;
   align-items: center;
   gap: var(--esp-2);
   margin: 0;
+  align-self: flex-start;
+  color: var(--jeu-encre);
+  font: 700 14px/22px var(--font-texte);
+  text-transform: none;
+  letter-spacing: 0;
 }
 .gm-titre {
   margin: 2px 0 0;
-  font: 400 clamp(30px, 6vw, 40px) / 1.1 var(--font-titre);
-  color: var(--encre);
+  font: 700 clamp(30px, 6vw, 40px) / 1.1 var(--font-texte);
+  color: var(--marine);
 }
 .gm-phrase {
   margin: var(--esp-1) 0 0;
@@ -207,7 +216,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--esp-1) var(--esp-2);
-  margin: 0 0 0 calc(-1 * var(--esp-3));
+  margin: 0;
   padding-top: var(--esp-3);
   border-top: 1px solid var(--trait);
 }
@@ -225,7 +234,7 @@
 }
 .gm-filet {
   height: 8px;
-  margin: 0 calc(-1 * var(--esp-6)) 0 calc(-1 * (var(--esp-7) + var(--esp-4)));
+  margin: 0 calc(-1 * var(--esp-5));
   background: var(--jeu);
 }
 .gm-titre--rubrique {
@@ -247,16 +256,20 @@
 @media (max-width: 559px) {
   .gm {
     gap: var(--esp-3);
-    padding: var(--esp-3) var(--esp-3) var(--esp-4) calc(var(--esp-4) + var(--esp-4));
-  }
-  .gm::before {
-    left: var(--esp-4);
+    padding: var(--esp-3) var(--esp-3) var(--esp-4);
+    border-radius: 18px;
   }
   .gm-couv {
-    padding: var(--esp-3) var(--esp-4) var(--esp-3) var(--esp-5);
+    grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+  }
+  .gm-etiquette {
+    padding: var(--esp-2) var(--esp-3);
+  }
+  .gm-titre {
+    font-size: 26px;
   }
   .gm-filet {
-    margin: 0 calc(-1 * var(--esp-3)) 0 calc(-1 * (var(--esp-4) + var(--esp-4)));
+    margin: 0 calc(-1 * var(--esp-3));
   }
   .gm-phrase {
     font-size: 17px;

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useFit } from './FitCard';
 import { BetaBadge } from './MenuParts';
+import { GameArt } from './GameArt';
 import { JEU_THEME } from '../content/games';
 import type { GameId } from '../game/goutte/rules';
 
@@ -96,6 +97,9 @@ export function GameMenu<D extends string, V extends string>(p: Props<D, V>) {
         </div>
 
         <header className="gm-couv">
+          <div className="gm-art" aria-hidden="true">
+            <GameArt id={p.game} entier />
+          </div>
           <div className="gm-etiquette">
             <p className="at-etiquette gm-matiere">
               {label}
