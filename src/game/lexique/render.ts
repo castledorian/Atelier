@@ -2,7 +2,7 @@ import { plain } from './data';
 import { multFor } from './geometry';
 import { LEX_TUNE } from './rounds';
 import { fmt } from '../format';
-import { clamp, F_DISP, F_WORD, HEAD, INK, PAPER, PAPER_HI, RED, rr, TAU } from '../canvas';
+import { clamp, F_DISP, F_WORD, INK, PAPER, PAPER_HI, readTheme, RED, rr, TAU } from '../canvas';
 import { backOut, BLUE, GREEN } from './parts';
 import type { Enemy, LexResult } from './parts';
 import { LexiqueBase } from './base';
@@ -328,10 +328,11 @@ export abstract class LexiqueRender extends LexiqueBase {
   protected drawHud() {
     const c = this.ctx;
     const { W, hudH } = this;
-    c.fillStyle = HEAD;
+    const th = readTheme('orbite');
+    c.fillStyle = th.papierClair;
     c.fillRect(-20, -20, W + 40, hudH + 20);
-    c.fillStyle = INK;
-    c.fillRect(0, hudH - 2, W, 2);
+    c.fillStyle = th.jeu;
+    c.fillRect(0, hudH - 3, W, 3);
     const f = this.compact ? 15 : 19;
     c.textBaseline = 'middle';
     c.textAlign = 'left';

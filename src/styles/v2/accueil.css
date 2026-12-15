@@ -7,10 +7,19 @@
 .ac-app {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  /* le corps de page ne défile pas (index.css) : c'est l'accueil lui-même qui défile, à la molette comme au doigt */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
   background: var(--papier);
   color: var(--encre);
   font: 400 17px/26px var(--font-texte);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-app { scroll-behavior: auto; }
 }
 
 /* ─── Barre de navigation ─── */
@@ -137,7 +146,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: clip; /* pas « hidden » : la colonne doit garder sa hauteur de contenu pour que l'accueil défile */
 }
 /* gouttes d'encre discrètes, en fond */
 .ac-colonne::before {

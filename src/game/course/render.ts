@@ -1,6 +1,6 @@
 import { multFor } from '../scoring';
 import { fmtNum, PAGES, PER_PAGE, stageOf } from './questions';
-import { clamp, F_DISP, INK, PAPER, PAPER_HI, rand, RED, rr, TAU } from '../canvas';
+import { clamp, F_DISP, INK, PAPER, PAPER_HI, rand, readTheme, RED, rr, TAU } from '../canvas';
 import { backOut, F_NUM, fmt, GOLD, GOLD_D, GREEN, INK_HI, lerp, MAX_BONUS, PART_COLORS, SURFACE_STEPS } from './parts';
 import type { Gate } from './parts';
 import { CourseBase } from './base';
@@ -42,10 +42,11 @@ export abstract class CourseRender extends CourseBase {
     c.fillStyle = 'rgba(201,52,31,0.45)';
     c.fillRect(0, Math.round(this.penY + 40 * this.u), W, 2);
     // en-tête
-    c.fillStyle = 'rgba(27,25,21,0.07)';
+    const th = readTheme('course');
+    c.fillStyle = th.papierClair;
     c.fillRect(0, 0, W, this.hudH);
-    c.fillStyle = INK;
-    c.fillRect(0, this.hudH - 2, W, 2);
+    c.fillStyle = th.jeu;
+    c.fillRect(0, this.hudH - 3, W, 3);
   }
 
 
@@ -366,13 +367,13 @@ export abstract class CourseRender extends CourseBase {
     const page = `${Math.min(PAGES, stageOf(this.asked) + 1)}/${PAGES}`;
     const label = (txt: string, x: number, y: number, al: CanvasTextAlign) => {
       c.textAlign = al;
-      c.font = `${Math.round(clamp(hudH * 0.22, 12, 13))}px ${F_DISP}`;
-      c.fillStyle = 'rgba(27,25,21,0.62)';
+      c.font = `${Math.round(clamp(hudH * 0.26, 13, 15))}px ${F_DISP}`;
+      c.fillStyle = readTheme('course').encreDouce;
       c.fillText(txt, x, y);
     };
     const value = (txt: string, x: number, y: number, al: CanvasTextAlign, col = INK) => {
       c.textAlign = al;
-      c.font = `${Math.round(clamp(hudH * 0.4, 16, 24))}px ${F_DISP}`;
+      c.font = `700 ${Math.round(clamp(hudH * 0.4, 16, 24))}px ${F_DISP}`;
       c.fillStyle = col;
       c.fillText(txt, x, y);
     };
@@ -382,21 +383,21 @@ export abstract class CourseRender extends CourseBase {
       c.font = `${Math.round(clamp(hudH * 0.42, 14, 18))}px ${F_DISP}`;
       c.fillStyle = INK;
       c.textAlign = 'left';
-      c.fillText(`SCORE ${fmt(this.score)}`, 14, y);
+      c.fillText(`Score ${fmt(this.score)}`, 14, y);
       c.textAlign = 'center';
-      c.fillText(drill ? 'ENTRAÎNEMENT' : `PAGE ${page}`, W / 2, y);
+      c.fillText(drill ? 'Entraînement' : `Page ${page}`, W / 2, y);
       if (mult > 1) {
         c.fillStyle = GOLD_D;
         c.textAlign = 'right';
         c.fillText(`×${mult}`, right, y);
       }
     } else {
-      label('SCORE', 14, hudH * 0.28, 'left');
+      label('Score', 14, hudH * 0.28, 'left');
       value(fmt(this.score), 14, hudH * 0.62, 'left');
-      label(drill ? 'MODE' : 'PAGE', W / 2, hudH * 0.28, 'center');
-      value(drill ? 'ENTRAÎNEMENT' : page, W / 2, hudH * 0.62, 'center');
+      label(drill ? 'Mode' : 'Page', W / 2, hudH * 0.28, 'center');
+      value(drill ? 'Entraînement' : page, W / 2, hudH * 0.62, 'center');
       if (mult > 1) {
-        label(`SÉRIE ${this.streak}`, right, hudH * 0.28, 'right');
+        label(`Série ${this.streak}`, right, hudH * 0.28, 'right');
         value(`×${mult}`, right, hudH * 0.62, 'right', GOLD_D);
       }
     }

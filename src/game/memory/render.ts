@@ -1,6 +1,6 @@
 import { multFor } from '../scoring';
 import { MAX_LIVES, MEMORY_DIFF, PAGES, perPage, stageOf, suiteStep, totalOf } from './rounds';
-import { clamp, F_DISP, INK, PAPER_HI, rand, RED, TAU } from '../canvas';
+import { clamp, F_DISP, INK, PAPER_HI, rand, readTheme, RED, TAU } from '../canvas';
 import { backOut, BLOT, fmt, FRONT, GOLD, GOLD_D, GREEN, heart, HINT, LEAD, PART_COLORS, smooth, VARIANTS } from './parts';
 import { MemoryBase } from './base';
 
@@ -285,17 +285,17 @@ export abstract class MemoryRender extends MemoryBase {
     const maxLen = totalOf('suite');
     const page = `${Math.min(PAGES, stageOf(this.mode, this.n) + 1)}/${PAGES}`;
     const len = Math.min(maxLen, this.n + 1);
-    const midLabel = suite ? (this.record > 0 ? `SUITE · RECORD ${this.record}` : 'SUITE') : 'PAGE';
+    const midLabel = suite ? (this.record > 0 ? `Suite · record ${this.record}` : 'Suite') : 'Page';
     const midValue = suite ? String(len) : page;
     const label = (txt: string, x: number, y: number, al: CanvasTextAlign) => {
       c.textAlign = al;
-      c.font = `${Math.round(clamp(hudH * 0.22, 12, 13))}px ${F_DISP}`;
-      c.fillStyle = 'rgba(27,25,21,0.62)';
+      c.font = `${Math.round(clamp(hudH * 0.26, 13, 15))}px ${F_DISP}`;
+      c.fillStyle = readTheme('memoire').encreDouce;
       c.fillText(txt, x, y);
     };
     const value = (txt: string, x: number, y: number, al: CanvasTextAlign, k = 1) => {
       c.textAlign = al;
-      c.font = `${Math.round(clamp(hudH * 0.4, 16, 24) * k)}px ${F_DISP}`;
+      c.font = `700 ${Math.round(clamp(hudH * 0.4, 16, 24) * k)}px ${F_DISP}`;
       c.fillStyle = INK;
       c.fillText(txt, x, y);
     };
@@ -306,12 +306,12 @@ export abstract class MemoryRender extends MemoryBase {
       c.font = `${Math.round(clamp(hudH * 0.42, 14, 18) * pop)}px ${F_DISP}`;
       c.fillStyle = INK;
       c.textAlign = 'left';
-      c.fillText(`SCORE ${scoreTxt}`, 14, hudH / 2 - 2);
+      c.fillText(`Score ${scoreTxt}`, 14, hudH / 2 - 2);
       c.textAlign = 'center';
       c.font = `${Math.round(clamp(hudH * 0.42, 14, 18))}px ${F_DISP}`;
-      c.fillText(suite ? `SUITE ${midValue}` : `PAGE ${page}`, W / 2, hudH / 2 - 2);
+      c.fillText(suite ? `Suite ${midValue}` : `Page ${page}`, W / 2, hudH / 2 - 2);
     } else {
-      label('SCORE', 14, hudH * 0.28, 'left');
+      label('Score', 14, hudH * 0.28, 'left');
       value(scoreTxt, 14, hudH * 0.62, 'left', pop);
       label(midLabel, W / 2, hudH * 0.28, 'center');
       value(midValue, W / 2, hudH * 0.62, 'center');

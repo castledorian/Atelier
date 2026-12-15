@@ -3,7 +3,7 @@ import type { Sfx, SfxName } from '../audio';
 import type { Grade } from '../grade';
 import { casesShow, digitToCell, extendSuite, firstRound, makeCases, MEMORY_DIFF, PAGE_TITLES, PAGES, perPage, spanOf, stageOf, suiteLen, suiteStep } from './rounds';
 import type { MemDiff, Mode } from './rounds';
-import { clamp, INK, rand, RED, TAU } from '../canvas';
+import { clamp, INK, rand, readTheme, RED, TAU } from '../canvas';
 import { BAD, BLOT, FLIP, FRONT, GOLD, GOLD_D, GREEN, HINT, INK_HI, LEAD, MAX_PARTS, OK, OK_WORDS, PERFECT_PAGE, TINTS, VARIANTS, WIN_BONUS } from './parts';
 import type { MemoryCallbacks } from './parts';
 import { MemoryRender } from './render';
@@ -565,12 +565,13 @@ export class MemoryGame extends MemoryRender {
     }
     c.fillStyle = 'rgba(120,150,180,0.16)';
     for (let y = this.hudH + 34; y < H; y += 34) c.fillRect(0, Math.round(y), W, 1);
-    c.fillStyle = 'rgba(201,52,31,0.45)';
+    c.fillStyle = 'rgba(20,43,80,0.12)';
     c.fillRect(Math.round(W * 0.06), this.hudH, 2, H);
-    c.fillStyle = 'rgba(27,25,21,0.07)';
+    const th = readTheme('memoire');
+    c.fillStyle = th.papierClair;
     c.fillRect(0, 0, W, this.hudH);
-    c.fillStyle = INK;
-    c.fillRect(0, this.hudH - 2, W, 2);
+    c.fillStyle = th.jeu;
+    c.fillRect(0, this.hudH - 3, W, 3);
   }
 
   /** Dessins prêts à l'emploi des taches (6 formes × 5 faces) et de leur halo d'encre — recalculés seulement si la taille change. */

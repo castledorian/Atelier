@@ -67,9 +67,13 @@ function token(css: CSSStyleDeclaration | null, name: string): string {
 }
 
 /** `jeu` : identifiant du thème (frappe, course, chasse, orbite, memoire, pliage, carte, facteur). */
+const cache = new Map<string, Theme>();
+
 export function readTheme(jeu: string): Theme {
+  const hit = cache.get(jeu);
+  if (hit) return hit;
   const css = typeof document !== 'undefined' && typeof getComputedStyle === 'function' ? getComputedStyle(document.documentElement) : null;
-  return {
+  const t: Theme = {
     jeu: token(css, `jeu-${jeu}`),
     jeuEncre: token(css, `jeu-${jeu}-encre`),
     jeuVoile: token(css, `jeu-${jeu}-voile`),
@@ -84,6 +88,8 @@ export function readTheme(jeu: string): Theme {
     ruban: token(css, 'ruban'),
     marge: token(css, 'marge'),
   };
+  if (css && css.getPropertyValue('--jeu-frappe').trim()) cache.set(jeu, t); // on ne garde que des valeurs lues dans la feuille chargée
+  return t;
 }
 
 /** Une couleur #rrggbb avec une transparence (0 à 1), pour les dégradés et les éclairs. */
