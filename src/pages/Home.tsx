@@ -1,14 +1,16 @@
 import { GOUTTE_ON, loadLastGame } from '../game/goutte/store';
 import { GoutteArt } from '../components/GoutteArt';
 import { defaultLook } from '../game/goutte/rules';
-import { Cahier, GoutteInvite, GrotteCarte, Reprise } from '../components/HomeParts';
+import { CarteJeu, GoutteInvite, GrotteCarte, Reprise } from '../components/HomeParts';
+import InkField from '../components/InkField';
+import SideNav, { ICONS } from '../components/SideNav';
+import type { NavItem } from '../components/SideNav';
 import type { Card } from '../components/HomeParts';
 import { pickResume } from '../game/resume';
 import type { SessionInfo } from '../server/types';
 import GoutteNook from '../components/GoutteNook';
 import { useEffect, useState } from 'react';
 import { BetaBadge } from '../components/MenuParts';
-import { Frame } from './Frame';
 import { SiteFooter } from './Info';
 import type { InfoView } from './Info';
 import { Tip } from '../components/Tip';
@@ -139,137 +141,161 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
   const showInvite = GOUTTE_ON && !student && !teacher && online;
   const side = showCave || showGoutte || showInvite;
   const form = formAt().form;
+  const logo = `${import.meta.env.BASE_URL}favicon.svg`;
+  const connected = !!student || !!teacher;
+  const toGames = () => {
+    const el = document.getElementById('ac-jeux');
+    const calm = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el?.scrollIntoView({ behavior: calm ? 'smooth' : 'auto', block: 'start' });
+  };
+  const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const nav: NavItem[] = [
+    { id: 'accueil', label: 'Accueil', icon: ICONS.accueil, onClick: toTop, current: true, phone: true },
+    { id: 'jeux', label: 'Mes jeux', icon: ICONS.jeux, onClick: toGames, phone: true },
+    ...(student ? [{ id: 'seances', label: 'Mes séances', icon: ICONS.seances, onClick: onSessions, badge: todo, phone: true }] : []),
+    ...(showGoutte ? [{ id: 'goutte', label: 'Ma goutte', icon: ICONS.goutte, onClick: onGoutte, phone: true }] : []),
+    ...(showCave ? [{ id: 'grotte', label: 'La grotte', icon: ICONS.grotte, onClick: onCave, phone: !showGoutte }] : []),
+    ...(teacher ? [{ id: 'ecole', label: 'Mon espace école', icon: ICONS.ecole, onClick: onDashboard, phone: true }] : []),
+    ...(teacher && onAdmin ? [{ id: 'admin', label: 'Administration', icon: ICONS.reglages, onClick: onAdmin }] : []),
+    ...(!connected && online ? [{ id: 'code', label: 'J’ai un code', icon: ICONS.code, onClick: () => onLogin('student'), phone: true }] : []),
+    { id: 'aide', label: 'Aide et contact', icon: ICONS.aide, onClick: () => onInfo('contact'), phone: true },
+  ];
   return (
-    <Frame scene>
-      <header className="ac-tete">
-        <div className="ac-marque">
-          <img className="ac-logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={48} height={48} />
-          <p className="ac-nom">Atelier</p>
-        </div>
-        {student ? (
-          <div className="ac-compte" role="group" aria-label="Compte élève">
-            <p className="ac-qui">
-              <strong>{student.student.name}</strong>
-              <span>
-                {student.class.name} · {student.school.name}
-              </span>
-            </p>
-            <button type="button" className="at-btn at-btn--discret ac-sortir" onClick={onLogout}>
-              Changer d’élève
-            </button>
+    <div className="ac-app" data-ds="eleve" data-theme="pro">
+      <SideNav items={nav} logo={logo} />
+      <div className="ac-colonne">
+        <header className="ac-tete">
+          <div className="ac-marque ac-marque--tel">
+            <img className="ac-logo" src={logo} alt="" width={40} height={40} />
+            <p className="ac-nom">Atelier</p>
           </div>
-        ) : teacher ? (
-          <div className="ac-compte" role="group" aria-label="Compte enseignant">
-            <button type="button" className="at-btn at-btn--principal" onClick={onDashboard}>
-              Mon espace école
-            </button>
-            {onAdmin && (
-              <button type="button" className="at-btn at-btn--secondaire" onClick={onAdmin}>
-                Administration
+          {student ? (
+            <div className="ac-compte" role="group" aria-label="Compte élève">
+              <p className="ac-qui">
+                <span className="ac-qui__bonjour">Bonjour, </span>
+                <strong>{student.student.name}</strong>
+                <span className="ac-qui__classe">
+                  {student.class.name} · {student.school.name}
+                </span>
+              </p>
+              <button type="button" className="at-btn at-btn--secondaire ac-sortir" onClick={onLogout}>
+                Changer d’élève
               </button>
-            )}
-            <button type="button" className="at-btn at-btn--discret ac-sortir" onClick={onLogout} title={teacher.email || undefined}>
-              Se déconnecter
-            </button>
-          </div>
-        ) : (
-          online && (
-            <nav className="ac-compte" aria-label="Connexion">
-              <button type="button" className="at-btn at-btn--secondaire" aria-label="Connexion élève" onClick={() => onLogin('student')}>
-                Élève
-              </button>
-              <button type="button" className="at-btn at-btn--secondaire" aria-label="Connexion enseignant" onClick={() => onLogin('teacher')}>
-                Enseignant
-              </button>
-            </nav>
-          )
-        )}
-      </header>
-
-      <div className="at-feuille ac-feuille" data-ds="eleve">
-        <div className="ac-haut">
-          <h1 className="ac-titre">{asking ? 'Quel est ton niveau ?' : teacher ? 'Les jeux' : 'Tes jeux'}</h1>
-          <div className="ac-outils">
-            {student && (
-              <button type="button" className="at-btn at-btn--secondaire" onClick={onSessions}>
-                Mes séances{todo ? <span className="ac-compteur">{todo}</span> : null}
-              </button>
-            )}
-            {!asking && <GradePicker grade={grade} homes={classGrades} ask={false} onPick={pick} />}
-          </div>
-        </div>
-        {asking && (
-          <div className="ac-choix-niveau">
-            <GradePicker grade={grade} homes={classGrades} ask onPick={pick} />
-            {!student && !teacher && !online && <p className="ac-note">Tes scores restent sur cet appareil.</p>}
-          </div>
-        )}
-
-        <div className="ac-corps" data-side={side ? 'yes' : 'no'} data-reprise={resume ? 'yes' : 'no'}>
-          {resume && (
-            <div className="ac-zone-reprise">
-              <Reprise r={resume} name={nameOf(resume.game)} onOpen={() => (resume.kind === 'session' ? onSessions() : onPlay(resume.game))} />
             </div>
+          ) : teacher ? (
+            <div className="ac-compte" role="group" aria-label="Compte enseignant">
+              <button type="button" className="at-btn at-btn--principal" onClick={onDashboard}>
+                Mon espace école
+              </button>
+              <button type="button" className="at-btn at-btn--secondaire ac-sortir" onClick={onLogout} title={teacher.email || undefined}>
+                Se déconnecter
+              </button>
+            </div>
+          ) : (
+            online && (
+              <nav className="ac-compte" aria-label="Connexion">
+                <button type="button" className="at-btn at-btn--secondaire" aria-label="Connexion élève" onClick={() => onLogin('student')}>
+                  Élève
+                </button>
+                <button type="button" className="at-btn at-btn--secondaire" aria-label="Connexion enseignant" onClick={() => onLogin('teacher')}>
+                  Enseignant
+                </button>
+              </nav>
+            )
           )}
-          <div className="ac-zone-jeux">
-            {grade === null ? (
-              <>
-                <h2 className="ac-sous-titre">Les jeux</h2>
-                <ul className="ac-apercu" aria-label="Les jeux d’Atelier">
-                  {GAMES.map((g) => (
-                    <li key={g.id} data-jeu={JEU_THEME[g.id]}>
-                      <span className="ac-apercu__dos" aria-hidden="true" />
-                      <span className="ac-apercu__txt">
-                        <span className="at-etiquette">
-                          {g.tag} · {g.grades}
-                        </span>
-                        <strong>
-                          {g.name}
-                          {g.beta && <BetaBadge className="at-beta" />}
-                        </strong>
-                        <span>{g.short}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <>
-                <h2 className="sr-only">Choisis un cahier</h2>
-                <ul key={grade} className="ac-cahiers" aria-label="Les jeux">
-                  {shelf.map((c, i) => (
-                    <Cahier key={c.id} c={c} index={i} onPlay={() => onPlay(c.id)} onPreview={() => setPreview(c.id)} />
-                  ))}
-                </ul>
-              </>
+        </header>
+
+        <main className="ac-main">
+          <section className="ac-hero" aria-labelledby="ac-h1">
+            <div className="ac-hero__txt">
+              <h1 className="ac-titre" id="ac-h1">
+                Les jeux de l’Atelier
+              </h1>
+              <p className="ac-accroche">Apprends en t’amusant et bats les vilains d’encre&nbsp;!</p>
+              {resume ? (
+                <Reprise r={resume} name={nameOf(resume.game)} onOpen={() => (resume.kind === 'session' ? onSessions() : onPlay(resume.game))} />
+              ) : (
+                <button
+                  type="button"
+                  className="at-btn at-btn--principal at-btn--large ac-jouer"
+                  onClick={() => (shelf.length > 0 ? onPlay(shelf[0].id) : toGames())}
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                    <path d="M8 5v14l11-7Z" />
+                  </svg>
+                  Jouer maintenant
+                </button>
+              )}
+            </div>
+            <InkField />
+          </section>
+
+          <section className="ac-section" id="ac-jeux" aria-labelledby="ac-h2">
+            <div className="ac-haut">
+              <h2 className="ac-sous-titre" id="ac-h2">
+                {asking ? 'Quel est ton niveau ?' : teacher ? 'Les jeux' : 'Mes jeux'}
+              </h2>
+              <div className="ac-outils">{!asking && <GradePicker grade={grade} homes={classGrades} ask={false} onPick={pick} />}</div>
+            </div>
+            {asking && (
+              <div className="ac-choix-niveau">
+                <GradePicker grade={grade} homes={classGrades} ask onPick={pick} />
+                {!student && !teacher && !online && <p className="ac-note">Tes scores restent sur cet appareil.</p>}
+              </div>
             )}
-          </div>
+            {grade === null ? (
+              <ul className="ac-apercu" aria-label="Les jeux d’Atelier">
+                {GAMES.map((g) => (
+                  <li key={g.id} data-jeu={JEU_THEME[g.id]}>
+                    <span className="ac-apercu__dos" aria-hidden="true" />
+                    <span className="ac-apercu__txt">
+                      <span className="at-etiquette">
+                        {g.tag} · {g.grades}
+                      </span>
+                      <strong>
+                        {g.name}
+                        {g.beta && <BetaBadge className="at-beta" />}
+                      </strong>
+                      <span>{g.short}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul key={grade} className="ac-jeux" aria-label="Les jeux">
+                {shelf.map((c) => (
+                  <CarteJeu key={c.id} c={c} onPlay={() => onPlay(c.id)} onPreview={() => setPreview(c.id)} />
+                ))}
+              </ul>
+            )}
+          </section>
+
           {side && (
-            <div className="ac-zone-compagnon">
+            <section className="ac-compagnons" aria-label="Ton compagnon">
               {showGoutte && <GoutteNook token={token} onOpen={onGoutte} />}
               {showInvite && <GoutteInvite art={<GoutteArt look={defaultLook()} stage={0} mood="sleep" size={112} />} onCode={() => onLogin('student')} />}
               {showCave && <GrotteCarte phase={bossPhase} formName={formName(form)} size={sceneStageOf(form)} onOpen={onCave} />}
-            </div>
+            </section>
           )}
-        </div>
 
-        {(install.mode === 'prompt' || install.mode === 'ios') && (
-          <section className="ac-installer" aria-label="Installer l’application">
-            {install.mode === 'prompt' ? (
-              <>
-                <button type="button" className="at-btn at-btn--secondaire" onClick={install.onInstall}>
-                  Installer l’application
-                </button>
-                <Tip label="À propos de l’installation">Les jeux s’ouvrent ensuite comme une application, même sans internet.</Tip>
-              </>
-            ) : (
-              <p className="ac-note">
-                Pour installer sur iPhone / iPad&nbsp;: touche <strong>Partager</strong> puis <strong>Sur l’écran d’accueil</strong>.
-              </p>
-            )}
-          </section>
-        )}
-        <SiteFooter onNav={onInfo} />
+          {(install.mode === 'prompt' || install.mode === 'ios') && (
+            <section className="ac-installer" aria-label="Installer l’application">
+              {install.mode === 'prompt' ? (
+                <>
+                  <button type="button" className="at-btn at-btn--secondaire" onClick={install.onInstall}>
+                    Installer l’application
+                  </button>
+                  <Tip label="À propos de l’installation">Les jeux s’ouvrent ensuite comme une application, même sans internet.</Tip>
+                </>
+              ) : (
+                <p className="ac-note">
+                  Pour installer sur iPhone / iPad&nbsp;: touche <strong>Partager</strong> puis <strong>Sur l’écran d’accueil</strong>.
+                </p>
+              )}
+            </section>
+          )}
+          <SiteFooter onNav={onInfo} />
+        </main>
       </div>
       {preview && (
         <PreviewWindow
@@ -283,6 +309,6 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
           }}
         />
       )}
-    </Frame>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { BetaBadge } from './MenuParts';
+import { GameArt } from './GameArt';
 import { InfoButton } from './Preview';
 import type { PreviewGame } from './Preview';
 import { JEU_THEME } from '../content/games';
@@ -19,44 +20,50 @@ export interface Card {
   beta?: boolean;
 }
 
-/** Les cahiers ne sont pas alignés au cordeau : une légère inclinaison, toujours la même pour un même rang. */
-const TILTS = ['-1.2deg', '0.8deg', '-0.5deg', '1.1deg', '-0.9deg', '0.5deg', '-1deg', '0.9deg'];
-
 const Arrow = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
     <path d="M5 12h14M13 6l6 6-6 6" />
   </svg>
 );
 
-/** Un cahier (composant « Cahier ») : un clic ouvre le jeu ; le « i » montre un extrait. Pas d'animation d'ouverture. */
-export function Cahier({ c, index, onPlay, onPreview }: { c: Card; index: number; onPlay: () => void; onPreview: () => void }) {
+/** Une carte de jeu : l'illustration, la matière, le nom, une phrase, les tampons gagnés et le bouton « jouer ». Un clic ouvre le menu du jeu ; le « i » montre un extrait. */
+export function CarteJeu({ c, onPlay, onPreview }: { c: Card; onPlay: () => void; onPreview: () => void }) {
   const stamps = c.stamps?.() ?? 0;
   return (
-    <li className="ac-cahier" data-jeu={JEU_THEME[c.id]} style={{ '--tilt': TILTS[index % TILTS.length] } as CSSProperties}>
-      <button type="button" className="at-cahier" aria-describedby={`ac-d-${c.id}`} onClick={onPlay}>
-        <span className="at-cahier__couv" aria-hidden="true" />
-        <span className="at-cahier__elastique" aria-hidden="true" />
-        <span className="at-cahier__etiquette">
-          <span className="at-cahier__matiere">
+    <li className="ac-jeu" data-jeu={JEU_THEME[c.id]}>
+      <button type="button" className="ac-jeu__bouton" aria-labelledby={`ac-n-${c.id}`} aria-describedby={`ac-d-${c.id}`} onClick={onPlay}>
+        <span className="ac-jeu__visuel" aria-hidden="true">
+          <GameArt id={c.id} />
+        </span>
+        <span className="ac-jeu__corps">
+          <span className="ac-jeu__matiere">
             {c.tag}
             {c.beta && <BetaBadge className="at-beta" />}
           </span>
-          <span className="at-cahier__nom">{c.name}</span>
-          <span className="ac-cahier__phrase" aria-hidden="true">
+          <span className="ac-jeu__nom" id={`ac-n-${c.id}`}>
+            {c.name}
+          </span>
+          <span className="ac-jeu__texte" id={`ac-d-${c.id}`}>
             {c.text}
           </span>
-        </span>
-        {stamps > 0 && (
-          <span className="ac-tampons" role="img" aria-label={`Tampons : ${stamps} sur 6`}>
-            {Array.from({ length: 6 }, (_, k) => (
-              <i key={k} data-on={k < stamps ? 'yes' : 'no'} />
-            ))}
+          <span className="ac-jeu__pied">
+            {stamps > 0 ? (
+              <span className="ac-tampons" role="img" aria-label={`Tampons : ${stamps} sur 6`}>
+                {Array.from({ length: 6 }, (_, k) => (
+                  <i key={k} data-on={k < stamps ? 'yes' : 'no'} />
+                ))}
+              </span>
+            ) : (
+              <span />
+            )}
+            <span className="ac-jeu__jouer" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5.5v13l11-6.5Z" />
+              </svg>
+            </span>
           </span>
-        )}
+        </span>
       </button>
-      <span className="ac-bulle" id={`ac-d-${c.id}`}>
-        {c.text}
-      </span>
       <InfoButton small onClick={onPreview} label={`Voir un extrait : ${c.name}`} />
     </li>
   );

@@ -28,6 +28,7 @@ import { allowedView, historyStep, isGameView, readNavState, viewTitle } from '.
 import type { NavState, View } from './nav';
 import Privacy from './pages/Privacy';
 import { armPageSound, turnPage } from './game/pageTurn';
+import { inkRun } from './game/ink';
 import { isAdmin } from './server/admin';
 import { serverEnabled } from './server/api';
 import { loadStudent, saveStudent, studentLogout } from './server/student';
@@ -57,7 +58,9 @@ function Pages() {
   const [teacher, setTeacher] = useState<TeacherSession | null>(() => (serverEnabled() ? loadTeacher() : null));
   const [recovery, setRecovery] = useState(ARRIVAL?.type === 'recovery');
   const [tab, setTab] = useState<'student' | 'teacher'>('student');
-  const [view, setView] = useState<View>(ARRIVAL ? (ARRIVAL.type === 'recovery' ? 'login' : 'dashboard') : 'home');
+  const [view, setViewRaw] = useState<View>(ARRIVAL ? (ARRIVAL.type === 'recovery' ? 'login' : 'dashboard') : 'home');
+  /** Changement d'écran demandé par un clic : il passe par la transition d'encre (sans animation si la personne l'a réduite). */
+  const setView = useCallback((v: View) => inkRun(() => setViewRaw(v)), []);
 
   /** le compte enseignant est aussi administrateur du site (réponse du serveur) */
   const [admin, setAdmin] = useState(false);
@@ -100,7 +103,7 @@ function Pages() {
     const onPop = (e: PopStateEvent) => {
       const next = allowedView(readNavState(e.state) ?? 'home', whoRef.current);
       if (!isGameView(next)) setActive(null);
-      setView(next);
+      setViewRaw(next); // « Retour » du navigateur : changement immédiat, sans transition
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);

@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.64',
+    date: '15 décembre 2026',
+    iso: '2026-12-15',
+    title: 'Un Atelier aux couleurs de l’encre',
+    changes: [
+      { kind: 'new', text: 'Quand tu ouvres un jeu ou une page, une goutte d’encre tombe sous ton doigt, s’étale sur l’écran, puis s’écoule. Elle disparaît si tu as demandé moins d’animations.' },
+      { kind: 'new', text: 'Une barre de navigation sur le côté (en bas sur téléphone) : Accueil, Mes jeux, Mes séances, Ma goutte, La grotte, Aide.' },
+      { kind: 'better', text: 'L’accueil a de nouvelles couleurs (ivoire, marine, doré) et des cartes illustrées pour chaque jeu. Les gouttes de l’image d’accueil s’écartent quand la souris passe.' },
+    ],
+  },
+  {
     version: '1.63',
     date: '15 décembre 2026',
     iso: '2026-12-15',

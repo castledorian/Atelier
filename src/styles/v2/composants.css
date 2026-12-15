@@ -14,11 +14,11 @@
 .at-fiche { background: var(--papier-clair); border-radius: var(--rayon-papier); box-shadow: var(--ombre-cahier); padding: var(--esp-4); }
 
 /* Boutons */
-.at-btn { --fond: var(--ruban); --fond-survol: var(--ruban-fonce); appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-2);
+.at-btn { --fond: var(--dore); --fond-survol: var(--dore-fonce); --sur-fond: var(--marine); appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-2);
   min-height: 48px; padding: 0 var(--esp-5); border-radius: var(--rayon-controle); border: 2px solid transparent;
   font: 700 17px/20px var(--font-texte); cursor: pointer; transition: background-color var(--duree-courte), transform var(--duree-courte); text-decoration: none; }
 .at-btn svg { width: 20px; height: 20px; flex: none; }
-.at-btn--principal { background: var(--fond); color: var(--sur-accent); box-shadow: inset 0 -3px 0 rgba(0,0,0,.22); }
+.at-btn--principal { background: var(--fond); color: var(--sur-fond); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
 .at-btn--principal:hover { background: var(--fond-survol); }
 .at-btn--principal:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 rgba(0,0,0,.22); }
 .at-btn--secondaire { background: var(--papier-clair); color: var(--encre); border-color: var(--trait-fort); }
@@ -28,7 +28,7 @@
 .at-btn[disabled] { opacity: 1; background: var(--papier-voile); color: var(--encre-pale); border-color: var(--trait); box-shadow: none; cursor: not-allowed; }
 .at-btn--large { min-height: 56px; padding: 0 var(--esp-7); font-size: 20px; }
 /* Dans un jeu, le bouton principal prend la couleur du jeu */
-[data-jeu] .at-btn--principal { --fond: var(--jeu); --fond-survol: var(--jeu-encre); }
+[data-jeu] .at-btn--principal { --fond: var(--jeu); --fond-survol: var(--jeu-encre); --sur-fond: var(--sur-accent); }
 [data-jeu="facteur"] .at-btn--principal { --fond: var(--jeu-encre); --fond-survol: #5a4314; }
 
 /* Couleur de chaque jeu (une seule ligne à changer par jeu) */
@@ -52,7 +52,7 @@
 .at-aide { margin: var(--esp-2) 0 0; color: var(--encre-douce); font-size: 17px; line-height: 26px; }
 
 /* Étiquette (machine à écrire) */
-.at-etiquette { font: 700 13px/16px var(--font-machine); letter-spacing: .08em; text-transform: uppercase; color: var(--ruban); }
+.at-etiquette { font: 700 13px/16px var(--font-machine); letter-spacing: .08em; text-transform: uppercase; color: var(--encre-douce); }
 [data-jeu] .at-etiquette { color: var(--jeu-encre); }
 .at-beta { display: inline-block; font: 700 11px/14px var(--font-machine); letter-spacing: .1em; text-transform: uppercase; color: var(--attention); border: 1.5px solid currentColor; border-radius: 3px; padding: 2px 5px; transform: rotate(-2deg); }
 

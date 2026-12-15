@@ -1,24 +1,31 @@
 /* Atelier — jetons du système de design (copie de l’artefact « Atelier — système de design »).
    Une seule source de valeurs pour tout le site : les composants v2 n’écrivent aucune couleur, taille ou ombre en dur.
    Thèmes : `eleve` par défaut ; `enseignant` (papier uni, sans réglure) via data-ds="enseignant". */
+/* Règle 60/30/10 : ivoire (60 %), marine (30 %), doré (10 %). La couleur propre à chaque jeu (--jeu-*) ne sert que sur sa carte,
+   son menu et sa partie : jamais dans le cadre du site. */
 :root, [data-ds="eleve"] {
-  --bureau: #3b2a1d;
-  --papier: #f6efdf;
-  --papier-clair: #fffbf1;
-  --papier-voile: #efe5cf;
-  --encre: #1b1915;
-  --encre-douce: #5d564a;
-  --encre-pale: #6a6255;
-  --trait: #d9cfba;
-  --trait-fort: #8a7f6a;
+  --ivoire: #f7f3ec;
+  --marine: #142b50;
+  --marine-clair: #1f3d6b;
+  --dore: #f5b536;
+  --dore-fonce: #e3a021;
+  --bureau: var(--marine);
+  --papier: var(--ivoire);
+  --papier-clair: #fffdf9;
+  --papier-voile: #efe9dd;
+  --encre: var(--marine);
+  --encre-douce: #44506a;
+  --encre-pale: #566179;
+  --trait: #ddd5c4;
+  --trait-fort: #8a8473;
   --ruban: #b02a18;
   --ruban-fonce: #8c2112;
   --sur-accent: #ffffff;
-  --encre-bleue: #26407c;
+  --encre-bleue: #1d4ea0;
   --seyes: #4668be17;
   --seyes-fort: #4668be2b;
   --marge: #c43428a6;
-  --or: #c8961e;
+  --or: var(--dore);
   --or-encre: #7a5a10;
   --reussite: #2e6b45;
   --attention: #9a4a12;
@@ -46,15 +53,14 @@
   --jeu-facteur: #b8892b;
   --jeu-facteur-encre: #70541a;
   --jeu-facteur-voile: #f6edd9;
-  --ombre-feuille: 0 1px 0 rgba(27,25,21,0.06), 0 10px 24px -14px rgba(27,25,21,0.45);
-  --ombre-cahier: 0 1px 1px rgba(27,25,21,0.18), 0 6px 14px -6px rgba(27,25,21,0.40);
-  --ombre-levee: 0 2px 2px rgba(27,25,21,0.16), 0 14px 24px -10px rgba(27,25,21,0.45);
+  --ombre-feuille: 0 1px 0 rgba(20,43,80,0.06), 0 10px 24px -14px rgba(20,43,80,0.45);
+  --ombre-cahier: 0 1px 1px rgba(20,43,80,0.18), 0 6px 14px -6px rgba(20,43,80,0.40);
+  --ombre-levee: 0 2px 2px rgba(20,43,80,0.16), 0 14px 24px -10px rgba(20,43,80,0.45);
 }
 [data-ds="enseignant"] {
-  --bureau: #2e2a26;
-  --papier: #f8f3e7;
-  --papier-clair: #fffdf8;
-  --papier-voile: #f0eadc;
+  --papier: #f8f5ee;
+  --papier-clair: #fffdf9;
+  --papier-voile: #efe9dd;
   --seyes: #00000000;
   --seyes-fort: #00000000;
 }
