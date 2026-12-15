@@ -33,6 +33,7 @@ export const RELEASES: Release[] = [
       { kind: 'better', text: 'Accueil : un bloc de feuilles réglées posé sur le bureau. Le choix du niveau est plus visible, et les cahiers des jeux se rangent par trois ou quatre sur tablette et ordinateur.' },
       { kind: 'better', text: 'Téléphone : les cahiers sont posés à plat l’un sous l’autre, avec la phrase qui explique chaque jeu écrite sur l’étiquette (plus besoin de la bulle, absente sur écran tactile).' },
       { kind: 'better', text: 'Espace enseignant et administration : papier uni sans réglure derrière les chiffres, seule la marge rouge reste ; boutons, onglets et tableaux en texte droit et net. La machine à écrire est gardée pour les titres de page.' },
+      { kind: 'better', text: 'Lisibilité : la réglure est beaucoup plus discrète, les étiquettes des cahiers et les fiches des menus ont un fond uni, le voile derrière un menu de jeu est plus opaque, et sur téléphone le bouton « i » et les gommettes ne se chevauchent plus.' },
       { kind: 'better', text: 'Menus des jeux : des fiches bristol (lignes bleues, filet rouge en tête), un peu plus grandes sur tablette. Liens à l’encre bleue, chiffres clés de l’espace enseignant tamponnés.' },
     ],
   },

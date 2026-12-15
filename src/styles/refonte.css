@@ -9,8 +9,8 @@
 :root {
   --ink-blue: #26407c;
   --ink-blue-hi: #1c3166;
-  --seyes-line: rgba(70, 104, 190, 0.16);
-  --seyes-line-strong: rgba(70, 104, 190, 0.32);
+  --seyes-line: rgba(70, 104, 190, 0.07);
+  --seyes-line-strong: rgba(70, 104, 190, 0.15);
   --margin-red: rgba(196, 52, 40, 0.55);
   --ls: 8px; /* pas de la réglure Seyès (≈ 2 mm) */
   --paper-shadow: 0 1px 0 rgba(27, 25, 21, 0.06), 0 10px 24px -14px rgba(27, 25, 21, 0.45);
@@ -21,7 +21,7 @@
   background:
     radial-gradient(120% 70% at 50% -10%, rgba(255, 220, 170, 0.18), transparent 65%),
     radial-gradient(80% 60% at 50% 120%, rgba(0, 0, 0, 0.35), transparent 70%),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 6px, rgba(255, 255, 255, 0.018) 6px 7px, transparent 7px 13px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 9px),
     linear-gradient(180deg, #503a2a, #382819 55%, #2b1e15);
 }
 
@@ -69,7 +69,6 @@
 .desk[data-theme='pro'] .title,
 .desk[data-theme='pro'] .title-sm {
   color: var(--color-ink);
-  text-shadow: 0 0 0.6px rgba(27, 25, 21, 0.6);
 }
 /* le filet sous le titre : le double trait rouge des jeux, partout */
 .desk[data-theme='pro'] .rule {
@@ -408,14 +407,13 @@
 }
 
 /* ─── Les cahiers ─── */
-.nb-label {
-  border-radius: 2px;
-  background:
-    repeating-linear-gradient(180deg, transparent 0 15px, rgba(70, 104, 190, 0.22) 15px 16px) 0 26px / 100% calc(100% - 26px) no-repeat,
-    #fbf6ea;
-}
+
 .nb-name {
   font-family: 'Special Elite', 'Courier New', monospace;
+}
+.nb-label {
+  border-radius: 2px;
+  background: #fffbf1;
 }
 .nb-tag {
   font-family: 'Courier Prime', 'Courier New', monospace;
@@ -477,34 +475,33 @@
     color: rgba(27, 25, 21, 0.82);
   }
   .nb-stamps {
+    position: relative;
     left: auto;
-    right: 40px;
-    top: 16px;
+    right: auto;
     bottom: auto;
-    width: 74px;
-    gap: 3px;
+    width: auto;
+    margin: -2px 34px 12px;
+    gap: 6px;
   }
   .nb-stamps i {
     max-width: 10px;
     border-width: 1.5px;
   }
   .desk .nb-item .info-btn.info-btn-sm {
-    top: 50%;
-    right: -8px;
-    transform: translateY(-50%);
+    top: 8px;
+    right: 8px;
+  }
+  .nb-label {
+    margin-right: 46px;
   }
 }
 
 /* ─── Les menus des jeux : des fiches bristol ─── */
 .desk:not([data-theme='pro']) .card {
   border-radius: 3px;
-  background-color: #fffaf0;
-  background-image:
-    linear-gradient(180deg, transparent 0 26px, rgba(196, 52, 40, 0.5) 26px 28px, transparent 28px),
-    repeating-linear-gradient(180deg, transparent 0 25px, rgba(70, 104, 190, 0.17) 25px 26px);
-  background-position: 0 0, 0 30px;
-  background-repeat: no-repeat, repeat;
-  background-attachment: local;
+  background-color: #fffbf1;
+  background-image: linear-gradient(180deg, transparent 0 26px, rgba(196, 52, 40, 0.5) 26px 28px, transparent 28px);
+  background-repeat: no-repeat;
   box-shadow:
     5px 6px 0 var(--color-ink),
     0 24px 50px -18px rgba(27, 25, 21, 0.55);
@@ -669,4 +666,33 @@
 .desk[data-look='outil'] .facts li {
   background: #fff;
   box-shadow: 0 1px 2px rgba(27, 25, 21, 0.06);
+}
+
+/* ─── Lisibilité : le texte repose toujours sur un fond uni ─── */
+/* écran de jeu derrière un menu : voile plus opaque, la scène ne concurrence plus la fiche */
+.overlay {
+  background: rgba(244, 237, 220, 0.92);
+}
+/* liste des jeux de l'accueil : un peu d'air autour des mots */
+.hm-pad .intro-games li {
+  padding: 4px 0 4px 14px;
+}
+/* pages d'information et formulaires : le contenu est sur une feuille unie, la réglure reste dans les marges */
+.desk[data-theme='pro'] .sheet:not(.sheet-cave) .page-in {
+  padding: clamp(12px, 2.4vw, 22px);
+  border-radius: 4px;
+  background: rgba(251, 247, 236, 0.94);
+}
+.desk[data-look='outil'] .sheet:not(.sheet-cave) .page-in {
+  background: none;
+  padding: 0;
+}
+.desk[data-theme='pro'] .page-in .tip-box {
+  z-index: 40;
+}
+@media (prefers-contrast: more) {
+  :root {
+    --seyes-line: transparent;
+    --seyes-line-strong: transparent;
+  }
 }
