@@ -24,6 +24,18 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.60',
+    date: '15 décembre 2026',
+    iso: '2026-12-15',
+    title: 'Refonte graphique : un vrai cahier d’écolier sur toutes les pages',
+    changes: [
+      { kind: 'better', text: 'Toutes les pages (accueil, connexion, espace enseignant, administration, informations) sont écrites sur une page de cahier : réglure Seyès bleue, marge rouge, titres à la machine à écrire. Boutons, onglets et champs suivent le même trait d’encre que les jeux.' },
+      { kind: 'better', text: 'Accueil : un grand cahier à spirale ouvert sur le bureau. Le choix du niveau est plus visible, et les cahiers des jeux se rangent par trois ou quatre sur tablette et ordinateur.' },
+      { kind: 'better', text: 'Téléphone : les cahiers sont posés à plat l’un sous l’autre, avec la phrase qui explique chaque jeu écrite sur l’étiquette (plus besoin de la bulle, absente sur écran tactile).' },
+      { kind: 'better', text: 'Menus des jeux : des fiches bristol (lignes bleues, filet rouge en tête), un peu plus grandes sur tablette. Liens à l’encre bleue, chiffres clés de l’espace enseignant tamponnés.' },
+    ],
+  },
+  {
     version: '1.59',
     date: '15 décembre 2026',
     iso: '2026-12-15',

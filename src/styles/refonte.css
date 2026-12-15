@@ -1,0 +1,581 @@
+/* ───────── Refonte graphique v1.60 : « le cahier d'écolier » partout ─────────
+   Une seule idée forte, appliquée à toutes les pages : la vraie réglure Seyès d'un cahier français
+   (lignes bleu pâle tous les 8 px, une ligne plus marquée sur quatre, marge rouge à gauche).
+   Les jeux gardent leur scène ; leurs menus deviennent des fiches bristol (lignes bleues, filet rouge en tête).
+   60-30-10 : papier (fonds) · encre noire + encre bleue de stylo-plume (texte, liens, sélection) · ruban rouge (marge, action, état actif).
+   Rien n'est une image : uniquement des dégradés CSS, sans coût de téléchargement (réseaux scolaires lents).
+   Cette feuille vient en tout dernier : à égalité de sélecteur, elle l'emporte sur les précédentes. */
+
+:root {
+  --ink-blue: #26407c;
+  --ink-blue-hi: #1c3166;
+  --seyes-line: rgba(70, 104, 190, 0.16);
+  --seyes-line-strong: rgba(70, 104, 190, 0.32);
+  --margin-red: rgba(196, 52, 40, 0.55);
+  --ls: 8px; /* pas de la réglure Seyès (≈ 2 mm) */
+  --paper-shadow: 0 1px 0 rgba(27, 25, 21, 0.06), 0 10px 24px -14px rgba(27, 25, 21, 0.45);
+}
+
+/* ─── Le bureau : bois plus chaud et plus profond, lumière de fenêtre douce ─── */
+.desk {
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(255, 220, 170, 0.18), transparent 65%),
+    radial-gradient(80% 60% at 50% 120%, rgba(0, 0, 0, 0.35), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 6px, rgba(255, 255, 255, 0.018) 6px 7px, transparent 7px 13px),
+    linear-gradient(180deg, #503a2a, #382819 55%, #2b1e15);
+}
+
+/* ─── La réglure Seyès, réutilisable ─── */
+.desk[data-theme='pro'] .sheet:not(.sheet-cave),
+.hm-pad {
+  --mx: clamp(26px, 5.5vw, 68px); /* position de la marge rouge */
+  background-color: #f6efdf;
+  background-image:
+    linear-gradient(90deg, transparent calc(var(--mx) - 1px), var(--margin-red) calc(var(--mx) - 1px), var(--margin-red) calc(var(--mx) + 1px), transparent calc(var(--mx) + 1px)),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--ls) * 4 - 1px), var(--seyes-line-strong) calc(var(--ls) * 4 - 1px) calc(var(--ls) * 4)),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--ls) - 1px), var(--seyes-line) calc(var(--ls) - 1px) var(--ls));
+  background-attachment: local;
+}
+
+/* ─── Habillage « pro » : même papier, même encre que les jeux ─── */
+.desk[data-theme='pro'] {
+  --color-paper: #f6efdf;
+  --color-paper-hi: #fffbf1;
+  --pro-line: rgba(27, 25, 21, 0.16);
+  --pro-line-strong: rgba(27, 25, 21, 0.38);
+  --pro-r: 5px;
+  --pro-shadow: var(--paper-shadow);
+}
+.desk[data-theme='pro'] .sheet:not(.sheet-cave) {
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 30px 70px rgba(0, 0, 0, 0.55);
+}
+/* le texte commence après la marge rouge, comme dans un vrai cahier */
+.desk[data-theme='pro'] .sheet:not(.sheet-cave) .page {
+  padding-left: calc(var(--mx) + clamp(12px, 2.4vw, 26px));
+  padding-right: clamp(14px, 3.4vw, 34px);
+}
+.desk[data-theme='pro'] .sheet:not(.sheet-cave) .page-in {
+  margin-left: 0;
+}
+@media (min-width: 900px) {
+  .desk[data-theme='pro'] .sheet:not(.sheet-cave) .page-in {
+    margin-left: auto;
+  }
+}
+
+/* Titres : machine à écrire, encre légèrement bavée */
+.desk[data-theme='pro'] .title,
+.desk[data-theme='pro'] .title-sm {
+  color: var(--color-ink);
+  text-shadow: 0 0 0.6px rgba(27, 25, 21, 0.6);
+}
+/* le filet sous le titre : le double trait rouge des jeux, partout */
+.desk[data-theme='pro'] .rule {
+  width: 88px;
+  height: 7px;
+  margin-top: 12px;
+  border: 0;
+  border-top: 2px solid var(--color-ribbon);
+  border-bottom: 2px solid var(--color-ribbon);
+  border-radius: 0;
+  background: none;
+}
+/* étiquette au-dessus d'un titre : en bas de casse, à la machine, en rouge */
+.desk[data-theme='pro'] .eyebrow {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.desk[data-theme='pro'] .subhead {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--color-ink);
+}
+
+/* Boutons : lettres de machine à écrire, coins à peine arrondis, trait d'encre dessous */
+.desk[data-theme='pro'] .btn {
+  min-height: 48px;
+  padding: 2px 22px 0;
+  border-radius: 6px;
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.desk[data-theme='pro'] .btn-primary {
+  border: 1px solid var(--color-ink);
+  background: var(--color-ink);
+  color: #fffbf1;
+  box-shadow: 0 3px 0 var(--color-ribbon);
+}
+.desk[data-theme='pro'] .btn-primary:hover {
+  background: #36312a;
+  box-shadow: 0 4px 0 var(--color-ribbon);
+}
+.desk[data-theme='pro'] .btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--color-ribbon);
+}
+.desk[data-theme='pro'] .btn-ghost {
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-paper-hi);
+  box-shadow: 0 2px 0 var(--color-ink);
+}
+.desk[data-theme='pro'] .btn-ghost:hover {
+  background: #fff;
+  border-color: var(--color-ink);
+}
+.desk[data-theme='pro'] .btn-ghost:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--color-ink);
+}
+.desk[data-theme='pro'] .back-btn,
+.desk[data-theme='pro'] .u-back {
+  border: 1.5px solid var(--color-ink);
+  border-radius: 6px;
+  background: var(--color-paper-hi);
+  box-shadow: 0 2px 0 var(--color-ink);
+  font-family: 'Courier Prime', 'Courier New', monospace;
+}
+.desk[data-theme='pro'] .back-btn:active,
+.desk[data-theme='pro'] .u-back:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.desk[data-theme='pro'] .btn:disabled,
+.desk[data-theme='pro'] .btn[aria-disabled='true'] {
+  border-color: rgba(27, 25, 21, 0.2);
+  background: #ebe4d3;
+  color: #6c6557;
+  box-shadow: none;
+}
+
+/* Liens : l'encre bleue du stylo-plume */
+.desk[data-theme='pro'] .link,
+.desk[data-theme='pro'] .foot-link,
+.desk[data-theme='pro'] .inline-link {
+  color: var(--ink-blue);
+  text-decoration-color: rgba(38, 64, 124, 0.4);
+}
+.desk[data-theme='pro'] .link:hover,
+.desk[data-theme='pro'] .foot-link:hover,
+.desk[data-theme='pro'] .inline-link:hover {
+  color: var(--ink-blue-hi);
+  text-decoration-color: currentColor;
+}
+
+/* Surfaces posées sur la page : des feuilles volantes, pas des « cartes » d'application */
+.desk[data-theme='pro'] .who,
+.desk[data-theme='pro'] .notice,
+.desk[data-theme='pro'] .tbl-wrap,
+.desk[data-theme='pro'] .adm-wrap,
+.desk[data-theme='pro'] .u-card,
+.desk[data-theme='pro'] .u-stat,
+.desk[data-theme='pro'] .u-lead,
+.desk[data-theme='pro'] .gcard,
+.desk[data-theme='pro'] .card,
+.desk[data-theme='pro'] .adm-kpis li,
+.desk[data-theme='pro'] .facts li,
+.desk[data-theme='pro'] .adm-search,
+.desk[data-theme='pro'] .sp-card,
+.desk[data-theme='pro'] .grade-pop .grade-in {
+  border: 1px solid var(--pro-line);
+  border-radius: var(--pro-r);
+  background: var(--color-paper-hi);
+  box-shadow: var(--pro-shadow);
+}
+.desk[data-theme='pro'] .u-lead {
+  border-left: 3px solid var(--color-ribbon);
+}
+.desk[data-theme='pro'] .u-advice-item {
+  border-radius: var(--pro-r);
+  background: rgba(255, 251, 241, 0.7);
+}
+/* chiffres clés : gros chiffres tamponnés */
+.desk[data-theme='pro'] .facts li > :first-child,
+.desk[data-theme='pro'] .adm-kpis li > :first-child {
+  font-family: 'Special Elite', 'Courier New', monospace;
+}
+
+/* Tableaux : lignes de cahier, en-tête à la machine */
+.desk[data-theme='pro'] .tbl th,
+.desk[data-theme='pro'] .adm-table th {
+  border-bottom: 2px solid var(--color-ink);
+  background: #f3ecdb;
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-weight: 700;
+}
+.desk[data-theme='pro'] .tbl td,
+.desk[data-theme='pro'] .adm-table td {
+  border-bottom-color: var(--seyes-line-strong);
+}
+.desk[data-theme='pro'] .tbl tbody tr:hover td,
+.desk[data-theme='pro'] .adm-table tbody tr:hover td {
+  background: rgba(38, 64, 124, 0.05);
+}
+
+/* Champs : une ligne d'écriture encadrée, l'encre bleue au focus */
+.desk[data-theme='pro'] .field {
+  border: 1.5px solid var(--pro-line-strong);
+  border-radius: 5px;
+  background: #fffdf7;
+}
+.desk[data-theme='pro'] .field:focus,
+.desk[data-theme='pro'] .field:focus-visible {
+  outline: none;
+  border-color: var(--ink-blue);
+  box-shadow: 0 0 0 3px rgba(38, 64, 124, 0.22);
+}
+
+/* Choix segmentés (niveau, élève/enseignant…) : la case cochée est remplie d'encre */
+.desk[data-theme='pro'] .seg {
+  gap: 6px;
+}
+.desk[data-theme='pro'] .seg-b,
+.desk[data-theme='pro'] .class-tab,
+.desk[data-theme='pro'] .u-chip,
+.desk[data-theme='pro'] .chip,
+.desk[data-theme='pro'] .diff {
+  border: 1.5px solid var(--pro-line-strong);
+  border-radius: 6px;
+  background: var(--color-paper-hi);
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-weight: 700;
+}
+.desk[data-theme='pro'] .seg-b:hover,
+.desk[data-theme='pro'] .class-tab:hover {
+  border-color: var(--color-ink);
+}
+.desk[data-theme='pro'] .seg-b[aria-checked='true'],
+.desk[data-theme='pro'] .seg-b[aria-selected='true'],
+.desk[data-theme='pro'] .seg-b[aria-pressed='true'],
+.desk[data-theme='pro'] .class-tab[aria-selected='true'] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: #fffbf1;
+  box-shadow: 0 3px 0 var(--color-ribbon);
+}
+
+/* Onglets de parties : un trait rouge de surligneur */
+.desk[data-theme='pro'] .part-bar {
+  border-bottom: 2px solid var(--seyes-line-strong);
+}
+.desk[data-theme='pro'] .part-tab {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-weight: 700;
+}
+
+/* Volets repliables : le « + » devient une puce d'encre */
+.desk[data-theme='pro'] .fold > summary {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+}
+.desk[data-theme='pro'] .fold > summary::before {
+  border: 1.5px solid var(--color-ink);
+}
+
+/* Bulles d'aide : papier noir, comme un tampon */
+.desk[data-theme='pro'] .tip-box {
+  border-radius: 6px;
+  background: #221f1a;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+/* Pied de page : une ligne de cahier, liens à l'encre bleue */
+.site-foot {
+  border-top: 2px solid var(--seyes-line-strong);
+}
+.desk[data-theme='pro'] .foot-link {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+}
+.desk[data-theme='pro'] .foot-link[aria-current='page'] {
+  color: var(--color-ink);
+}
+
+/* Pastille bêta : un tampon rouge */
+.beta-badge {
+  border-width: 2px;
+  border-radius: 2px;
+  background: transparent;
+  font-size: 13px;
+  mix-blend-mode: multiply;
+}
+
+/* ─── L'accueil ─── */
+.desk-scene .hm-brand .title {
+  color: #f8f1de;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.desk-scene .hm-brand .title {
+  letter-spacing: 0.04em;
+}
+.desk-scene .hm-brand .eyebrow {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #efcf9f;
+}
+.desk-scene .acct-btn {
+  border-radius: 6px;
+  font-family: 'Courier Prime', 'Courier New', monospace;
+}
+.desk-scene .acct-btn:last-child {
+  border-color: #f8f1de;
+  background: #f8f1de;
+  color: var(--color-ink);
+}
+.desk-scene .acct-btn:last-child:hover {
+  background: #fff;
+}
+
+/* Le sous-main devient un grand cahier à spirale ouvert sur le bureau */
+.hm-pad {
+  position: relative;
+  margin-top: clamp(22px, 3.4vw, 36px);
+  padding: clamp(30px, 4vw, 44px) clamp(14px, 3vw, 36px) clamp(18px, 3vw, 30px) calc(var(--mx) + clamp(12px, 2.4vw, 26px));
+  border-radius: 6px 6px 8px 8px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 2px 0 #e3d9c2,
+    0 4px 0 #efe6d2,
+    0 6px 0 #ddd2b9,
+    0 34px 60px -20px rgba(0, 0, 0, 0.75);
+}
+/* la spirale : des anneaux de métal le long du bord supérieur */
+.hm-pad::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 18px;
+  right: 18px;
+  height: 26px;
+  background:
+    radial-gradient(circle at 50% 70%, #2b1e15 0 4px, transparent 4.5px) 0 0 / 28px 26px repeat-x,
+    linear-gradient(90deg, transparent 0 9px, #cfc8bb 9px 11px, #8e877b 11px 13px, #ece7dc 13px 15px, transparent 15px) 0 0 / 28px 17px repeat-x;
+  pointer-events: none;
+}
+
+/* le niveau choisi, rappelé en haut de la page */
+.hm-pad .grade-pop > summary {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: 16px;
+}
+.hm-pad .grade-now {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+/* Sans niveau choisi : le choix du niveau est la première chose à faire, on le rend évident */
+.hm-pad .grade-fold:not(.grade-pop) > summary {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: clamp(20px, 3.4vw, 26px);
+  font-weight: 400;
+}
+.hm-pad .grade-fold:not(.grade-pop) > summary::before {
+  display: none;
+}
+.hm-pad .grade-fold:not(.grade-pop) .seg {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 520px;
+}
+.hm-pad .grade-fold:not(.grade-pop) .seg-b {
+  min-height: 56px;
+  margin: 0;
+  font-size: 19px;
+}
+.hm-ask {
+  color: rgba(27, 25, 21, 0.78);
+}
+/* la liste des jeux, écrite à la main sur les lignes */
+.hm-pad .intro-games {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 14px 28px;
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.hm-pad .intro-games li {
+  padding-left: 14px;
+  border-left: 2px solid var(--seyes-line-strong);
+}
+.hm-pad .intro-games strong {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 18px;
+  font-weight: 400;
+}
+.hm-pad .hm-sub {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* ─── Les cahiers ─── */
+.nb-label {
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 15px, rgba(70, 104, 190, 0.22) 15px 16px) 0 26px / 100% calc(100% - 26px) no-repeat,
+    #fbf6ea;
+}
+.nb-name {
+  font-family: 'Special Elite', 'Courier New', monospace;
+}
+.nb-tag {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: 14px;
+}
+.nb-blurb {
+  display: none;
+}
+/* le « i » est posé sur le coin du cahier (et non sous lui) */
+.desk .nb-item .info-btn.info-btn-sm {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+}
+/* tablette et ordinateur : trois ou quatre cahiers par rangée, la taille suit aussi la hauteur de l'écran */
+@media (min-width: 560px) {
+  .nb-grid {
+    --nb-w: clamp(150px, min(calc((100vh - 420px) * 0.375), calc((100vw - 260px) / 3)), 240px);
+  }
+}
+
+/* Téléphone en portrait : les cahiers sont posés à plat, l'un sous l'autre, avec leur phrase lisible
+   (pas de bulle au survol sur écran tactile : la phrase est donc écrite sur l'étiquette) */
+@media (max-width: 559px) {
+  .nb-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 4px 0 10px;
+  }
+  .nb-item,
+  .nb-item:active {
+    transform: none;
+  }
+  .nb-art {
+    aspect-ratio: auto;
+    min-height: 96px;
+    border-radius: 3px 8px 8px 3px;
+  }
+  .nb-art::before {
+    width: 22px;
+  }
+  .nb-art::after {
+    right: 18px;
+  }
+  .nb-label {
+    position: relative;
+    inset: auto;
+    margin: 12px 34px 12px 34px;
+    padding: 8px 10px 9px;
+    gap: 3px;
+    background: #fbf6ea;
+  }
+  .nb-name {
+    font-size: 19px;
+  }
+  .nb-blurb {
+    display: block;
+    font: 400 14px/1.35 system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    color: rgba(27, 25, 21, 0.82);
+  }
+  .nb-stamps {
+    left: auto;
+    right: 40px;
+    top: 16px;
+    bottom: auto;
+    width: 74px;
+    gap: 3px;
+  }
+  .nb-stamps i {
+    max-width: 10px;
+    border-width: 1.5px;
+  }
+  .desk .nb-item .info-btn.info-btn-sm {
+    top: 50%;
+    right: -8px;
+    transform: translateY(-50%);
+  }
+}
+
+/* ─── Les menus des jeux : des fiches bristol ─── */
+.desk:not([data-theme='pro']) .card {
+  border-radius: 3px;
+  background-color: #fffaf0;
+  background-image:
+    linear-gradient(180deg, transparent 0 26px, rgba(196, 52, 40, 0.5) 26px 28px, transparent 28px),
+    repeating-linear-gradient(180deg, transparent 0 25px, rgba(70, 104, 190, 0.17) 25px 26px);
+  background-position: 0 0, 0 30px;
+  background-repeat: no-repeat, repeat;
+  background-attachment: local;
+  box-shadow:
+    5px 6px 0 var(--color-ink),
+    0 24px 50px -18px rgba(27, 25, 21, 0.55);
+}
+.desk:not([data-theme='pro']) .card .back-btn {
+  border-radius: 4px;
+  background: #fffaf0;
+}
+.desk:not([data-theme='pro']) .card .btn {
+  border-radius: 4px;
+}
+.desk:not([data-theme='pro']) .card .tool {
+  border-radius: 4px;
+  background: rgba(255, 250, 240, 0.85);
+}
+.desk:not([data-theme='pro']) .card .tool:hover {
+  background: #fff;
+}
+
+/* Tablette : les menus de jeux un peu plus grands, plus lisibles à bout de bras */
+@media (min-width: 700px) and (max-width: 1399px) and (min-height: 900px) {
+  .card {
+    zoom: 1.14;
+  }
+}
+
+/* Impression : pas de réglure ni de bureau */
+@media print {
+  .desk[data-theme='pro'] .sheet:not(.sheet-cave),
+  .hm-pad {
+    background: #fff;
+  }
+  .hm-pad::before {
+    display: none;
+  }
+  .desk[data-theme='pro'] .sheet:not(.sheet-cave) .page {
+    padding-left: 0;
+  }
+}
+
+/* Chiffres clés de l'espace enseignant : étiquette à la machine, chiffre tamponné */
+.desk[data-theme='pro'] .u-stat-label {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: rgba(27, 25, 21, 0.72);
+}
+.desk[data-theme='pro'] .u-stat-value {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-weight: 400;
+}
+
+/* Téléphone : la marge rouge se rapproche du bord pour laisser la place au contenu */
+@media (max-width: 480px) {
+  .desk[data-theme='pro'] .sheet:not(.sheet-cave),
+  .hm-pad {
+    --mx: 18px;
+  }
+}

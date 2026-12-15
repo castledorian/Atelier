@@ -22,6 +22,7 @@
 @import "./styles/ui.css"; /* Pièces des pages de données : fiche élève, conseils, bulles « i », impression */
 @import "./styles/cahier.css"; /* Les cahiers de l'accueil (étagère) et l'animation d'ouverture */
 @import "./styles/pro.css"; /* Habillage « pro » (accueil, enseignant, administration, informations) : en dernier, il l'emporte à égalité */
+@import "./styles/refonte.css"; /* Refonte v1.60 : réglure Seyès, fiches bristol, cahiers à plat sur téléphone (tout en dernier) */
 
 @font-face {
   font-family: "Special Elite";

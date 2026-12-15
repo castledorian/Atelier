@@ -245,6 +245,9 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
                           {c.beta && <BetaBadge />}
                         </span>
                         <span className="nb-name">{c.name}</span>
+                        <span className="nb-blurb" aria-hidden="true">
+                          {c.text}
+                        </span>
                       </span>
                       {stamps > 0 && (
                         <span className="nb-stamps" role="img" aria-label={`Tampons : ${stamps} sur 6`}>
