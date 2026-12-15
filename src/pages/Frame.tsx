@@ -14,6 +14,8 @@ export type Theme = 'pro' | 'cahier';
  * `dark` : la grotte, où la feuille devient sombre.
  * `scene` : l'accueil, où il n'y a plus de feuille mais un bureau de classe : les cahiers sont posés sur un sous-main.
  * `theme` : habillage ; par défaut « pro », sauf la grotte (« cahier »).
+ * `tool` : outil de travail (espace enseignant, administration) : papier uni, seule la marge rouge reste, texte sans empattement
+ * (voir styles/refonte.css). Le cahier réglé reste pour les pages vues par les élèves et le public.
  */
 export function Frame({
   children,
@@ -21,6 +23,7 @@ export function Frame({
   fill = false,
   dark = false,
   scene = false,
+  tool = false,
   theme,
 }: {
   children: ReactNode;
@@ -28,6 +31,7 @@ export function Frame({
   fill?: boolean;
   dark?: boolean;
   scene?: boolean;
+  tool?: boolean;
   theme?: Theme;
 }) {
   const look: Theme = theme ?? (dark ? 'cahier' : 'pro');
@@ -41,7 +45,7 @@ export function Frame({
     );
   }
   return (
-    <div className="desk" data-theme={look}>
+    <div className="desk" data-theme={look} data-look={tool ? 'outil' : undefined}>
       <main className={`sheet${wide ? ' sheet-wide' : ''}${dark ? ' sheet-cave' : ''}`}>
         <div className="page">
           <div className={`page-in${wide ? ' page-wide' : ''}${fill ? ' page-fill' : ''}`}>{children}</div>

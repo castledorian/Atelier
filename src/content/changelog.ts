@@ -30,8 +30,9 @@ export const RELEASES: Release[] = [
     title: 'Refonte graphique : un vrai cahier d’écolier sur toutes les pages',
     changes: [
       { kind: 'better', text: 'Toutes les pages (accueil, connexion, espace enseignant, administration, informations) sont écrites sur une page de cahier : réglure Seyès bleue, marge rouge, titres à la machine à écrire. Boutons, onglets et champs suivent le même trait d’encre que les jeux.' },
-      { kind: 'better', text: 'Accueil : un grand cahier à spirale ouvert sur le bureau. Le choix du niveau est plus visible, et les cahiers des jeux se rangent par trois ou quatre sur tablette et ordinateur.' },
+      { kind: 'better', text: 'Accueil : un bloc de feuilles réglées posé sur le bureau. Le choix du niveau est plus visible, et les cahiers des jeux se rangent par trois ou quatre sur tablette et ordinateur.' },
       { kind: 'better', text: 'Téléphone : les cahiers sont posés à plat l’un sous l’autre, avec la phrase qui explique chaque jeu écrite sur l’étiquette (plus besoin de la bulle, absente sur écran tactile).' },
+      { kind: 'better', text: 'Espace enseignant et administration : papier uni sans réglure derrière les chiffres, seule la marge rouge reste ; boutons, onglets et tableaux en texte droit et net. La machine à écrire est gardée pour les titres de page.' },
       { kind: 'better', text: 'Menus des jeux : des fiches bristol (lignes bleues, filet rouge en tête), un peu plus grandes sur tablette. Liens à l’encre bleue, chiffres clés de l’espace enseignant tamponnés.' },
     ],
   },

@@ -118,7 +118,7 @@ function Runs({ account }: { account: StudentAccount }) {
   }, [account.token]);
 
   return (
-    <Frame wide>
+    <Frame wide tool>
       <h1 className="title-sm">Parties de {account.student.name}</h1>
       <p className="adm-note">
         {account.class.name} · {account.school.name}

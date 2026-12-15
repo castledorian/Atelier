@@ -136,7 +136,7 @@ export default function Admin({ email, onHome, onSignOut }: Props) {
   if (watch?.kind === 'student' && watch.account) return <ObserveStudent account={watch.account} label={watch.label} onQuit={() => setWatch(watch.back ?? null)} />;
 
   return (
-    <Frame wide fill>
+    <Frame wide fill tool>
       <div className="card-top">
         <BackButton onClick={onHome} />
       </div>

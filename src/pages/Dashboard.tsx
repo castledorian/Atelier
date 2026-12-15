@@ -102,7 +102,7 @@ export default function Dashboard({ email, onHome, onSignOut, onAccountDeleted, 
   const Zone = observe ? ReadOnlyZone : Fragment;
 
   return (
-    <Frame wide fill>
+    <Frame wide fill tool>
       <div className="card-top">
         <BackButton label={observe ? 'Retour à l’administration' : undefined} onClick={observe ? observe.onQuit : onHome} />
       </div>
