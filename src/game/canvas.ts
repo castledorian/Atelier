@@ -18,6 +18,82 @@ export const RED_HI = '#f2603f';
 export const F_DISP = '"Special Elite", "Courier New", monospace';
 export const F_WORD = '"Courier Prime", "Courier New", monospace';
 
+/** Police du texte (système de design v2) : consignes et messages des jeux. Les scores gardent F_WORD (Courier Prime). */
+export const F_TEXT = 'Andika, "Segoe UI", system-ui, sans-serif';
+
+/**
+ * Couleurs d'un jeu sur canevas, lues dans les jetons du système de design (styles/v2/tokens.css) : une seule source de valeurs.
+ * Les valeurs de repli ne servent que hors navigateur (tests) ou si la feuille n'est pas encore chargée.
+ */
+export interface Theme {
+  /** couleur du cahier du jeu (bandes, remplissages) */
+  jeu: string;
+  /** même teinte, assez foncée pour du texte sur papier */
+  jeuEncre: string;
+  jeuVoile: string;
+  encre: string;
+  encreDouce: string;
+  papierClair: string;
+  papierVoile: string;
+  trait: string;
+  /** erreur bienveillante (jamais le rouge du ruban) */
+  attention: string;
+  /** récompense */
+  or: string;
+  orEncre: string;
+  ruban: string;
+  marge: string;
+}
+
+const FALLBACK: Record<string, string> = {
+  'jeu-frappe': '#2b3f63',
+  'jeu-frappe-encre': '#2b3f63',
+  'jeu-frappe-voile': '#e6e4e0',
+  encre: INK,
+  'encre-douce': '#5d564a',
+  'papier-clair': '#fffbf1',
+  'papier-voile': '#efe5cf',
+  trait: '#d9cfba',
+  attention: '#9a4a12',
+  or: '#c8961e',
+  'or-encre': '#7a5a10',
+  ruban: RED,
+  marge: '#c43428a6',
+};
+
+function token(css: CSSStyleDeclaration | null, name: string): string {
+  const v = css?.getPropertyValue(`--${name}`).trim();
+  return v || FALLBACK[name] || INK;
+}
+
+/** `jeu` : identifiant du thème (frappe, course, chasse, orbite, memoire, pliage, carte, facteur). */
+export function readTheme(jeu: string): Theme {
+  const css = typeof document !== 'undefined' && typeof getComputedStyle === 'function' ? getComputedStyle(document.documentElement) : null;
+  return {
+    jeu: token(css, `jeu-${jeu}`),
+    jeuEncre: token(css, `jeu-${jeu}-encre`),
+    jeuVoile: token(css, `jeu-${jeu}-voile`),
+    encre: token(css, 'encre'),
+    encreDouce: token(css, 'encre-douce'),
+    papierClair: token(css, 'papier-clair'),
+    papierVoile: token(css, 'papier-voile'),
+    trait: token(css, 'trait'),
+    attention: token(css, 'attention'),
+    or: token(css, 'or'),
+    orEncre: token(css, 'or-encre'),
+    ruban: token(css, 'ruban'),
+    marge: token(css, 'marge'),
+  };
+}
+
+/** Une couleur #rrggbb avec une transparence (0 à 1), pour les dégradés et les éclairs. */
+export function alpha(hex: string, a: number): string {
+  const m = /^#([0-9a-f]{6})/i.exec(hex.trim());
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a.toFixed(3)})`;
+}
+
 export const rand = (a: number, b: number) => a + Math.random() * (b - a);
 export const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 

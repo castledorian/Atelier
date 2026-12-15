@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dialog } from './Dialog';
 import type { ReactNode } from 'react';
 import { weakLetters } from '../game/analysis';
 import { DIFFICULTIES, DIFFICULTIES_ORDER } from '../game/difficulty';
@@ -9,12 +8,14 @@ import { fingerLabel } from '../game/layouts';
 import { scoresFor } from '../game/storage';
 import type { Layout, ScoreEntry, Settings, TextSize } from '../game/storage';
 import type { StudentAccount } from '../server/types';
-import { BackButton, useFitRows } from './BackButton';
+import { useFitRows } from './BackButton';
 import { ScoresPanel } from './Extras';
 import { GameMenu, GameSub } from './GameMenu';
+import { GameEndActions, GamePanel, GamePause, GameResult } from './GamePanels';
 import { PlayerName } from './MenuParts';
 
-const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+/** milliers séparés par une espace fine insécable (typographie française) */
+const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
 
 // ───────────────────────── Options ─────────────────────────
 
@@ -181,7 +182,7 @@ export function ScoreTable({ scores, limit, highlightId, name, onName }: ScoreTa
   if (scores.length === 0) {
     return (
       <p className="text-[15px] leading-snug text-ink/75">
-        Aucun score pour l’instant. La première ligne du tableau est à vous.
+        Aucun score pour l’instant. La première ligne du tableau est à toi.
       </p>
     );
   }
@@ -219,7 +220,7 @@ export function ScoreTable({ scores, limit, highlightId, name, onName }: ScoreTa
                     value={name ?? ''}
                     maxLength={12}
                     size={9}
-                    placeholder="VOTRE NOM"
+                    placeholder="TON PRÉNOM"
                     aria-label="Votre nom pour le tableau des scores"
                     autoComplete="off"
                     autoCapitalize="characters"
@@ -406,33 +407,15 @@ interface PauseProps {
 
 export function Pause({ settings, kbOn, onResume, onRestart, onMenu, onHome, onChange }: PauseProps) {
   return (
-    <div className="overlay">
-      <Dialog className="card card-game w-full max-w-[440px]" labelledBy="pause-title">
-        <div className="card-top">
-          <BackButton onClick={onHome} />
-        </div>
-        <h2 id="pause-title" className="title-sm">
-          Pause
-        </h2>
-        <div className="rule" aria-hidden="true" />
-        <div className="mt-[var(--sp)] grid gap-3">
-          <button type="button" className="btn btn-primary" autoFocus={!kbOn} onClick={onResume}>
-            Reprendre
-          </button>
-          <div className="grid grid-cols-2 gap-3">
-            <button type="button" className="btn btn-ghost" onClick={onRestart}>
-              Recommencer
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={onMenu}>
-              Menu du jeu
-            </button>
-          </div>
-        </div>
-        <div className="mt-[var(--sp)] border-t-2 border-dashed border-ink/25 pt-2">
-          <Options settings={settings} kbOn={kbOn} onChange={onChange} />
-        </div>
-      </Dialog>
-    </div>
+    <GamePause
+      game="typing"
+      focus={!kbOn}
+      onResume={onResume}
+      onRestart={onRestart}
+      onMenu={onMenu}
+      onHome={onHome}
+      settings={<Options settings={settings} kbOn={kbOn} onChange={onChange} />}
+    />
   );
 }
 
@@ -536,7 +519,7 @@ export function GameOver({
   const work =
     weak.length > 0 ? (
       <div>
-        <h3 className="subhead mb-2">Lettres à travailler</h3>
+        <h3 className="gm-legende">Lettres à travailler</h3>
         <ul className="weak-list">
           {weak.map((ch) => (
             <li key={ch} className="weak">
@@ -548,7 +531,7 @@ export function GameOver({
             </li>
           ))}
         </ul>
-        <button type="button" className="btn btn-ghost mt-3" onClick={() => armed && onDrill(weak.join(''))}>
+        <button type="button" className="at-btn at-btn--secondaire mt-3" onClick={() => armed && onDrill(weak.join(''))}>
           S’entraîner sur ces lettres
         </button>
       </div>
@@ -566,7 +549,7 @@ export function GameOver({
       {cloudStatus === 'off' && entryId === null && stats.score > 0 && (
         <p className="mb-2 text-[14px] text-ink/75">Pas dans le top 10 cette fois. Encore une page&nbsp;?</p>
       )}
-      {!account && entryId && <p className="mb-2 text-[14px] font-bold">Écris ton nom dans le tableau&nbsp;:</p>}
+      {!account && entryId && <p className="mb-2 text-[14px] font-bold">Écris ton prénom dans le tableau&nbsp;:</p>}
       <ScoresPanel
         diff={diff}
         local={scoresFor(scores, diff)}
@@ -581,77 +564,44 @@ export function GameOver({
     </div>
   ) : null;
 
+  const label = drill ? 'Entraînement ciblé' : diff === 'perso' ? 'Séance de la classe' : `Fin de partie · ${DIFFICULTIES[diff].label}`;
   return (
-    <div className="overlay">
-      <Dialog className="card card-game card-over relative w-full" labelledBy="over-title">
-        <div className="over-a">
-          <div className="card-top">
-            <BackButton onClick={() => armed && onHome()} />
-          </div>
-          <p className="eyebrow">
-            {drill ? 'Entraînement ciblé' : diff === 'perso' ? 'Séance de la classe' : `Fin de partie · ${DIFFICULTIES[diff].label}`}
-          </p>
-          <h2 id="over-title" className="title-sm">
-            Page tachée
-          </h2>
-          {ranked && rank === 0 && stats.score > 0 && (
-            <div className="stamp">
-              Nouveau
-              <br />
-              record
+    <GamePanel game="typing" titleId="over-title" wide onHome={() => armed && onHome()}>
+      <div className="gp-col">
+        <GameResult
+          label={label}
+          title="Page tachée"
+          titleId="over-title"
+          score={<CountUp value={stats.score} />}
+          record={ranked && rank === 0 && stats.score > 0}
+          cells={cells}
+        />
+        <GameEndActions replayRef={btn} armed={armed} onReplay={onRestart} onMenu={onMenu} />
+      </div>
+
+      <div className="gp-col gp-col--details">
+        {both || !board ? (
+          <>
+            {(!board || weak.length > 0) && work}
+            {board && <div className={weak.length > 0 ? 'mt-[var(--sp)]' : undefined}>{board}</div>}
+          </>
+        ) : (
+          <>
+            <div className="at-seg gm-seg" role="tablist" aria-label="Détails de la partie">
+              <button type="button" role="tab" aria-selected={tab === 'work'} onClick={() => setTab('work')}>
+                <span>À travailler</span>
+              </button>
+              <button type="button" role="tab" aria-selected={tab === 'board'} onClick={() => setTab('board')}>
+                <span>Classement</span>
+              </button>
             </div>
-          )}
-
-          <div className="mt-[var(--sp)] flex items-end gap-3">
-            <div className="score-big" aria-label={`Score : ${stats.score}`}>
-              <CountUp value={stats.score} />
+            <div className="mt-3" role="tabpanel">
+              {tab === 'work' ? work : board}
             </div>
-            <div className="pb-2 text-[14px] uppercase tracking-[0.12em] text-ink/65">points</div>
-          </div>
-
-          <dl className="stats-row mt-2 grid grid-cols-4 border-2 border-ink">
-            {cells.map(([k, v], i) => (
-              <div key={k} className={`px-1 py-1.5 text-center ${i > 0 ? 'border-l-2 border-ink' : ''}`}>
-                <dt className="text-[14px] uppercase tracking-[0.06em] text-ink/65 sm:text-[14px]">{k}</dt>
-                <dd className="font-display text-[20px] leading-tight sm:text-[22px]">{v}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="mt-[var(--sp)] grid grid-cols-[1.6fr_1fr] gap-3">
-            <button ref={btn} type="button" className="btn btn-primary" aria-disabled={!armed} onClick={() => armed && onRestart()}>
-              Rejouer
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => armed && onMenu()}>
-              Menu du jeu
-            </button>
-          </div>
-        </div>
-
-        <div className="over-b">
-          {both || !board ? (
-            <>
-              {(!board || weak.length > 0) && work}
-              {board && <div className={weak.length > 0 ? 'mt-[var(--sp)]' : undefined}>{board}</div>}
-            </>
-          ) : (
-            <>
-              <div className="seg seg-wide" role="tablist" aria-label="Détails de la partie">
-                <button type="button" role="tab" aria-selected={tab === 'work'} className="seg-b" onClick={() => setTab('work')}>
-                  À travailler
-                </button>
-                <button type="button" role="tab" aria-selected={tab === 'board'} className="seg-b" onClick={() => setTab('board')}>
-                  Classement
-                </button>
-              </div>
-              <div className="mt-3" role="tabpanel">
-                {tab === 'work' ? work : board}
-              </div>
-            </>
-          )}
-        </div>
-      </Dialog>
-    </div>
+          </>
+        )}
+      </div>
+    </GamePanel>
   );
 }
 

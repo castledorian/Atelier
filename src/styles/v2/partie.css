@@ -1,0 +1,254 @@
+/* Pendant la partie (phase D) : écrans communs de pause et de fin (GamePanels.tsx) et bouton pause.
+   Uniquement pour les jeux déjà passés en v2 (leur bureau porte `data-jeu`) ; les autres gardent leur habillage. */
+
+/* ─── Bouton pause, posé sur le bandeau du jeu ─── */
+.desk[data-jeu] .pause-btn {
+  top: 6px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  gap: 5px;
+  border: 2px solid var(--trait-fort);
+  border-radius: var(--rayon-controle);
+  background: var(--papier-clair);
+  box-shadow: var(--ombre-cahier);
+  transition: background-color var(--duree-courte);
+}
+.desk[data-jeu] .pause-btn span {
+  width: 5px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--jeu-encre);
+}
+.desk[data-jeu] .pause-btn:hover {
+  background: var(--papier-voile);
+}
+.desk[data-jeu] .pause-btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+.desk[data-jeu] .pause-btn:focus-visible {
+  outline: 3px solid var(--encre-bleue);
+  outline-offset: 2px;
+}
+
+/* ─── La feuille des écrans de partie ─── */
+.gp {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100dvh - 20px);
+  overflow: auto;
+  padding: 0 var(--esp-6) var(--esp-5) calc(var(--esp-7) + var(--esp-4));
+  font-family: var(--font-texte);
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--encre);
+  text-align: left;
+}
+.gp::before {
+  left: var(--esp-7);
+}
+.gp--large {
+  max-width: 880px;
+}
+.gp-filet {
+  height: 8px;
+  margin: 0 calc(-1 * var(--esp-6)) var(--esp-3) calc(-1 * (var(--esp-7) + var(--esp-4)));
+  background: var(--jeu);
+}
+.gp-haut {
+  margin: 0 0 var(--esp-2) calc(-1 * var(--esp-3));
+}
+.gp-corps {
+  display: grid;
+  gap: var(--esp-4);
+}
+.gp--large .gp-corps {
+  align-items: start;
+}
+@media (min-width: 760px) {
+  .gp--large .gp-corps {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--esp-6);
+  }
+}
+.gp-col {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+.gp-titre {
+  margin: 0;
+  font: 400 32px/1.1 var(--font-titre);
+}
+.gp-etiquette {
+  margin: 0 0 calc(-1 * var(--esp-2));
+}
+
+/* Score */
+.gp-score-ligne {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--esp-2) var(--esp-4);
+}
+.gp-score {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--esp-2);
+  font: 700 56px/1 var(--font-machine);
+  font-variant-numeric: tabular-nums;
+  color: var(--jeu-encre);
+}
+.gp-unite {
+  font: 700 16px/1 var(--font-texte);
+  color: var(--encre-douce);
+}
+/* Nouveau record : un tampon doré, posé une fois */
+.gp-record {
+  margin: 0;
+  padding: 4px 10px;
+  border: 2px solid var(--or-encre);
+  border-radius: var(--rayon-papier);
+  background: var(--or);
+  color: var(--encre);
+  font: 700 14px/18px var(--font-machine);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+  animation: gp-tampon var(--duree-moyenne) ease-out 0.5s both;
+}
+@keyframes gp-tampon {
+  from {
+    opacity: 0;
+    transform: rotate(-3deg) scale(1.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-3deg) scale(1);
+  }
+}
+.gp-chiffres {
+  display: grid;
+  margin: 0;
+  border: 2px solid var(--trait-fort);
+  border-radius: var(--rayon-controle);
+  background: var(--papier-clair);
+}
+.gp-chiffres > div {
+  padding: var(--esp-2) var(--esp-1);
+  text-align: center;
+}
+.gp-chiffres > div + div {
+  border-left: 1px solid var(--trait);
+}
+.gp-chiffres dt {
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--encre-douce);
+}
+.gp-chiffres dd {
+  margin: 2px 0 0;
+  font: 700 22px/26px var(--font-machine);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Actions */
+.gp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+.gp-actions--pile {
+  display: grid;
+  gap: var(--esp-3);
+}
+.gp-actions--pile > .at-btn {
+  width: 100%;
+}
+.gp-actions--pile > .gp-actions > .at-btn {
+  flex: 1;
+}
+.gp-actions .at-btn[aria-disabled='true'] {
+  opacity: 0.6;
+}
+.gp-reglages {
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--trait);
+}
+
+/* Téléphone */
+@media (max-width: 559px) {
+  .gp {
+    padding: 0 var(--esp-3) var(--esp-4) calc(var(--esp-4) + var(--esp-4));
+  }
+  .gp::before {
+    left: var(--esp-4);
+  }
+  .gp-filet {
+    margin: 0 calc(-1 * var(--esp-3)) var(--esp-3) calc(-1 * (var(--esp-4) + var(--esp-4)));
+  }
+  .gp-score {
+    font-size: 44px;
+  }
+  .gp-chiffres dd {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-record {
+    animation: none;
+  }
+}
+
+/* ─── Réglages dans les écrans v2 (menu, rubriques, pause) : cases à cocher du système de design ─── */
+:is(.gm, .gp) .opt {
+  gap: var(--esp-2);
+  padding: 0 var(--esp-2);
+  border-radius: var(--rayon-controle);
+  font: 400 16px/20px var(--font-texte);
+  color: var(--encre);
+}
+:is(.gm, .gp) .opt:hover {
+  background: var(--papier-voile);
+}
+:is(.gm, .gp) .opt-box {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--trait-fort);
+  border-radius: 5px;
+  background: var(--papier-clair);
+  color: transparent;
+}
+:is(.gm, .gp) .opt[aria-checked='true'] .opt-box {
+  border-color: var(--jeu-encre, var(--encre));
+  background: var(--jeu-encre, var(--encre));
+}
+:is(.gm, .gp) .opt[aria-checked='true'] .opt-box::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 2px;
+  width: 6px;
+  height: 11px;
+  border-right: 2.5px solid var(--papier-clair);
+  border-bottom: 2.5px solid var(--papier-clair);
+  transform: rotate(45deg);
+}
+:is(.gm, .gp) .opt:focus-visible {
+  outline: 3px solid var(--encre-bleue);
+  outline-offset: 2px;
+}
+:is(.gm, .gp) .text-ribbon {
+  color: var(--jeu-encre, var(--ruban));
+}
+
+/* La fenêtre reçoit le focus à l'ouverture (lecteurs d'écran) : pas de contour autour de toute la feuille. */
+.gp:focus,
+.gp:focus-visible {
+  outline: none;
+}

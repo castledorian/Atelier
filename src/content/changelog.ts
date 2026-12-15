@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.63',
+    date: '15 décembre 2026',
+    iso: '2026-12-15',
+    title: 'Frappe ! fait peau neuve',
+    changes: [
+      { kind: 'better', text: 'Frappe ! : un bandeau plus lisible (score, vies, vague) aux couleurs du cahier bleu.' },
+      { kind: 'better', text: 'Les erreurs s’affichent en brique douce, les bonus en or : on comprend tout de suite ce qui se passe.' },
+      { kind: 'better', text: 'Nouvelles fenêtres de pause et de fin de partie, avec un tampon « Nouveau record ! » quand tu bats ton record.' },
+    ],
+  },
+  {
     version: '1.62',
     date: '15 décembre 2026',
     iso: '2026-12-15',

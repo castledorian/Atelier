@@ -1,6 +1,6 @@
 import { ConfirmButton } from './ConfirmButton';
 import { useEffect, useMemo, useState } from 'react';
-import { Dialog } from './Dialog';
+import { GameSub } from './GameMenu';
 import { DIFFICULTIES } from '../game/difficulty';
 import type { Difficulty } from '../game/difficulty';
 import type { RunRecord } from '../game/history';
@@ -9,8 +9,6 @@ import type { ScoreEntry } from '../game/storage';
 import { explain } from '../server/api';
 import { fetchBoard } from '../server/student';
 import type { BoardRow, Scope, StudentAccount } from '../server/types';
-import { useFit } from './FitCard';
-import { BackButton } from './BackButton';
 import { ScoreTable } from './Screens';
 
 const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
@@ -95,7 +93,7 @@ export function ScoresPanel({ diff, local, account, limit, highlightId, refreshK
   return (
     <div className={bare ? undefined : 'mt-[var(--sp)]'}>
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="subhead">{bare ? `Niveau ${label}` : `Meilleurs scores · ${label}`}</h2>
+        <h2 className="subhead">{bare ? `Difficulté : ${label}` : `Meilleurs scores · ${label}`}</h2>
         {token && (
           <div className="seg" role="tablist" aria-label="Classement">
             <button type="button" role="tab" aria-selected={tab === 'class'} className="seg-b" onClick={() => setTab('class')}>
@@ -202,7 +200,6 @@ const avg = (a: number[]) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length
 
 export function Progress({ runs, loading, currentName, onBack, onDrill }: { runs: RunRecord[]; loading?: boolean; currentName: string; onBack: () => void; onDrill?: (letters: string) => void }) {
   const [letters, setLetters] = useState(() => hardLetters(loadLetters()));
-  const fit = useFit<HTMLElement>(null);
   const real = useMemo(() => runs.filter((r) => r.kind === 'game' && r.correct >= 10), [runs]);
   const names = useMemo(() => [...new Set(real.map((r) => r.name || 'ANONYME'))], [real]);
   const [who, setWho] = useState(() => (names.includes(currentName || 'ANONYME') ? currentName || 'ANONYME' : (names[0] ?? '')));
@@ -215,15 +212,7 @@ export function Progress({ runs, loading, currentName, onBack, onDrill }: { runs
   const delta = before.length > 0 ? avg(recent) - avg(before) : null;
 
   return (
-    <div className="overlay">
-      <Dialog innerRef={fit} className="card card-game card-progress w-full" labelledBy="prog-title">
-        <div className="card-top">
-          <BackButton onClick={onBack} label="Retour" autoFocus />
-        </div>
-        <h2 id="prog-title" className="title-sm">
-          Mes progrès
-        </h2>
-        <div className="rule" aria-hidden="true" />
+    <GameSub game="typing" title="Mes progrès" onBack={onBack}>
 
         {loading ? (
           <p className="mt-4 text-[15px]" aria-live="polite">
@@ -304,12 +293,12 @@ export function Progress({ runs, loading, currentName, onBack, onDrill }: { runs
                 ))}
               </ul>
               {onDrill && (
-                <button type="button" className="btn btn-primary prog-train" onClick={() => onDrill(letters.slice(0, 4).map((l) => l.letter).join(''))}>
+                <button type="button" className="at-btn at-btn--principal prog-train" onClick={() => onDrill(letters.slice(0, 4).map((l) => l.letter).join(''))}>
                   S’entraîner sur ces lettres
                 </button>
               )}
               <ConfirmButton
-                className="btn btn-ghost prog-train ml-2"
+                className="at-btn at-btn--secondaire prog-train ml-2"
                 confirm="Sûr ?"
                 onConfirm={() => {
                   clearLetters();
@@ -321,7 +310,6 @@ export function Progress({ runs, loading, currentName, onBack, onDrill }: { runs
             </>
           )}
         </section>
-      </Dialog>
-    </div>
+    </GameSub>
   );
 }

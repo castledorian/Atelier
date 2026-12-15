@@ -6,7 +6,7 @@ import type { Grade } from '../grade';
 import { letterPool } from '../layouts';
 import type { Layout } from '../storage';
 import { pickLetter, pickWord } from '../words';
-import { clamp, F_DISP, F_WORD, INK, PAPER, rand, RED, TAU } from '../canvas';
+import { clamp, F_DISP, F_WORD, INK, PAPER, rand, readTheme, TAU } from '../canvas';
 import { COMBO_STEP, FLAVOR, MAX_PARTS, multFor } from './parts';
 import type { Enemy, GameCallbacks, Kind, RunStats, Shot } from './parts';
 import { GameRender } from './render';
@@ -161,7 +161,7 @@ export class Game extends GameRender {
     this.sweep = { t: 0 };
     this.snd('sweep');
     this.addTrauma(0.5);
-    this.text(this.W / 2, this.hudH + this.travel * 0.45, 'RETOUR CHARIOT !', RED, 26);
+    this.text(this.W / 2, this.hudH + this.travel * 0.45, 'Retour chariot !', this.th.jeuEncre, 26);
     return true;
   }
 
@@ -214,6 +214,7 @@ export class Game extends GameRender {
   }
 
   protected resize = () => {
+    this.th = readTheme('frappe');
     const rect = this.canvas.getBoundingClientRect();
     const W = Math.max(240, Math.round(rect.width));
     const H = Math.max(200, Math.round(rect.height));
@@ -474,7 +475,7 @@ export class Game extends GameRender {
                 ? 'La Grande Rature approche'
                 : FLAVOR[n % FLAVOR.length];
     }
-    this.banner = { t: 0, text: `VAGUE ${n}`, sub };
+    this.banner = { t: 0, text: `Vague ${n}`, sub };
     if (n > 1) this.snd('wave');
   }
 
@@ -508,8 +509,8 @@ export class Game extends GameRender {
       const bonus = 100 * this.wave;
       this.score += bonus;
       this.scorePunch = 1;
-      this.text(this.W / 2, this.hudH + this.travel * 0.4, 'VAGUE NETTOYÉE', INK, 24);
-      this.text(this.W / 2, this.hudH + this.travel * 0.4 + 30, `+${bonus}`, RED, 22);
+      this.text(this.W / 2, this.hudH + this.travel * 0.4, 'Vague nettoyée !', this.th.encre, 24);
+      this.text(this.W / 2, this.hudH + this.travel * 0.4 + 30, `+${bonus}`, this.th.orEncre, 22);
       this.snd('clear');
       this.clearing = true;
       this.clearT = 1.1;
@@ -691,7 +692,7 @@ export class Game extends GameRender {
     if (m > this.mult) {
       this.mult = m;
       this.multPunch = 1;
-      if (this.mode === 'play') this.text(this.ox, this.oy - 64, `×${m}`, RED, 34);
+      if (this.mode === 'play') this.text(this.ox, this.oy - 64, `×${m}`, this.th.jeuEncre, 34);
       this.snd('mult');
     }
     this.score += 10 * this.mult;
@@ -727,7 +728,7 @@ export class Game extends GameRender {
     if (this.charge >= max) {
       this.cb.onCharge(true);
       this.snd('ready');
-      this.text(this.ox, this.oy - 64, 'RETOUR CHARIOT PRÊT', RED, 18);
+      this.text(this.ox, this.oy - 64, 'Retour chariot prêt', this.th.orEncre, 18);
     }
   }
 
@@ -735,13 +736,13 @@ export class Game extends GameRender {
   protected penalize(kind: Penalty) {
     if (kind === 'none') return;
     if (kind === 'reset') {
-      if (this.combo >= COMBO_STEP) this.text(this.ox, this.oy - 64, 'COMBO PERDU', RED, 17);
+      if (this.combo >= COMBO_STEP) this.text(this.ox, this.oy - 64, 'Combo perdu', this.th.attention, 17);
       this.combo = 0;
       this.mult = 1;
       return;
     }
     const next = Math.max(1, this.mult - 1);
-    if (this.mult > 1) this.text(this.ox, this.oy - 64, `PALIER −1  ×${next}`, RED, 17);
+    if (this.mult > 1) this.text(this.ox, this.oy - 64, `Palier −1 · ×${next}`, this.th.attention, 17);
     this.mult = next;
     this.combo = COMBO_STEP * (next - 1);
   }
@@ -802,7 +803,7 @@ export class Game extends GameRender {
       if (this.mode === 'play' && this.cfg.bossLife && this.lives < this.cfg.maxLives) {
         this.lives = Math.min(MAX_LIVES, this.lives + 1);
         this.livesPunch = 1;
-        this.text(this.W / 2, this.hudH + this.travel * 0.3 + 38, '+1 VIE', RED, 24);
+        this.text(this.W / 2, this.hudH + this.travel * 0.3 + 38, '+1 vie', this.th.orEncre, 24);
         this.snd('mult');
       }
       return;
@@ -817,7 +818,7 @@ export class Game extends GameRender {
     this.scorePunch = 1;
     this.burst(e.x, e.y, 26, 120, 460, e.r * 0.6, false);
     this.rings.push({ x: e.x, y: e.y, r: e.r0 * 2.2, age: 0, life: 0.4, c: INK });
-    this.text(e.x, e.y - e.r - 6, `TOUCHÉ +${bonus}`, RED, 22);
+    this.text(e.x, e.y - e.r - 6, `Touché ! +${bonus}`, this.th.jeuEncre, 22);
     this.addTrauma(0.45);
     if (this.mode === 'play') this.hitStop = Math.max(this.hitStop, 0.06);
     this.snd('kill');
@@ -841,7 +842,7 @@ export class Game extends GameRender {
       this.scorePunch = 1;
     }
     if (e.kind === 'boss') {
-      this.text(this.W / 2, this.hudH + this.travel * 0.3, 'RATURE EFFACÉE !', RED, 28);
+      this.text(this.W / 2, this.hudH + this.travel * 0.3, 'Rature effacée !', this.th.orEncre, 28);
       this.flash = 0.5;
     }
     this.snd(big >= 0.6 ? 'bigkill' : 'kill');
@@ -860,8 +861,8 @@ export class Game extends GameRender {
       this.emitHint();
     }
     this.burst(e.x, this.dangerY, 28, 80, 440, e.r * 0.6, true);
-    this.stain(e.x, this.dangerY, e.r0 * 1.15, RED);
-    this.rings.push({ x: e.x, y: this.dangerY, r: e.r0 * 3.4, age: 0, life: 0.45, c: RED });
+    this.stain(e.x, this.dangerY, e.r0 * 1.15, this.th.attention);
+    this.rings.push({ x: e.x, y: this.dangerY, r: e.r0 * 3.4, age: 0, life: 0.45, c: this.th.attention });
     if (this.mode !== 'play') return;
     this.lives = Math.max(0, this.lives - e.dmg);
     this.livesPunch = 1;
@@ -869,7 +870,7 @@ export class Game extends GameRender {
     this.addTrauma(0.85);
     this.slowT = 0.45;
     this.penalize(this.cfg.breachPenalty);
-    this.text(e.x, this.dangerY - 34, e.dmg > 1 ? '−2 VIES' : '−1 VIE', RED, 22);
+    this.text(e.x, this.dangerY - 34, e.dmg > 1 ? '−2 vies' : '−1 vie', this.th.attention, 22);
     for (const o of this.enemies) {
       if (!o.dead && o.kind !== 'boss') o.kick -= this.travel * 0.9; // petit répit
     }
@@ -989,7 +990,7 @@ export class Game extends GameRender {
         if (p.r > 4.4 && p.y > this.hudH && p.y < this.oy) {
           const c = this.sctx;
           c.globalAlpha = 0.13;
-          c.fillStyle = p.red ? RED : INK;
+          c.fillStyle = p.red ? this.th.jeu : INK;
           c.beginPath();
           c.arc(p.x, p.y, p.r * 0.7, 0, TAU);
           c.fill();

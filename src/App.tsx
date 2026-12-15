@@ -458,7 +458,7 @@ export default function App({ account, onHome, onSessionLost, install, session, 
           : '';
 
   return (
-    <div className="desk">
+    <div className="desk" data-jeu="frappe">
       <main className="sheet">
         <div className="stage">
           <canvas

@@ -1,4 +1,4 @@
-import { clamp, HEAD, INK, PAPER, PAPER_HI, RED, RED_HI, rr, TAU } from '../canvas';
+import { alpha, clamp, INK, PAPER, PAPER_HI, rr, TAU } from '../canvas';
 import { backOut, byY, fmt } from './parts';
 import type { Enemy } from './parts';
 import { GameBase } from './base';
@@ -66,10 +66,11 @@ export abstract class GameRender extends GameBase {
 
     if (this.flash > 0) {
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      c.fillStyle = `rgba(201,52,31,${(this.flash * 0.28).toFixed(3)})`;
+      // erreur bienveillante : un voile brique, jamais le rouge du ruban
+      c.fillStyle = alpha(this.th.attention, this.flash * 0.16);
       c.fillRect(0, 0, W, H);
-      c.strokeStyle = `rgba(201,52,31,${(this.flash * 0.8).toFixed(3)})`;
-      c.lineWidth = 10;
+      c.strokeStyle = alpha(this.th.attention, this.flash * 0.7);
+      c.lineWidth = 8;
       c.strokeRect(0, 0, W, H);
     }
   }
@@ -85,14 +86,14 @@ export abstract class GameRender extends GameBase {
     c.globalAlpha = alpha * 0.9;
     c.textAlign = 'center';
     c.textBaseline = 'alphabetic';
-    c.fillStyle = INK;
+    c.fillStyle = this.th.encre;
     c.font = `${size}px ${this.fDisp}`;
     const caret = shownChars < b.text.length || Math.sin(this.real * 12) > 0 ? '_' : ' ';
     c.fillText(b.text.slice(0, shownChars) + caret, this.W / 2, y);
     if (shownChars >= b.text.length) {
-      c.fillStyle = RED;
-      c.font = `${Math.max(13, size * 0.3)}px ${this.fDisp}`;
-      c.fillText(b.sub, this.W / 2, y + Math.max(22, size * 0.5));
+      c.fillStyle = this.th.jeuEncre;
+      c.font = `700 ${Math.max(17, size * 0.36)}px ${this.fText}`;
+      c.fillText(b.sub, this.W / 2, y + Math.max(26, size * 0.56));
     }
     c.globalAlpha = 1;
   }
@@ -106,7 +107,7 @@ export abstract class GameRender extends GameBase {
       if (p > near) near = p;
     }
     const alarm = near > 0.72 && this.mode === 'play' ? 0.5 + 0.5 * Math.sin(this.real * 14) : 0;
-    c.strokeStyle = RED;
+    c.strokeStyle = this.th.ruban;
     c.globalAlpha = 0.55 + alarm * 0.45;
     c.lineWidth = 1.5 + alarm * 1.5;
     c.setLineDash([10, 6]);
@@ -115,11 +116,12 @@ export abstract class GameRender extends GameBase {
     c.lineTo(this.W + 20, y);
     c.stroke();
     c.setLineDash([]);
-    c.fillStyle = RED;
-    c.font = `10px ${this.fDisp}`;
+    c.globalAlpha = 1;
+    c.fillStyle = this.th.ruban;
+    c.font = `700 13px ${this.fText}`;
     c.textAlign = 'left';
     c.textBaseline = 'alphabetic';
-    c.fillText('MARGE', 10, y - 5);
+    c.fillText('Marge', 12, y - 6);
     c.globalAlpha = 1;
   }
 
@@ -133,11 +135,11 @@ export abstract class GameRender extends GameBase {
     if (this.mode !== 'demo') {
       const full = this.charge >= this.cfg.chargeMax;
       const p = this.charge / this.cfg.chargeMax;
-      const label = full ? (this.touch ? '↵ RETOUR CHARIOT PRÊT' : 'ENTRÉE ↵ RETOUR CHARIOT') : 'CHARIOT';
-      c.font = `11px ${this.fDisp}`;
+      const label = full ? (this.touch ? '↵ Retour chariot prêt' : 'Entrée ↵ : retour chariot') : 'Chariot';
+      c.font = `700 13px ${this.fText}`;
       c.textAlign = 'left';
       c.textBaseline = 'middle';
-      c.fillStyle = full ? RED_HI : PAPER;
+      c.fillStyle = full ? this.th.or : PAPER;
       c.globalAlpha = full ? 0.65 + 0.35 * Math.sin(this.real * 10) : 0.75;
       c.fillText(label, 12, y + bh / 2 + 1);
       c.globalAlpha = 1;
@@ -148,7 +150,7 @@ export abstract class GameRender extends GameBase {
         rr(c, gx, y + bh / 2 - 3, gw, 6, 3);
         c.fill();
         if (p > 0) {
-          c.fillStyle = full ? RED_HI : PAPER;
+          c.fillStyle = full ? this.th.or : PAPER;
           rr(c, gx, y + bh / 2 - 3, Math.max(6, gw * p), 6, 3);
           c.fill();
         }
@@ -158,7 +160,7 @@ export abstract class GameRender extends GameBase {
     const errK = this.slugErr > 0 ? this.slugErr / 0.25 : 0;
     const sx = this.ox + (errK > 0 ? Math.sin(this.real * 90) * 4 * errK : 0);
     const sy = y - 24 - this.slugKick * 7;
-    c.fillStyle = errK > 0 ? RED : INK;
+    c.fillStyle = errK > 0 ? this.th.attention : this.th.jeu;
     rr(c, sx - 15, sy, 30, 34, 5);
     c.fill();
     if (this.slugCh) {
@@ -187,8 +189,8 @@ export abstract class GameRender extends GameBase {
 
   protected drawAim(e: Enemy) {
     const c = this.ctx;
-    c.strokeStyle = RED;
-    c.globalAlpha = 0.4;
+    c.strokeStyle = this.th.jeuEncre;
+    c.globalAlpha = 0.5;
     c.lineWidth = 1.5;
     c.setLineDash([3, 7]);
     c.lineDashOffset = -this.real * 60;
@@ -216,7 +218,7 @@ export abstract class GameRender extends GameBase {
     const r = e.r;
     const sp = e.age < 0.3 ? Math.max(0.05, backOut(e.age / 0.3)) : 1;
     const sq = e.squash;
-    const fill = e.flash > 0 ? RED : INK;
+    const fill = e.flash > 0 ? this.th.jeu : INK;
     c.save();
     c.translate(e.x, e.y);
     c.scale(sp * (1 + sq * 0.5), sp * (1 - sq * 0.45));
@@ -332,11 +334,11 @@ export abstract class GameRender extends GameBase {
     c.fillStyle = 'rgba(27,25,21,.24)';
     rr(c, lx + 2.5, ly + 3, tw, th, 5);
     c.fill();
-    c.fillStyle = e.err > 0 ? '#f4c4b9' : PAPER_HI;
+    c.fillStyle = e.err > 0 ? this.th.papierVoile : this.th.papierClair;
     rr(c, lx, ly, tw, th, 5);
     c.fill();
-    c.strokeStyle = locked ? RED : INK;
-    c.lineWidth = locked ? 2.5 : 1.5;
+    c.strokeStyle = e.err > 0 ? this.th.attention : locked ? this.th.jeuEncre : INK;
+    c.lineWidth = locked || e.err > 0 ? 2.5 : 1.5;
     c.stroke();
 
     c.font = `700 ${fs}px ${this.fWord}`;
@@ -350,15 +352,15 @@ export abstract class GameRender extends GameBase {
     }
     c.textAlign = 'left';
     if (e.typed > 0) {
-      c.strokeStyle = RED;
-      c.lineWidth = 2;
+      c.strokeStyle = this.th.jeuEncre;
+      c.lineWidth = 2.5;
       c.beginPath();
       c.moveTo(tx - 1, ty - 1.5);
       c.lineTo(tx + e.typed * cw - 1, ty - 1.5);
       c.stroke();
     }
     if (locked && e.typed < len) {
-      c.fillStyle = RED;
+      c.fillStyle = this.th.jeuEncre;
       c.fillRect(tx + e.typed * cw, ly + th - 5, cw - 1, 2.5);
     }
     if (e.kind === 'boss') {
@@ -367,7 +369,7 @@ export abstract class GameRender extends GameBase {
         c.beginPath();
         c.arc(lx + 7 + k * 13, ly - 8, 4.5, 0, TAU);
         if (k <= e.queue.length) {
-          c.fillStyle = RED;
+          c.fillStyle = this.th.jeu;
           c.fill();
         } else {
           c.strokeStyle = INK;
@@ -422,7 +424,7 @@ export abstract class GameRender extends GameBase {
         any = true;
       }
       if (any) {
-        c.fillStyle = red ? RED : INK;
+        c.fillStyle = red ? this.th.jeu : INK;
         c.fill();
       }
     }
@@ -435,13 +437,13 @@ export abstract class GameRender extends GameBase {
     const top = this.hudH;
     const h = this.oy - top;
     const g = c.createLinearGradient(x - 140, 0, x, 0);
-    g.addColorStop(0, 'rgba(201,52,31,0)');
-    g.addColorStop(1, 'rgba(201,52,31,.4)');
+    g.addColorStop(0, alpha(this.th.jeu, 0));
+    g.addColorStop(1, alpha(this.th.jeu, 0.35));
     c.fillStyle = g;
     c.fillRect(x - 140, top, 140, h);
     c.fillStyle = INK;
     c.fillRect(x - 5, top, 10, h);
-    c.fillStyle = RED;
+    c.fillStyle = this.th.jeu;
     c.fillRect(x + 5, top, 3, h);
   }
 
@@ -453,7 +455,7 @@ export abstract class GameRender extends GameBase {
     for (const t of this.texts) {
       const pop = 1 + 0.6 * Math.max(0, 1 - t.age / 0.12);
       c.globalAlpha = Math.min(1, (t.life - t.age) / 0.3);
-      c.font = `${Math.round(t.size * pop)}px ${this.fDisp}`;
+      c.font = `700 ${Math.round(t.size * pop)}px ${this.fText}`;
       c.lineWidth = 5;
       c.strokeStyle = PAPER_HI;
       c.strokeText(t.s, t.x, t.y);
@@ -472,7 +474,7 @@ export abstract class GameRender extends GameBase {
     c.bezierCurveTo(cx + s * 0.38, cy - s * 0.62, cx + s * 0.75, cy - s * 0.05, cx, cy + s * 0.42);
     c.closePath();
     if (filled) {
-      c.fillStyle = RED;
+      c.fillStyle = this.th.ruban;
       c.fill();
     } else {
       c.strokeStyle = 'rgba(27,25,21,.35)';
@@ -485,54 +487,69 @@ export abstract class GameRender extends GameBase {
     const c = this.ctx;
     const W = this.W;
     const h = this.hudH;
-    c.fillStyle = HEAD;
+    const th = this.th;
+    // bandeau clair, filet de la couleur du jeu (comme la couverture du cahier sur l'accueil et dans le menu)
+    c.fillStyle = th.papierClair;
     c.fillRect(-30, -30, W + 60, h + 30);
-    c.fillStyle = INK;
-    c.fillRect(-30, h - 2, W + 60, 2);
+    c.fillStyle = th.jeu;
+    c.fillRect(-30, h - 4, W + 60, 4);
     if (this.mode === 'demo') return;
     const cp = this.compact;
 
-    // score
+    // score : petite étiquette, chiffres à chasse fixe (ils ne bougent pas pendant la partie)
     c.textAlign = 'left';
     c.textBaseline = 'alphabetic';
-    c.fillStyle = 'rgba(27,25,21,.62)';
-    c.font = `12px ${this.fDisp}`;
-    c.fillText('SCORE', 14, cp ? 13 : 18);
+    c.fillStyle = th.encreDouce;
+    c.font = `700 ${cp ? 12 : 13}px ${this.fText}`;
+    c.fillText('Score', 14, cp ? 14 : 19);
     const sp = 1 + this.scorePunch * 0.22;
-    const sSize = cp ? 21 : 28;
-    c.fillStyle = INK;
-    c.font = `${Math.round(sSize * sp)}px ${this.fDisp}`;
+    const sSize = cp ? 22 : 28;
+    c.fillStyle = th.encre;
+    c.font = `700 ${Math.round(sSize * sp)}px ${this.fWord}`;
     const sTxt = fmt(Math.round(this.shown));
-    const sBase = cp ? 35 : 47;
+    const sBase = cp ? 37 : 47;
     c.fillText(sTxt, 14, sBase);
     const sw = c.measureText(sTxt).width;
 
-    // multiplicateur + progression du combo
+    // multiplicateur : pastille de la couleur du jeu, et la progression du combo dessous
     if (this.mult > 1 || this.combo >= 3) {
       const mx = 14 + sw + 14;
       const mp = 1 + this.multPunch * 0.6;
-      c.fillStyle = RED;
-      c.font = `${Math.round((cp ? 17 : 21) * mp)}px ${this.fDisp}`;
-      c.fillText(`×${this.mult}`, mx, sBase - 4);
+      const fsM = Math.round((cp ? 15 : 18) * mp);
+      c.font = `700 ${fsM}px ${this.fWord}`;
+      const label = `×${this.mult}`;
+      const pw = c.measureText(label).width + 14;
+      const py = sBase - fsM - 2;
+      c.fillStyle = th.jeu;
+      rr(c, mx, py, pw, fsM + 6, (fsM + 6) / 2);
+      c.fill();
+      c.fillStyle = th.papierClair;
+      c.textBaseline = 'middle';
+      c.fillText(label, mx + 7, py + (fsM + 6) / 2 + 1);
+      c.textBaseline = 'alphabetic';
       const prog = this.mult >= 6 ? 1 : (this.combo % 15) / 15;
-      c.fillStyle = 'rgba(27,25,21,.18)';
-      c.fillRect(mx, sBase, 34, 3);
-      c.fillStyle = RED;
-      c.fillRect(mx, sBase, 34 * prog, 3);
+      c.fillStyle = th.papierVoile;
+      rr(c, mx, sBase + 2, pw, 4, 2);
+      c.fill();
+      if (prog > 0) {
+        c.fillStyle = th.jeu;
+        rr(c, mx, sBase + 2, Math.max(4, pw * prog), 4, 2);
+        c.fill();
+      }
     }
 
     // vies + vague, alignées à droite (56 px réservés au bouton pause)
-    const right = W - 62;
+    const right = W - 66;
     const hs = cp ? 15 : 18;
     const hearts = Math.max(this.cfg.lives, this.lives);
     for (let i = 0; i < hearts; i++) {
       const filled = i < this.lives;
       const punch = (i === this.lives || i === this.lives - 1) && this.livesPunch > 0 ? 1 + this.livesPunch * 0.9 : 1;
-      this.heart(right - hs * 0.6 - (hearts - 1 - i) * (hs + 5), cp ? 13 : 19, hs * punch, filled);
+      this.heart(right - hs * 0.6 - (hearts - 1 - i) * (hs + 5), cp ? 14 : 19, hs * punch, filled);
     }
     c.textAlign = 'right';
-    c.fillStyle = INK;
-    c.font = `${cp ? 13 : 14}px ${this.fDisp}`;
-    c.fillText(`VAGUE ${this.wave}`, right, cp ? 36 : 46);
+    c.fillStyle = th.jeuEncre;
+    c.font = `700 ${cp ? 14 : 15}px ${this.fText}`;
+    c.fillText(`Vague ${this.wave}`, right, cp ? 38 : 46);
   }
 }

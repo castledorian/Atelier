@@ -115,7 +115,8 @@
   background: var(--papier-voile);
   color: var(--encre);
 }
-.gm-seg > button[aria-checked='true'] > span {
+.gm-seg > button[aria-checked='true'] > span,
+.gm-seg > button[aria-selected='true'] > span {
   background: var(--jeu-encre);
   color: var(--sur-accent);
 }

@@ -2,7 +2,8 @@ import type { Sfx } from '../audio';
 import { DIFFICULTIES } from '../difficulty';
 import type { DiffConfig } from '../difficulty';
 import type { Layout } from '../storage';
-import { F_DISP, F_WORD } from '../canvas';
+import { F_DISP, F_TEXT, F_WORD, readTheme } from '../canvas';
+import type { Theme } from '../canvas';
 import type { Enemy, GameCallbacks, Kind, Mode, Part, Ring, Shot, Txt } from './parts';
 
 /** Les champs du moteur (état de la partie, dimensions, calques) : rien à calculer ici. */
@@ -56,6 +57,10 @@ export abstract class GameBase {
   protected cfg: DiffConfig = DIFFICULTIES.standard;
   protected fWord = F_WORD;
   protected fDisp = F_DISP;
+  /** police des messages et du bandeau (Andika) */
+  protected fText = F_TEXT;
+  /** couleurs du jeu, lues dans les jetons du système de design (relues à chaque redimensionnement) */
+  protected th: Theme = readTheme('frappe');
   protected wordScale = 1;
   /** entraînement ciblé : lettres à travailler (majuscules), ou null pour une partie normale */
   protected drill: string | null = null;
