@@ -77,3 +77,9 @@
 .back-btn:active { transform: translateY(1px); box-shadow: none; }
 .back-btn:focus-visible { outline: 3px solid var(--encre-bleue); outline-offset: 2px; }
 .sheet-cave .back-btn { background: transparent; color: #ece2cb; border-color: rgba(236, 226, 203, 0.5); }
+
+/* ─── Dans un jeu : pas de rouge du ruban pour les indications et les erreurs, mais le brique « attention » (v1.63) ─── */
+.desk[data-jeu] { --color-ribbon: var(--attention); }
+.desk[data-jeu] .hx { --red: var(--attention); --gold: var(--dore-fonce); }
+.desk[data-jeu] .hx-point { background: var(--marine); color: var(--ivoire); }
+.desk[data-jeu] .hx-hearts .on path { fill: #b02a18; } /* les cœurs gardent le rouge du ruban : ce sont les vies, pas une erreur */
