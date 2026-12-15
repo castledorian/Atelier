@@ -140,7 +140,7 @@
   margin: 0;
 }
 .nb-name {
-  font-family: var(--font-display, 'Special Elite', 'Courier New', monospace);
+  font-family: var(--font-display);
   font-size: 15px;
   font-size: clamp(14px, calc((71cqi - 16px) / 6.6), 21px);
   line-height: 1.12;

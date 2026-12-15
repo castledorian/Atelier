@@ -25,6 +25,7 @@ export function Frame({
   scene = false,
   tool = false,
   theme,
+  jeu,
 }: {
   children: ReactNode;
   wide?: boolean;
@@ -33,6 +34,8 @@ export function Frame({
   scene?: boolean;
   tool?: boolean;
   theme?: Theme;
+  /** jeu auquel appartient la page (couleur des boutons) */
+  jeu?: string;
 }) {
   const look: Theme = theme ?? (dark ? 'cahier' : 'pro');
   if (scene) {
@@ -45,7 +48,7 @@ export function Frame({
     );
   }
   return (
-    <div className="desk" data-theme={look} data-look={tool ? 'outil' : undefined}>
+    <div className="desk" data-theme={look} data-look={tool ? 'outil' : undefined} data-jeu={jeu}>
       <main className={`sheet${wide ? ' sheet-wide' : ''}${dark ? ' sheet-cave' : ''}`}>
         <div className="page">
           <div className={`page-in${wide ? ' page-wide' : ''}${fill ? ' page-fill' : ''}`}>{children}</div>

@@ -397,7 +397,7 @@ export default function Course({ account, onHome, onSessionLost, session, onSess
           : '';
 
   return (
-    <div className="desk">
+    <div className="desk" data-jeu="course">
       {shortLandscape && <RotateNotice game="La Course à l’encre" />}
       <main className="sheet">
         <div className="stage">

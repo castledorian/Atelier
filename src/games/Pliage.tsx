@@ -411,7 +411,7 @@ export default function Pliage({ account, onHome }: Props) {
       );
     const diagOk = r.mode === 'pli' && PLI_TIERS[grade][r.tier].axes.includes('diag');
     return (
-      <div className="desk">
+      <div className="desk" data-jeu="pliage">
         <main className="sheet">
           <div ref={stageRef} className="stage plg" data-mode={mode}>
             <div className="plg-top">
@@ -534,7 +534,7 @@ export default function Pliage({ account, onHome }: Props) {
     const { r, record } = result;
     const nextDiff = r.stars >= 2 && !r.noLives ? NEXT_DIFF[r.diff] : null;
     return (
-      <div className="desk">
+      <div className="desk" data-jeu="pliage">
         <main className="sheet">
           <div className="stage">
             <div className="overlay">
@@ -648,7 +648,7 @@ export default function Pliage({ account, onHome }: Props) {
         <SettingsRow settings={settings} onChange={change} />
       );
     return (
-      <div className="desk">
+      <div className="desk" data-jeu="pliage">
         <main className="sheet">
           <div className="stage">
             <GameSub game="pliage" title={view === 'howto' ? 'Comment jouer' : view === 'scores' ? 'Scores' : view === 'progress' ? 'Mes progrès' : 'Réglages'} onBack={() => setView('main')}>
@@ -661,7 +661,7 @@ export default function Pliage({ account, onHome }: Props) {
   }
 
   return (
-    <div className="desk">
+    <div className="desk" data-jeu="pliage">
       <main className="sheet">
         <div className="stage">
           <GameMenu

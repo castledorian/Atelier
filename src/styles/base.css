@@ -84,7 +84,7 @@ h1[tabindex='-1']:focus {
   background: rgba(250, 245, 232, 0.94);
   box-shadow: 0 3px 0 var(--color-ink);
   color: var(--color-ink);
-  font-family: var(--font-display, 'Special Elite', 'Courier New', monospace);
+  font-family: var(--font-display);
   font-size: 30px;
   line-height: 1;
   cursor: pointer;

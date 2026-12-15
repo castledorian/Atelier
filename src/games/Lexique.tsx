@@ -322,7 +322,7 @@ export default function Lexique({ account, onHome, onSessionLost, session, onSes
           : '';
 
   return (
-    <div className="desk">
+    <div className="desk" data-jeu="orbite">
       <main className="sheet">
         <div className="stage">
           <canvas

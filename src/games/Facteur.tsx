@@ -327,7 +327,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
       return shown.tried.filter(Boolean).length >= shown.choices.length - 1 ? 'hint' : 'idle';
     };
     return (
-      <div className="desk">
+      <div className="desk" data-jeu="facteur">
         <main className="sheet">
           <div className={paused ? 'stage fct is-paused' : 'stage fct'} data-level={level} ref={stageRef} style={{ ['--ride' as string]: `${TRAVEL_SECONDS[level]}s` }}>
             <div className="fct-top">
@@ -371,7 +371,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
   if (phase === 'over' && result && ses.sess) {
     const r = result.r;
     return (
-      <div className="desk">
+      <div className="desk" data-jeu="facteur">
         <main className="sheet">
           <div className="stage">
             <SessionOver
@@ -397,7 +397,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
     const { r, record } = result;
     const next = r.level < 4 && r.stars >= 2 ? ((r.level + 1) as FLevel) : null;
     return (
-      <div className="desk">
+      <div className="desk" data-jeu="facteur">
         <main className="sheet">
           <div className="stage">
             <div className="overlay">
@@ -465,7 +465,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
   // ───────────── Menu ─────────────
   if (phase === 'menu' && view === 'main' && ses.sess) {
     return (
-      <div className="desk">
+      <div className="desk" data-jeu="facteur">
         <main className="sheet">
           <div className="stage">
             <SessionIntro session={ses.sess} left={ses.left} onStart={() => begin(level)} onBack={() => (onSessions ?? onHome)()} />
@@ -531,7 +531,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
         <SettingsRow settings={settings} onChange={change} />
       );
     return (
-      <div className="desk">
+      <div className="desk" data-jeu="facteur">
         <main className="sheet">
           <div className="stage">
             <GameSub game="facteur" title={view === 'howto' ? 'Comment jouer' : view === 'scores' ? 'Scores' : view === 'progress' ? 'Mes progrès' : 'Réglages'} onBack={() => setView('main')}>
@@ -544,7 +544,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
   }
 
   return (
-    <div className="desk">
+    <div className="desk" data-jeu="facteur">
       <main className="sheet">
         <div className="stage">
           <GameMenu

@@ -79,9 +79,9 @@
   --duree-courte: 120ms;
   --duree-moyenne: 240ms;
   --duree-goutte: 3200ms;
-  --font-titre: "Special Elite", "Courier New", monospace;
+  --font-titre: Andika, "Segoe UI", system-ui, sans-serif;
   --font-texte: Andika, "Segoe UI", system-ui, sans-serif;
-  --font-machine: "Courier Prime", "Courier New", monospace;
+  --font-machine: Andika, "Segoe UI", system-ui, sans-serif;
 }
 
 

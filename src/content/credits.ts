@@ -13,8 +13,7 @@ export const RUNTIME: Credit[] = [
   { name: 'React et React DOM', role: 'Construction de l’interface', license: 'MIT', url: 'https://react.dev', holder: 'Meta Platforms, Inc. et ses affiliés' },
   { name: 'clsx', role: 'Assemblage des noms de style', license: 'MIT', url: 'https://github.com/lukeed/clsx', holder: 'Luke Edwards' },
   { name: 'tailwind-merge', role: 'Fusion des styles', license: 'MIT', url: 'https://github.com/dcastil/tailwind-merge', holder: 'Dany Castillo' },
-  { name: 'Special Elite', role: 'Police des titres, façon machine à écrire (fichier distribué avec le site)', license: 'Apache 2.0', url: 'https://fonts.google.com/specimen/Special+Elite' },
-  { name: 'Courier Prime', role: 'Police du texte (fichier distribué avec le site)', license: 'SIL Open Font License 1.1', url: 'https://quoteunquoteapps.com/courierprime/', holder: 'The Courier Prime Project Authors' },
+  { name: 'Andika', role: 'Police du site, pensée pour l’apprentissage de la lecture (fichier distribué avec le site)', license: 'SIL Open Font License 1.1', url: 'https://software.sil.org/andika/', holder: 'SIL International' },
 ];
 
 /** Outils servant à fabriquer le site : ils ne sont pas dans les pages envoyées aux élèves. */

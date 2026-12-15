@@ -424,7 +424,7 @@ export default function Spelling({ account, onHome, onSessionLost, session, onSe
   // Le menu a la même mise en page que les autres jeux : fond vivant, titre tamponné, quatre rubriques.
   if (phase === 'menu' && !inSession) {
     return (
-      <div className="desk">
+      <div className="desk" data-jeu="chasse">
         <main className="sheet">
           <div className="stage">
             <MenuScene />
@@ -451,7 +451,7 @@ export default function Spelling({ account, onHome, onSessionLost, session, onSe
   }
 
   return (
-    <Frame wide fill theme="cahier">
+    <Frame wide fill theme="cahier" jeu="chasse">
       <div className={paused ? 'sp-card is-paused' : 'sp-card'}>
         {phase !== 'play' && (
           <div className="card-top">

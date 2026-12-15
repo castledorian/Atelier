@@ -32,30 +32,10 @@
 @import "./styles/v2/tokens.css" layer(composants);
 @import "./styles/v2/composants.css" layer(composants);
 @import "./styles/v2/menus.css" layer(composants); /* Menu de lancement commun aux huit jeux (phase C) */
+@import "./styles/v2/habillage.css" layer(composants); /* Composants hérités habillés en v2 (boutons, titres, cartes, pages pro) */
 @import "./styles/v2/partie.css" layer(composants); /* Pendant la partie : pause, fin de partie, bouton pause (phase D) */
 @import "./styles/v2/accueil.css" layer(pages); /* Accueil élève (phase B) */
 
-@font-face {
-  font-family: "Special Elite";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../node_modules/@fontsource/special-elite/files/special-elite-latin-400-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Courier Prime";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../node_modules/@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Courier Prime";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("../node_modules/@fontsource/courier-prime/files/courier-prime-latin-700-normal.woff2") format("woff2");
-}
 
 @theme {
   --color-ink: #142b50;

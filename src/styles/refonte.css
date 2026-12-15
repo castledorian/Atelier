@@ -82,14 +82,14 @@
 }
 /* étiquette au-dessus d'un titre : en bas de casse, à la machine, en rouge */
 .desk[data-theme='pro'] .eyebrow {
-  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: none;
 }
 .desk[data-theme='pro'] .subhead {
-  font-family: 'Special Elite', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-size: 18px;
   font-weight: 400;
   letter-spacing: 0.02em;
@@ -102,7 +102,7 @@
   min-height: 48px;
   padding: 2px 22px 0;
   border-radius: 6px;
-  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -140,7 +140,7 @@
   border-radius: 6px;
   background: var(--color-paper-hi);
   box-shadow: 0 2px 0 var(--color-ink);
-  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
 }
 .desk[data-theme='pro'] .back-btn:active,
 .desk[data-theme='pro'] .u-back:active {
@@ -199,7 +199,7 @@
 /* chiffres clés : gros chiffres tamponnés */
 .desk[data-theme='pro'] .facts li > :first-child,
 .desk[data-theme='pro'] .adm-kpis li > :first-child {
-  font-family: 'Special Elite', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
 }
 
 /* Tableaux : lignes de cahier, en-tête à la machine */
@@ -207,7 +207,7 @@
 .desk[data-theme='pro'] .adm-table th {
   border-bottom: 2px solid var(--color-ink);
   background: #f3ecdb;
-  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-weight: 700;
 }
 .desk[data-theme='pro'] .tbl td,
@@ -244,7 +244,7 @@
   border: 1.5px solid var(--pro-line-strong);
   border-radius: 6px;
   background: var(--color-paper-hi);
-  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-weight: 700;
 }
 .desk[data-theme='pro'] .seg-b:hover,
@@ -266,13 +266,13 @@
   border-bottom: 2px solid var(--seyes-line-strong);
 }
 .desk[data-theme='pro'] .part-tab {
-  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-weight: 700;
 }
 
 /* Volets repliables : le « + » devient une puce d'encre */
 .desk[data-theme='pro'] .fold > summary {
-  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
 }
 .desk[data-theme='pro'] .fold > summary::before {
   border: 1.5px solid var(--color-ink);
@@ -290,7 +290,7 @@
   border-top: 2px solid var(--seyes-line-strong);
 }
 .desk[data-theme='pro'] .foot-link {
-  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
 }
 .desk[data-theme='pro'] .foot-link[aria-current='page'] {
   color: var(--color-ink);
@@ -314,7 +314,7 @@
   letter-spacing: 0.04em;
 }
 .desk-scene .hm-brand .eyebrow {
-  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-size: 15px;
   letter-spacing: 0.02em;
   text-transform: none;
@@ -322,7 +322,7 @@
 }
 .desk-scene .acct-btn {
   border-radius: 6px;
-  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
 }
 .desk-scene .acct-btn:last-child {
   border-color: #f8f1de;
@@ -349,18 +349,18 @@
 
 /* le niveau choisi, rappelé en haut de la page */
 .hm-pad .grade-pop > summary {
-  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-size: 16px;
 }
 .hm-pad .grade-now {
-  font-family: 'Special Elite', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-size: 22px;
   font-weight: 400;
 }
 
 /* Sans niveau choisi : le choix du niveau est la première chose à faire, on le rend évident */
 .hm-pad .grade-fold:not(.grade-pop) > summary {
-  font-family: 'Special Elite', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-size: clamp(20px, 3.4vw, 26px);
   font-weight: 400;
 }
@@ -394,12 +394,12 @@
   border-left: 2px solid var(--seyes-line-strong);
 }
 .hm-pad .intro-games strong {
-  font-family: 'Special Elite', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-size: 18px;
   font-weight: 400;
 }
 .hm-pad .hm-sub {
-  font-family: 'Special Elite', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-size: 18px;
   letter-spacing: 0.02em;
   text-transform: none;
@@ -408,14 +408,14 @@
 /* ─── Les cahiers ─── */
 
 .nb-name {
-  font-family: 'Special Elite', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
 }
 .nb-label {
   border-radius: 2px;
   background: #fffdf8;
 }
 .nb-tag {
-  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-size: 14px;
 }
 .nb-blurb {
@@ -540,7 +540,7 @@
 
 /* Chiffres clés de l'espace enseignant : étiquette à la machine, chiffre tamponné */
 .desk[data-theme='pro'] .u-stat-label {
-  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -548,7 +548,7 @@
   color: rgba(27, 25, 21, 0.72);
 }
 .desk[data-theme='pro'] .u-stat-value {
-  font-family: 'Special Elite', 'Courier New', monospace;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-weight: 400;
 }
 
@@ -586,7 +586,7 @@
 .desk[data-look='outil'] .facts li > :first-child,
 .desk[data-look='outil'] .adm-kpis li > :first-child,
 .desk[data-look='outil'] .foot-link {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   letter-spacing: 0;
 }
 .desk[data-look='outil'] .btn,

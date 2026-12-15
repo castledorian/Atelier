@@ -325,7 +325,7 @@ export default function Memory({ account, onHome, onSessionLost, session, onSess
           : '';
 
   return (
-    <div className="desk">
+    <div className="desk" data-jeu="memoire">
       <main className="sheet">
         <div className="stage">
           <canvas

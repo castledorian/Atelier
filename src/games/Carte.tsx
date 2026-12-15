@@ -481,7 +481,7 @@ export default function Carte({ account, onHome }: Props) {
   }
 
   return (
-    <div className="desk">
+    <div className="desk" data-jeu="carte">
       <main className="sheet sheet-map">
         <div className="stage">
           <canvas

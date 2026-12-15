@@ -1,0 +1,72 @@
+/* Habillage v2 des composants hérités (.btn, .title, .card, .field…) : tout le site parle la même langue visuelle
+   (ivoire, marine, doré, Andika) sans réécrire chaque écran. Cette feuille est dans la couche « composants » : elle l'emporte sur « ancien ». */
+
+/* ─── Boutons ─── */
+.btn {
+  min-height: 48px;
+  padding: 0 var(--esp-5);
+  border: 2px solid transparent;
+  border-radius: var(--rayon-controle);
+  font: 700 17px/20px var(--font-texte);
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+}
+.btn-primary {
+  --fond: var(--dore);
+  --fond-survol: var(--dore-fonce);
+  --sur-fond: var(--marine);
+  background: var(--fond);
+  color: var(--sur-fond);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+}
+.btn-primary:hover { background: var(--fond-survol); }
+.btn-primary:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.22); }
+[data-jeu] .btn-primary { --fond: var(--jeu); --fond-survol: var(--jeu-encre); --sur-fond: var(--sur-accent); }
+[data-jeu='facteur'] .btn-primary { --fond: var(--jeu-encre); --fond-survol: #5a4314; }
+.btn-ghost {
+  padding-inline: var(--esp-4);
+  background: var(--papier-clair);
+  color: var(--encre);
+  border-color: var(--trait-fort);
+  font-size: 16px;
+}
+.btn-ghost:hover { background: var(--papier-voile); }
+.btn-ghost:active { transform: translateY(1px); box-shadow: none; }
+.btn:disabled, .btn[aria-disabled='true'] { background: var(--papier-voile); color: var(--encre-pale); border-color: var(--trait); box-shadow: none; opacity: 1; }
+.btn:focus-visible, .link:focus-visible, .diff:focus-visible, .field:focus-visible, .opt:focus-visible { outline: 3px solid var(--encre-bleue); outline-offset: 2px; }
+
+/* ─── Textes ─── */
+.eyebrow { font: 700 14px/20px var(--font-texte); letter-spacing: 0; text-transform: none; color: var(--encre-pale); }
+.title, .title-sm { font-family: var(--font-texte); font-weight: 700; letter-spacing: 0; color: var(--marine); }
+.title { line-height: 1; }
+.rule { width: 72px; height: 5px; border: 0; border-radius: 999px; background: var(--dore); }
+.subhead { font: 700 16px/22px var(--font-texte); letter-spacing: 0; text-transform: none; color: var(--marine); }
+.link { color: var(--encre-bleue); font-size: 15px; }
+.link:hover { color: var(--marine); }
+
+/* ─── Surfaces ─── */
+.card {
+  border: 1px solid rgba(20, 43, 80, 0.16);
+  border-radius: 20px;
+  box-shadow: var(--ombre-feuille);
+}
+.diff { border: 2px solid var(--trait-fort); border-radius: var(--rayon-controle); font: 700 16px/20px var(--font-texte); }
+.diff:hover { background: var(--papier-voile); }
+.diff[aria-checked='true'] { background: var(--jeu-encre, var(--marine)); color: var(--sur-accent, #fff); box-shadow: none; border-color: transparent; }
+.diff-desc { color: var(--encre-douce); }
+.field { border: 2px solid var(--trait-fort); border-radius: var(--rayon-controle); background: var(--papier-clair); font: 400 17px/24px var(--font-texte); }
+.seg-b[aria-selected='true'], .seg-b[aria-pressed='true'] { background: var(--marine); color: var(--ivoire); }
+.notice { border-radius: 14px; }
+
+/* ─── Pages « pro » (connexion, espace école, informations) : une feuille ivoire unie, plus de réglure ni de marge rouge ─── */
+.desk[data-theme='pro'] .sheet:not(.sheet-cave) {
+  background-image: none;
+  background-color: var(--papier);
+  box-shadow: 0 0 0 1px rgba(10, 22, 44, 0.6), 0 30px 70px rgba(5, 12, 28, 0.5);
+}
+.desk[data-theme='pro'] .sheet:not(.sheet-cave) .page {
+  padding-left: clamp(14px, 3.4vw, 34px);
+}
+.desk[data-theme='pro'] .title,
+.desk[data-theme='pro'] .title-sm { font-family: var(--font-texte); letter-spacing: 0; text-shadow: none; }
