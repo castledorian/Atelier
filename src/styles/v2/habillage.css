@@ -70,3 +70,10 @@
 }
 .desk[data-theme='pro'] .title,
 .desk[data-theme='pro'] .title-sm { font-family: var(--font-texte); letter-spacing: 0; text-shadow: none; }
+
+/* ─── Boutons « Accueil / Retour » et « Son » des pages héritées ─── */
+.back-btn { border: 2px solid var(--trait-fort); border-radius: var(--rayon-controle); box-shadow: none; font: 700 16px/20px var(--font-texte); letter-spacing: 0; padding: 0 var(--esp-3) 0 var(--esp-2); }
+.back-btn:hover { background: var(--papier-voile); }
+.back-btn:active { transform: translateY(1px); box-shadow: none; }
+.back-btn:focus-visible { outline: 3px solid var(--encre-bleue); outline-offset: 2px; }
+.sheet-cave .back-btn { background: transparent; color: #ece2cb; border-color: rgba(236, 226, 203, 0.5); }
