@@ -137,3 +137,25 @@
   .pw-view { flex: 1 1 52%; aspect-ratio: auto; height: auto; max-height: none; min-height: 0; border-bottom: 0; border-right: 1px solid var(--trait); }
   .pw-body { flex: 1 1 44%; overflow-y: auto; padding: var(--esp-2) var(--esp-4); }
 }
+
+/* ─── Rouge : seulement les cœurs. Alertes, « à revoir » et soulignements passent en brique (`attention`) ─── */
+:root { --color-ribbon: var(--attention); }
+.plg-lives, .mg-hearts i, .hx-hearts .on path { color: #b02a18; }
+.hx-hearts .on path { fill: #b02a18; }
+.part-tab[aria-selected='true'] { border-bottom-color: var(--dore); }
+/* Titres de cartes et pastilles : casse normale, comme partout sur le site */
+.u-eyebrow, .u-card-title, .u-tag, .mono { text-transform: none; letter-spacing: 0; }
+
+/* ─── Pages enseignant : sélecteurs qui passent à la ligne, cartes de séance ─── */
+.seg { flex-wrap: wrap; max-width: 100%; }
+.sess-card { border: 1px solid var(--trait-fort); border-radius: 14px; background: var(--papier-clair); box-shadow: var(--ombre-cahier); }
+.u-chip { border-radius: var(--rayon-controle); }
+
+/* ─── Administration sur petit écran : onglets sur deux lignes, dates du graphique une sur deux ─── */
+@media (max-width: 640px) {
+  .seg-wide { flex-wrap: wrap; }
+  .seg-wide .seg-b { flex: 1 1 30%; min-width: 0; padding-inline: 6px; }
+  .adm-bar span { font-size: 10px; }
+  .adm-bar:nth-child(even) span { visibility: hidden; }
+  .adm-wrap { -webkit-overflow-scrolling: touch; }
+}

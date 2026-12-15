@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Tip } from './Tip';
 
@@ -100,8 +100,19 @@ export interface ChartPoint {
 export function LineChart({ points, title, unit = '%', target, rawLabel = 'Partie', smoothLabel = 'Moyenne glissante' }: { points: ChartPoint[]; title: string; unit?: string; target?: number; rawLabel?: string; smoothLabel?: string }) {
   const id = useId();
   const [hover, setHover] = useState<number | null>(null);
-  const W = 640;
-  const H = 220;
+  // le dessin suit la largeur disponible : sur téléphone les chiffres gardent leur vraie taille au lieu d'être réduits de moitié
+  const box = useRef<HTMLElement>(null);
+  const [W, setW] = useState(640);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const set = () => setW(Math.max(300, Math.min(640, Math.round(el.clientWidth || 640))));
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const H = W < 460 ? 210 : 220;
   const L = 38;
   const R = 12;
   const T = 12;
@@ -110,10 +121,10 @@ export function LineChart({ points, title, unit = '%', target, rawLabel = 'Parti
   const xs = (i: number) => (points.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (points.length - 1));
   const ys = (v: number) => T + ((100 - Math.max(0, Math.min(100, v))) * (H - T - B)) / 100;
   const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xs(i).toFixed(1)},${ys(p.y).toFixed(1)}`).join(' ');
-  const step = Math.max(1, Math.ceil(points.length / 6));
+  const step = Math.max(1, Math.ceil(points.length / Math.max(3, Math.floor(W / 100))));
   const h = hover !== null ? points[hover] : null;
   return (
-    <figure className="u-chart">
+    <figure ref={box} className="u-chart">
       <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-labelledby={`${id}-t`} onPointerLeave={() => setHover(null)}>
         <title id={`${id}-t`}>{title}</title>
         {[0, 25, 50, 75, 100].map((g) => (

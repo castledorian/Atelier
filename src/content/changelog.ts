@@ -24,6 +24,18 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.69',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Démos centrées et pages vérifiées',
+    changes: [
+      { kind: 'fix', text: 'Fenêtre « i » des jeux : les démos du Cartographe, de Mémoire d’encre, de Frappe !, de la Course et de Mots en orbite sont centrées et sans bandeau vide, sur ordinateur, tablette et téléphone (y compris à l’horizontale).' },
+      { kind: 'better', text: 'Fenêtre « i » habillée dans le style du site, avec une figure du Pliage plus grande.' },
+      { kind: 'better', text: 'Espace enseignant et administration : mêmes couleurs que le reste du site (le rouge est réservé aux cœurs), titres sans capitales espacées.' },
+      { kind: 'fix', text: 'Administration sur téléphone : onglets sur deux lignes, dates du graphique lisibles. Courbe d’évolution de la fiche élève à la bonne taille sur téléphone.' },
+    ],
+  },
+  {
     version: '1.68',
     date: '15 décembre 2026',
     iso: '2026-12-15',
