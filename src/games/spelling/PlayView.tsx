@@ -124,7 +124,7 @@ export function PlayView({ s, round, counter, summon, diff, sfx, onWritten, onTa
         <span className="hx-rule" title={ruleInfo(round.item.rule).fault}>
           {duel ? ruleInfo((s.duel as { rule: RuleId }).rule).name : ruleInfo(round.item.rule).name}
         </span>
-        {!duel && (summon || s.retry.includes(round.item.id)) && <span className="hx-again">{summon ? 'À revoir' : 'Phrase ratée la dernière fois'}</span>}
+        {!duel && (summon || s.retry.includes(round.item.id)) && <span className="hx-again">{summon ? 'À revoir' : 'Phrase à revoir'}</span>}
       </div>
 
       <Stage key={round.item.id} role={role} kind={kind} name={name} mood={mood} hits={round.hits} outcome={outcome} impact={impact} />

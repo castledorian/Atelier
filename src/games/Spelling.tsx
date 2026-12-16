@@ -247,7 +247,7 @@ export default function Spelling({ account, onHome, onSessionLost, session, onSe
       }
       const missedIds = new Set(s.missed.map((m) => m.id));
       rememberSeen([...s.used].filter((x) => !missedIds.has(x)));
-      if (!sesRef.current.sess) saveRetry(s.retry, s.used, s.missed);
+      if (!sesRef.current.sess) saveRetry(s.used, s.missed);
       setOver({ score: s.score, okRounds: s.okRounds, total, bestStreak: s.best, rank, record, level: s.level, diff: s.diff, missed: s.missed, dead, defeated: dead ? s.asked : total, hpLeft: s.hp, maxHp: s.maxHp, ...encre });
       sfx.play(dead ? 'over' : 'victory');
       setPhase('over');

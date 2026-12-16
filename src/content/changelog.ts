@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.81',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Chasse aux fautes : une révision qui dure',
+    changes: [
+      { kind: 'better', text: 'Une phrase ratée revient à la partie suivante ; si elle est réussie, elle revient une dernière fois trois jours plus tard pour vérifier qu’elle est bien retenue. Tout reste sur l’appareil.' },
+    ],
+  },
+  {
     version: '1.80',
     date: '16 décembre 2026',
     iso: '2026-12-16',
