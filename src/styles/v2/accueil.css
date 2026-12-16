@@ -755,8 +755,8 @@ button.ac-goutte .at-goutte__nom {
     min-height: 56px;
     padding: 4px 2px;
     border-radius: 12px;
-    font-size: 12px;
-    line-height: 14px;
+    font-size: 14px;
+    line-height: 16px;
     text-align: center;
   }
   .ac-nav__txt {
@@ -770,7 +770,7 @@ button.ac-goutte .at-goutte__nom {
     right: calc(50% - 26px);
     min-width: 20px;
     height: 20px;
-    font-size: 12px;
+    font-size: 14px;
   }
   .ac-marque--tel {
     display: flex;

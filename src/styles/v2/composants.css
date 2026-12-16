@@ -52,9 +52,9 @@
 .at-aide { margin: var(--esp-2) 0 0; color: var(--encre-douce); font-size: 17px; line-height: 26px; }
 
 /* Étiquette (machine à écrire) */
-.at-etiquette { font: 700 13px/16px var(--font-machine); letter-spacing: .08em; text-transform: uppercase; color: var(--encre-douce); }
+.at-etiquette { font: 700 14px/18px var(--font-machine); letter-spacing: .08em; text-transform: uppercase; color: var(--encre-douce); }
 [data-jeu] .at-etiquette { color: var(--jeu-encre); }
-.at-beta { display: inline-block; font: 700 11px/14px var(--font-machine); letter-spacing: .1em; text-transform: uppercase; color: var(--attention); border: 1.5px solid currentColor; border-radius: 3px; padding: 2px 5px; transform: rotate(-2deg); }
+.at-beta { display: inline-block; font: 700 14px/16px var(--font-machine); letter-spacing: .1em; text-transform: uppercase; color: var(--attention); border: 1.5px solid currentColor; border-radius: 3px; padding: 2px 5px; transform: rotate(-2deg); }
 
 /* Goutte compagnon */
 .at-goutte { display: grid; grid-template-columns: auto 1fr; gap: var(--esp-4); align-items: center; }
