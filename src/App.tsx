@@ -29,6 +29,7 @@ import type { ScoreEntry, Settings } from './game/storage';
 import { enqueue, flush } from './server/outbox';
 import { dropCave, fetchMyRuns, sendRun } from './server/student';
 import type { RunPayload, SessionInfo, StudentAccount } from './server/types';
+import { applyMotion } from './game/motion';
 
 type Screen = 'menu' | 'play' | 'pause' | 'over' | 'progress';
 
@@ -247,6 +248,7 @@ export default function App({ account, onHome, onSessionLost, install, session, 
     });
     document.documentElement.dataset.text = settings.textSize;
     document.documentElement.dataset.comfort = settings.comfort ? 'on' : 'off';
+    applyMotion(settings.motion);
   }, [settings, kbOn, sfx]);
 
   const changeSettings = useCallback(

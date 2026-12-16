@@ -10,6 +10,7 @@ import { reviewIds } from './review';
 import { glowRadius, startZoom } from './layout';
 import { C_TUNE, CarteRun, GRADE_TEXT, labelPoint, placeRings } from './rules';
 import type { CarteResult, Outcome } from './rules';
+import { motionReduced } from '../motion';
 
 /**
  * « Le cartographe » — le dessin et les commandes (canevas, 60 images par seconde).
@@ -205,7 +206,7 @@ export class CarteGame {
     this.cb = cb;
     this.ctx = canvas.getContext('2d', { alpha: false }) as CanvasRenderingContext2D;
     try {
-      this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.reduced = motionReduced();
       this.ptrTouch = window.matchMedia('(pointer: coarse)').matches;
     } catch {
       /* ignoré */

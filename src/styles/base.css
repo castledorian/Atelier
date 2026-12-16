@@ -900,3 +900,15 @@ html[data-text='xlarge'] .card .title-sm {
 .is-paused .overlay * {
   animation-play-state: running !important;
 }
+
+/* Réglage « Animations » désactivé : plus de transitions ni d'animations décoratives (les fins d'animation restent signalées au navigateur). */
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}

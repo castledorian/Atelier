@@ -1,9 +1,10 @@
 import type { CourseDiff, Level } from '../../game/course/questions';
 import { hpFor, isTyped } from '../../game/spelling/engine';
+import { motionReduced } from '../../game/motion';
 
 export const isWord = (w: string) => /[\p{L}\p{N}]/u.test(w);
 export { fmt } from '../../game/format';
-export const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const reducedMotion = () => motionReduced();
 
 /** Durées des animations (ms), alignées sur la feuille de style. */
 export const T = {

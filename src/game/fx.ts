@@ -1,4 +1,5 @@
 import { loadSettings } from './storage';
+import { motionReduced } from './motion';
 
 /**
  * Effets partagés des jeux sans canevas (Pliage, Le facteur, Chasse aux fautes) : tremblement de l'écran et éclaboussures d'encre.
@@ -6,13 +7,7 @@ import { loadSettings } from './storage';
  * Le tremblement suit le réglage « Secousses » de chaque jeu ; tout est réduit si le système demande moins d'animations.
  */
 
-const reduced = (): boolean => {
-  try {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch {
-    return false;
-  }
-};
+const reduced = (): boolean => motionReduced();
 
 /** Secoue un élément : fort pour une erreur, léger (« thump ») pour une réussite. */
 export function shakeEl(el: Element | null, strong = true) {

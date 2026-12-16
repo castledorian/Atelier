@@ -36,6 +36,7 @@ import { loadStudent, saveStudent, studentLogout } from './server/student';
 import { loadTeacher, saveTeacher, signOut, takeAuthHash } from './server/teacher';
 import type { TeacherSession } from './server/teacher';
 import type { SessionInfo, StudentAccount } from './server/types';
+import { applyMotion } from './game/motion';
 
 // Lien reçu par email (confirmation d'inscription / mot de passe oublié) : lu une seule fois, au chargement de la page.
 const ARRIVAL = serverEnabled() ? takeAuthHash() : null;
@@ -43,6 +44,7 @@ const ARRIVAL = serverEnabled() ? takeAuthHash() : null;
 /** Racine : accueil, connexion, espace enseignant et jeux. */
 export default function Shell() {
   useRovingArrows();
+  useEffect(() => applyMotion(), []);
   return (
     <>
       <Pages />

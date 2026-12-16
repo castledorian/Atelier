@@ -31,6 +31,7 @@ import { Ambiance } from '../game/ambiance';
 import { CAVE_ON, loadBoss, phaseOf } from '../game/boss/state';
 import { formAt, formName, sceneStageOf } from '../game/boss/forms';
 import type { TeacherSession } from '../server/teacher';
+import { motionReduced } from '../game/motion';
 
 interface HomeProps {
   student: StudentAccount | null;
@@ -172,10 +173,10 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
   const connected = !!student || !!teacher;
   const toGames = () => {
     const el = document.getElementById('ac-jeux');
-    const calm = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const calm = !motionReduced();
     el?.scrollIntoView({ behavior: calm ? 'smooth' : 'auto', block: 'start' });
   };
-  const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const toTop = () => window.scrollTo({ top: 0, behavior: motionReduced() ? 'auto' : 'smooth' });
   const nav: NavItem[] = [
     { id: 'accueil', label: 'Accueil', icon: ICONS.accueil, onClick: toTop, current: true, phone: true },
     ...(student ? [{ id: 'seances', label: 'Mes séances', icon: ICONS.seances, onClick: onSessions, badge: todo, phone: true }] : []),

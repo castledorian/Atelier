@@ -7,6 +7,7 @@ import { clamp, INK, rand, readTheme, RED, TAU } from '../canvas';
 import { BAD, BLOT, FLIP, FRONT, GOLD, GOLD_D, GREEN, HINT, INK_HI, LEAD, MAX_PARTS, OK, OK_WORDS, PERFECT_PAGE, TINTS, VARIANTS, WIN_BONUS } from './parts';
 import type { MemoryCallbacks } from './parts';
 import { MemoryRender } from './render';
+import { motionReduced } from '../motion';
 export * from './parts';
 
 
@@ -20,7 +21,7 @@ export class MemoryGame extends MemoryRender {
     this.sfx = sfx;
     this.cb = cb;
     try {
-      this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.reduced = motionReduced();
     } catch {
       /* ignoré */
     }

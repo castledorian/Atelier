@@ -1,5 +1,6 @@
 import { DEFAULT_CUSTOM, decodeCustom, isDifficulty, sanitizeCustom } from './difficulty';
 import type { CustomConfig, Difficulty } from './difficulty';
+import { applyMotion, osReducedMotion } from './motion';
 
 export interface ScoreEntry {
   id: string;
@@ -27,6 +28,8 @@ export interface Settings {
   textSize: TextSize;
   /** lecture confortable : lettres plus espacées, interligne large */
   comfort: boolean;
+  /** animations et transitions de page (par défaut : comme le système) */
+  motion: boolean;
   /** réglages de la séance « Perso » */
   custom: CustomConfig;
 }
@@ -119,10 +122,7 @@ export function settingsFromLink(s: Settings): Settings {
 }
 
 export function loadSettings(): Settings {
-  const reduced =
-    typeof window !== 'undefined' &&
-    !!window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = osReducedMotion();
   const base: Settings = {
     sound: true,
     shake: !reduced,
@@ -132,6 +132,7 @@ export function loadSettings(): Settings {
     difficulty: 'standard',
     textSize: 'normal',
     comfort: false,
+    motion: !reduced,
     custom: DEFAULT_CUSTOM,
   };
   const saved = read<Partial<Settings>>(SETTINGS_KEY);
@@ -145,12 +146,14 @@ export function loadSettings(): Settings {
     difficulty: isDifficulty(saved.difficulty) ? saved.difficulty : 'standard',
     textSize: saved.textSize === 'large' || saved.textSize === 'xlarge' ? saved.textSize : 'normal',
     comfort: saved.comfort === true,
+    motion: typeof saved.motion === 'boolean' ? saved.motion : base.motion,
     custom: sanitizeCustom(saved.custom),
   };
 }
 
 export function saveSettings(s: Settings) {
   write(SETTINGS_KEY, s);
+  applyMotion(s.motion);
 }
 
 // ───────────── Progression : tampons du cahier (un tampon par palier de vitesse atteint, 6 au maximum) ─────────────

@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.83',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Un réglage pour les animations et les transitions de page',
+    changes: [
+      { kind: 'new', text: 'Nouveau réglage « Animations » (Réglages de l’accueil, téléphone comme ordinateur, et menus des jeux) : activé, les pages et les jeux sont plus vivants ; désactivé, les pages changent sans transition d’encre et les animations décoratives s’arrêtent. Par défaut, il suit le réglage de l’appareil.' },
+    ],
+  },
+  {
     version: '1.82',
     date: '16 décembre 2026',
     iso: '2026-12-16',

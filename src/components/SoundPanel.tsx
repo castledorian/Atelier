@@ -7,6 +7,7 @@ import type { Settings, TextSize } from '../game/storage';
 import { loadSoundPrefs, onSoundPrefs, saveSoundPrefs } from '../game/sound/prefs';
 import type { SoundPrefs } from '../game/sound/prefs';
 import { playUi, previewTransition, setSoundOn } from '../game/sound/ui';
+import { applyMotion } from '../game/motion';
 
 /**
  * Réglages du son, pour tout le site : interrupteur général, volume général, volume des bruitages de jeu, volume des sons du site,
@@ -58,9 +59,10 @@ const TAILLES: Array<{ id: TextSize; label: string }> = [
 ];
 
 /** Applique tout de suite les réglages de lecture à la page (les jeux les relisent à leur ouverture). */
-export function applyReading(s: Pick<Settings, 'comfort' | 'textSize'>) {
+export function applyReading(s: Pick<Settings, 'comfort' | 'textSize' | 'motion'>) {
   document.documentElement.dataset.comfort = s.comfort ? 'on' : 'off';
   document.documentElement.dataset.text = s.textSize;
+  applyMotion(s.motion);
 }
 
 /** Lecture confortable et taille du texte : mêmes réglages que dans les menus de jeu, gardés sur l'appareil. */
@@ -81,6 +83,15 @@ function Reading() {
         <span>
           <strong>Lecture confortable</strong>
           <small>Lettres plus espacées et lignes plus aérées.</small>
+        </span>
+      </button>
+      <button type="button" role="switch" aria-checked={s.motion} className="sn-general" onClick={() => change({ motion: !s.motion })}>
+        <span className="sn-general__ico" aria-hidden="true">
+          <strong>~</strong>
+        </span>
+        <span>
+          <strong>Animations et transitions</strong>
+          <small>{s.motion ? 'Pages et jeux plus vivants. Décoche pour un affichage calme.' : 'Affichage calme : les pages changent sans animation.'}</small>
         </span>
       </button>
       <div className="sn-taille" role="group" aria-label="Taille du texte dans les jeux">

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactElement } from 'react';
 import { keyOf, lineName, lineSeg, nearestLine, paperBoxes, stepShape } from '../game/pliage/fold';
 import type { Box, Cell, Ink, Line, Seg, Shape, Step } from '../game/pliage/fold';
+import { motionReduced } from '../game/motion';
 
 /**
  * Pièces visuelles de « Pliage » : la feuille qui se plie (jeu « Plie, tamponne, déplie ») et le plateau quadrillé
@@ -307,7 +308,7 @@ export const STEP_TEXT = (st: Step): string => {
   }
 };
 
-const reduced = (): boolean => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = (): boolean => motionReduced();
 
 const layersOf = (steps: readonly Step[], upTo: number): number => {
   let l = 1;

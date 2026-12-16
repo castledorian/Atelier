@@ -60,6 +60,9 @@ export function Options({ settings, kbOn, onChange }: OptionsProps) {
       <Check on={settings.comfort} onClick={() => onChange({ comfort: !settings.comfort })}>
         Lecture confortable
       </Check>
+      <Check on={settings.motion} onClick={() => onChange({ motion: !settings.motion })}>
+        Animations
+      </Check>
       <button
         type="button"
         className="opt"

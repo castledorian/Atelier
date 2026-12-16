@@ -1,6 +1,7 @@
 import { AMP_END, T, ampAtTime, clamp01, coverRadius, easeOutCubic, lagAt, makeDrips, makeDroplets, makeSeed, makeStreaks, radiusAtTime, revealY, shouldAnimate, wobble } from './inkGeometry';
 import type { Drip, Droplet, Seed, Streak } from './inkGeometry';
 import { playUi, setTransitionSound } from './sound/ui';
+import { motionReduced } from './motion';
 
 /**
  * Transition d'encre, signature du site : au clic, une goutte tombe sous le curseur, s'écrase, l'encre s'étale sur tout
@@ -75,9 +76,7 @@ function listen(): void {
 // l'écouteur est posé dès le chargement : le tout premier clic compte aussi
 if (typeof window !== 'undefined') listen();
 
-function reduced(): boolean {
-  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+const reduced = (): boolean => motionReduced();
 
 function ensureCanvas(): HTMLCanvasElement {
   if (canvas) return canvas;

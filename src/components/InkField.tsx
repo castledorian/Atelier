@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { motionReduced } from '../game/motion';
 
 /**
  * L'illustration du haut de l'accueil : une feuille réglée, une grande tache d'encre et quelques gouttes.
@@ -46,7 +47,7 @@ export default function InkField() {
     const svg = root.current;
     if (!svg) return;
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const calm = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    const calm = !motionReduced();
     if (!fine || !calm) return;
 
     const layers = Array.from(svg.querySelectorAll<SVGGElement>('[data-depth]'));
