@@ -18,3 +18,8 @@ test('un choix explicite l’emporte sur l’appareil', () => {
   assert.equal(resolveTheme('dark'), 'dark');
   assert.equal(resolveTheme('light'), 'light');
 });
+
+test('le clair est le thème par défaut tant que rien n’est choisi', async () => {
+  const { savedTheme } = await import('../src/game/theme');
+  assert.equal(savedTheme(), 'light');
+});

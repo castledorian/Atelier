@@ -24,14 +24,14 @@ export function systemDark(): boolean {
   }
 }
 
-/** Thème choisi par la personne (clair par défaut tant qu'elle n'a rien choisi : « auto » suit l'appareil). */
+/** Thème choisi par la personne (clair par défaut tant qu'elle n'a rien choisi ; « auto » suit l'appareil). */
 export function savedTheme(): ThemePref {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     const v = raw ? (JSON.parse(raw) as { theme?: unknown }).theme : undefined;
-    return isThemePref(v) ? v : 'auto';
+    return isThemePref(v) ? v : 'light';
   } catch {
-    return 'auto';
+    return 'light';
   }
 }
 

@@ -137,7 +137,7 @@ export function loadSettings(): Settings {
     textSize: 'normal',
     comfort: false,
     motion: !reduced,
-    theme: 'auto',
+    theme: 'light',
     custom: DEFAULT_CUSTOM,
   };
   const saved = read<Partial<Settings>>(SETTINGS_KEY);
@@ -152,7 +152,7 @@ export function loadSettings(): Settings {
     textSize: saved.textSize === 'large' || saved.textSize === 'xlarge' ? saved.textSize : 'normal',
     comfort: saved.comfort === true,
     motion: typeof saved.motion === 'boolean' ? saved.motion : base.motion,
-    theme: isThemePref(saved.theme) ? saved.theme : 'auto',
+    theme: isThemePref(saved.theme) ? saved.theme : 'light',
     custom: sanitizeCustom(saved.custom),
   };
 }
