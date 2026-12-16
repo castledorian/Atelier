@@ -8,6 +8,8 @@ export type Cloud = 'off' | 'sending' | 'sent' | 'queued';
 
 export interface Run {
   result: CourseResult;
+  /** entraînement sur une table : laquelle, et si elle vient d'entrer dans la collection */
+  table?: { n: number; mastered: boolean; fresh: boolean };
   rank: number;
   id: string;
   record: boolean;

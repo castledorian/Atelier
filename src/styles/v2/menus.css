@@ -324,3 +324,22 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+.gm-table {
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.1;
+}
+.gm-table__ok {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--encre);
+}
+.gm-table[data-ok] {
+  background: var(--papier-voile);
+  box-shadow: inset 0 -3px 0 var(--dore, #f5b536);
+}
+@media (max-width: 380px) {
+  .gm-table {
+    min-height: 64px;
+  }
+}

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { cleanTables, masteredNow } from '../src/game/course/tables';
 import { calcWork, isTableFact, LEVEL_IDS, tableQuestions, travelTime } from '../src/game/course/questions';
 
 test('calcWork : un fait de table ne change rien, un calcul chargé laisse plus de temps', () => {
@@ -42,4 +43,14 @@ test('tableQuestions : une table, ses faits dans les deux sens, sans doublon', (
       assert.ok(q.near.length >= 2, `${q.text} : erreurs plausibles`);
     }
   }
+});
+
+test('tables maîtrisées : seulement un entraînement réussi sans faute sur une table de 2 à 9', () => {
+  assert.equal(masteredNow(7, true, 0), true);
+  assert.equal(masteredNow(7, true, 1), false);
+  assert.equal(masteredNow(7, false, 0), false);
+  assert.equal(masteredNow(null, true, 0), false);
+  assert.equal(masteredNow(10, true, 0), false);
+  assert.deepEqual(cleanTables([9, 2, 2, 'x', 12, 5]), [2, 5, 9]);
+  assert.deepEqual(cleanTables('oups'), []);
 });

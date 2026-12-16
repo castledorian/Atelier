@@ -11,6 +11,7 @@ import type { CourseResult } from '../game/course/engine';
 import { ruleInfo, ruleOfCalc, rulesOf } from '../game/encre/rules';
 import type { RuleId } from '../game/encre/rules';
 import { activeRules, dayKey, DUEL_SIZE, loadStore, recordDuel, recordGame, saveStore, stateOf } from '../game/encre/tracker';
+import { addTable, masteredNow } from '../game/course/tables';
 import { boardKey, PAGES, questionsMatching, tableQuestions } from '../game/course/questions';
 import type { CourseDiff, Level, Missed } from '../game/course/questions';
 import { addCourseScore, loadCourseDiff, loadCourseScores, recordCourseStamps, saveCourseDiff, saveCourseLevel } from '../game/course/scores';
@@ -64,7 +65,7 @@ export default function Course({ account, onHome, onSessionLost, session, onSess
   const lost = useRef(false);
   const accountRef = useRef(account);
   accountRef.current = account;
-  const live = useRef({ phase, level, diff, settings, overAt: 0, drill: false, recId: '', duelRule: null as RuleId | null });
+  const live = useRef({ phase, level, diff, settings, overAt: 0, drill: false, recId: '', duelRule: null as RuleId | null, table: null as number | null });
   live.current.phase = phase;
   live.current.level = level;
   live.current.diff = diff;
@@ -190,7 +191,14 @@ export default function Course({ account, onHome, onSessionLost, session, onSess
     }
     live.current.drill = result.drill;
     live.current.overAt = performance.now();
-    setRun({ result, rank, id, record, encre });
+    let table: Run['table'];
+    if (result.drill && live.current.table !== null) {
+      const n = live.current.table;
+      const mastered = masteredNow(n, result.cleared, result.wrong);
+      table = { n, mastered, fresh: mastered && addTable(n) };
+    }
+    live.current.table = null;
+    setRun({ result, rank, id, record, encre, table });
     setPhase('over');
   };
 
@@ -236,7 +244,7 @@ export default function Course({ account, onHome, onSessionLost, session, onSess
   );
 
   const begin = useCallback(
-    (lv: Level, drill?: Missed[], duel?: RuleId) => {
+    (lv: Level, drill?: Missed[], duel?: RuleId, table?: number) => {
       const s = sesRef.current;
       if (s.sess && (s.left <= 0 || !s.sess.active)) return; // essais épuisés ou séance fermée
       sfx.unlock();
@@ -249,6 +257,7 @@ export default function Course({ account, onHome, onSessionLost, session, onSess
       live.current.level = lv;
       live.current.drill = !!drill;
       live.current.duelRule = duel ?? null;
+      live.current.table = table ?? null;
       setSummon(null);
       // en séance de classe l'évaluation reste la même pour tous : l'Encre n'y revient pas
       gameRef.current?.start(lv, { drill, diff: live.current.diff, focus: s.sess || drill ? undefined : activeRules(loadStore(), 'calcul') });
@@ -456,7 +465,7 @@ export default function Course({ account, onHome, onSessionLost, session, onSess
             onChange={change}
             onStart={begin}
             onTrain={(rule) => begin(level, questionsMatching(level, (t) => ruleOfCalc(t) === rule, DUEL_SIZE).map((q) => ({ ...q, count: 1 })), rule)}
-            onTable={(n) => begin(level, tableQuestions(n, 12).map((q) => ({ ...q, count: 1 })))}
+            onTable={(n) => begin(level, tableQuestions(n, 12).map((q) => ({ ...q, count: 1 })), undefined, n)}
             onHome={onHome}
           />
         )}

@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.84',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Course à l’encre : collectionne les tables maîtrisées',
+    changes: [
+      { kind: 'new', text: 'Dans « Réviser une table », réussir les 12 calculs du premier coup fait entrer la table dans ta collection (« Maîtrisée »). Une table maîtrisée le reste, rien ne se perd. Gardé sur l’appareil.' },
+    ],
+  },
+  {
     version: '1.83',
     date: '16 décembre 2026',
     iso: '2026-12-16',

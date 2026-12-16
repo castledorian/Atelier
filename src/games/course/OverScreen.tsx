@@ -35,7 +35,7 @@ export function OverScreen({ run, account, cloud, onRestart, onDrill, onDuel, on
   }, []);
   const scores = loadCourseScores(boardKey(r.level, r.diff));
   const total = r.correct + r.wrong;
-  const title = r.drill ? 'Bravo, bien travaillé !' : r.won ? 'Cahier terminé !' : run.record ? 'Nouveau record !' : 'Rattrapé par l’encre';
+  const title = run.table?.mastered ? `Table de ${run.table.n} maîtrisée !` : r.drill ? 'Bravo, bien travaillé !' : r.won ? 'Cahier terminé !' : run.record ? 'Nouveau record !' : 'Rattrapé par l’encre';
   const showMissed = r.missed.slice(0, 4);
 
   return (

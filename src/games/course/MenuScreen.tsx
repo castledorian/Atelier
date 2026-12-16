@@ -6,6 +6,7 @@ import { GameProgress } from '../../components/GameProgress';
 import type { RuleId } from '../../game/encre/rules';
 import { boardKey, COURSE_DIFFS } from '../../game/course/questions';
 import type { CourseDiff, Level } from '../../game/course/questions';
+import { loadTables } from '../../game/course/tables';
 import { clearCourseScores, loadCourseScores } from '../../game/course/scores';
 import type { CourseScore } from '../../game/course/scores';
 import type { Settings } from '../../game/storage';
@@ -38,6 +39,7 @@ export interface MenuProps {
 
 export function MenuScreen({ view, setView, level, diff, setDiff, settings, account, onChange, onStart, onTrain, onTable, onHome }: MenuProps) {
   const [scores, setScores] = useState<CourseScore[]>(() => loadCourseScores(boardKey(level, diff)));
+  const mastered = view === 'tables' ? loadTables() : [];
   useEffect(() => {
     setScores(loadCourseScores(boardKey(level, diff)));
   }, [level, diff, view]);
@@ -88,16 +90,25 @@ export function MenuScreen({ view, setView, level, diff, setDiff, settings, acco
     } else if (view === 'tables') {
       body = (
         <>
-          <p className="at-aide gm-aide">Choisis une table : 12 calculs, dans les deux sens, sans pression. Ça ne change pas ton record.</p>
+          <p className="at-aide gm-aide">Choisis une table : 12 calculs, dans les deux sens, sans pression. Réussis-les tous du premier coup pour la maîtriser. Ça ne change pas ton record.</p>
           <div className="gm-tables" role="group" aria-label="Tables de multiplication">
-            {TABLES.map((n) => (
-              <button key={n} type="button" className="at-btn at-btn--secondaire gm-table" onClick={() => onTable(n)}>
-                <span aria-hidden="true">× </span>
-                {n}
-                <span className="sr-only"> : table de {n}</span>
-              </button>
-            ))}
+            {TABLES.map((n) => {
+              const ok = mastered.includes(n);
+              return (
+                <button key={n} type="button" className="at-btn at-btn--secondaire gm-table" data-ok={ok || undefined} onClick={() => onTable(n)}>
+                  <span className="gm-table__n">
+                    <span aria-hidden="true">× </span>
+                    {n}
+                    <span className="sr-only"> : table de {n}</span>
+                  </span>
+                  {ok && <small className="gm-table__ok">Maîtrisée</small>}
+                </button>
+              );
+            })}
           </div>
+          <p className="at-aide gm-aide" aria-live="polite">
+            {mastered.length === 0 ? 'Aucune table maîtrisée pour l’instant.' : `${mastered.length} table${mastered.length > 1 ? 's' : ''} maîtrisée${mastered.length > 1 ? 's' : ''} sur ${TABLES.length}.`}
+          </p>
         </>
       );
     } else if (view === 'progress') {
