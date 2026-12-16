@@ -38,7 +38,9 @@ w3.org/WAI (WCAG 2.1 AA, notes sur l'enfance).
 
 ## Méthode d'audit
 
-1. **Automatisé** (par exemple axe-core via Playwright, ou le script `audit.js` de la session) : repère ~30 % des problèmes.
+1. **Automatisé** (par exemple axe-core via Playwright, ou le script `audit.js` de ce dossier) : repère ~30 % des problèmes.
+   Lancer `node .claude/skills/accessibility-specialist/audit.js dist/index.html` après `npm run build` (Playwright doit être installé hors du projet ;
+   `--axe` ajoute axe-core s'il est présent ; `node … --help` liste les options). Le script ne modifie rien et liste ce qu'il ne teste pas.
 2. **Clavier seul** : parcourir tout le jeu et les menus.
 3. **Zoom 200 %** et 4 tailles (ordinateur, tablette, téléphone portrait et paysage) : rien ne sort du cadre ni ne se superpose.
 4. **Contraste** : calculer les paires réelles (texte sur fond, états hover/focus/désactivé).
