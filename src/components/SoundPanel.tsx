@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Dialog } from './Dialog';
 import { ICONS } from './SideNav';
 import { Sfx } from '../game/audio';
@@ -8,11 +8,14 @@ import { loadSoundPrefs, onSoundPrefs, saveSoundPrefs } from '../game/sound/pref
 import type { SoundPrefs } from '../game/sound/prefs';
 import { playUi, previewTransition, setSoundOn } from '../game/sound/ui';
 import { applyMotion } from '../game/motion';
-import { NEXT_THEME, THEME_LABEL } from '../game/theme';
+import { THEME_LABEL } from '../game/theme';
+import type { ThemePref } from '../game/theme';
+import { Choix, Goutte, Groupe, Jauge, Switch } from './Controls';
 
 /**
- * Réglages du son, pour tout le site : interrupteur général, volume général, volume des bruitages de jeu, volume des sons du site,
- * musique d'ambiance (éteinte par défaut) et écoute de chaque groupe. Tout est gardé sur l'appareil.
+ * Réglages, pour tout le site, en deux rubriques : « Affichage » (lecture, animations, thème, taille du texte) et « Son » (interrupteur général,
+ * trois jauges, musique d'ambiance éteinte par défaut, écoute). Les menus de jeu n'ouvrent que la rubrique « Son ». Tout est gardé sur l'appareil.
+ * Les commandes (interrupteur, jauge, choix) sont dans Controls.tsx, leurs styles dans styles/v2/reglages.css.
  */
 
 export const useSoundOn = (): boolean => useSyncExternalStore(onSoundPrefs, () => loadSettings().sound);
@@ -34,25 +37,6 @@ export function MuteButton({ className = '' }: { className?: string }) {
   );
 }
 
-function Volume({ id, label, hint, value, disabled, onChange, onListen }: { id: string; label: string; hint: string; value: number; disabled: boolean; onChange: (v: number) => void; onListen: () => void }) {
-  const pct = Math.round(value * 100);
-  return (
-    <div className="sn-ligne">
-      <label className="sn-nom" htmlFor={id}>
-        {label}
-        <small>{hint}</small>
-      </label>
-      <input id={id} className="sn-curseur" type="range" min={0} max={100} step={5} value={pct} aria-valuetext={`${pct} pour cent`} disabled={disabled} onChange={(e) => onChange(Number(e.target.value) / 100)} />
-      <output className="sn-val" htmlFor={id}>
-        {pct}&nbsp;%
-      </output>
-      <button type="button" className="at-btn at-btn--secondaire sn-ecoute" disabled={disabled} onClick={onListen}>
-        Écouter
-      </button>
-    </div>
-  );
-}
-
 const TAILLES: Array<{ id: TextSize; label: string }> = [
   { id: 'normal', label: 'Normal' },
   { id: 'large', label: 'Grand' },
@@ -66,8 +50,10 @@ export function applyReading(s: Pick<Settings, 'comfort' | 'textSize' | 'motion'
   applyMotion(s.motion);
 }
 
-/** Lecture confortable et taille du texte : mêmes réglages que dans les menus de jeu, gardés sur l'appareil. */
-function Reading() {
+const THEMES: ThemePref[] = ['light', 'dark', 'auto'];
+
+/** Section « Affichage » : lecture, animations, thème, taille du texte. Mêmes réglages que dans les menus de jeu, gardés sur l'appareil. */
+function Affichage() {
   const [s, setS] = useState<Settings>(() => loadSettings());
   const change = (p: Partial<Settings>) => {
     const next = { ...s, ...p };
@@ -77,97 +63,111 @@ function Reading() {
   };
   return (
     <>
-      <button type="button" role="switch" aria-checked={s.comfort} className="sn-general" onClick={() => change({ comfort: !s.comfort })}>
-        <span className="sn-general__ico" aria-hidden="true">
-          <strong>Aa</strong>
-        </span>
-        <span>
-          <strong>Lecture confortable</strong>
-          <small>Lettres plus espacées et lignes plus aérées.</small>
-        </span>
-      </button>
-      <button type="button" role="switch" aria-checked={s.motion} className="sn-general" onClick={() => change({ motion: !s.motion })}>
-        <span className="sn-general__ico" aria-hidden="true">
-          <strong>~</strong>
-        </span>
-        <span>
-          <strong>Animations et transitions</strong>
-          <small>{s.motion ? 'Pages et jeux plus vivants. Décoche pour un affichage calme.' : 'Affichage calme : les pages changent sans animation.'}</small>
-        </span>
-      </button>
-      <button type="button" className="sn-general" aria-label={`Thème : ${THEME_LABEL[s.theme]}. Changer.`} onClick={() => change({ theme: NEXT_THEME[s.theme] })}>
-        <span className="sn-general__ico" aria-hidden="true">
-          <strong>{s.theme === 'dark' ? 'N' : s.theme === 'light' ? 'J' : 'A'}</strong>
-        </span>
-        <span>
-          <strong>Thème : {THEME_LABEL[s.theme]}</strong>
-          <small>Clair, sombre (moins fatigant le soir) ou comme l'appareil. Touche pour changer.</small>
-        </span>
-      </button>
-      <div className="sn-taille" role="group" aria-label="Taille du texte dans les jeux">
-        <span className="sn-nom">
-          Taille du texte
-          <small>Dans les jeux</small>
-        </span>
-        <div className="sn-taille__choix">
-          {TAILLES.map((t) => (
-            <button key={t.id} type="button" className="at-btn at-btn--secondaire" aria-pressed={s.textSize === t.id} onClick={() => change({ textSize: t.id })}>
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <Groupe titre="Confort de lecture">
+        <Switch checked={s.comfort} onChange={(v) => change({ comfort: v })} label="Lecture confortable" hint="Lettres plus espacées, lignes plus aérées." />
+        <Choix label="Taille du texte" hint="Dans les jeux" value={s.textSize} options={TAILLES.map((t, i) => ({ id: t.id, label: t.label, apercu: <span style={{ fontSize: `${0.95 + i * 0.22}rem` }}>Aa</span> }))} onChange={(v) => change({ textSize: v })} />
+      </Groupe>
+      <Groupe titre="Ambiance">
+        <Switch checked={s.motion} onChange={(v) => change({ motion: v })} label="Animations et transitions" hint={s.motion ? 'Pages et jeux plus vivants.' : 'Affichage calme : les pages changent sans animation.'} />
+        <Choix label="Thème" hint="Le sombre fatigue moins le soir." value={s.theme} options={THEMES.map((t) => ({ id: t, label: THEME_LABEL[t] }))} onChange={(v) => change({ theme: v })} />
+      </Groupe>
     </>
   );
 }
 
-export default function SoundPanel({ onClose, reading = false }: { onClose: () => void; reading?: boolean }) {
+/** Section « Son » : interrupteur général, trois jauges, musique, écoute de la transition. */
+function Son({ listenGame }: { listenGame: () => void }) {
   const on = useSoundOn();
   const prefs = useSoundPrefs();
+  const set = (p: Partial<SoundPrefs>) => saveSoundPrefs({ ...prefs, ...p });
+  return (
+    <>
+      <Groupe titre="Sons du site">
+        <Switch checked={on} onChange={setSoundOn} label={on ? 'Les sons sont activés' : 'Les sons sont coupés'} hint="Un seul bouton pour tout couper d'un coup." />
+        <Switch checked={prefs.music} onChange={(v) => set({ music: v })} disabled={!on} label="Musique d'ambiance" hint="Sur l'accueil. Elle ne démarre jamais toute seule." />
+      </Groupe>
+      <Groupe titre="Volumes">
+        <Jauge id="sn-m" label="Volume général" hint="Pour tous les sons" value={prefs.master} disabled={!on} onChange={(v) => set({ master: v })} onListen={listenGame} />
+        <Jauge id="sn-g" label="Bruitages des jeux" hint="Frappes, bonnes réponses, victoires" value={prefs.game} disabled={!on} onChange={(v) => set({ game: v })} onListen={listenGame} />
+        <Jauge id="sn-u" label="Sons du site" hint="Clics, goutte d'encre, ouverture d'un jeu" value={prefs.ui} disabled={!on} onChange={(v) => set({ ui: v })} onListen={() => playUi('inkdrop')} />
+        <div className="rg-ligne rg-action">
+          <span className="rg-texte">
+            <span className="rg-nom">Transition d'encre</span>
+            <span className="rg-aide">Le son quand on change de page.</span>
+          </span>
+          <button type="button" className="at-btn at-btn--secondaire rg-essai" disabled={!on} onClick={previewTransition}>
+            Écouter
+          </button>
+        </div>
+      </Groupe>
+    </>
+  );
+}
+
+type Onglet = 'affichage' | 'son';
+const ONGLETS: Array<{ id: Onglet; label: string }> = [
+  { id: 'affichage', label: 'Affichage' },
+  { id: 'son', label: 'Son' },
+];
+
+export default function SoundPanel({ onClose, reading = false }: { onClose: () => void; reading?: boolean }) {
   const game = useMemo(() => new Sfx('game'), []);
+  const [onglet, setOnglet] = useState<Onglet>(reading ? 'affichage' : 'son');
+  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
   useEffect(() => {
     game.unlock(); // l'ouverture de la fenêtre vient d'un clic : l'audio peut se débloquer
   }, [game]);
-  const set = (p: Partial<SoundPrefs>) => saveSoundPrefs({ ...prefs, ...p });
   const listenGame = () => {
     game.unlock();
     game.enabled = true;
     window.setTimeout(() => game.play('correct'), 80);
   };
+  /** Flèches gauche/droite entre les onglets (modèle WAI-ARIA « tabs »). */
+  const keys = (e: React.KeyboardEvent, i: number) => {
+    const to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? ONGLETS.length - 1 : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    const k = (to + ONGLETS.length) % ONGLETS.length;
+    setOnglet(ONGLETS[k].id);
+    tabs.current[k]?.focus();
+  };
   return (
     <div className="sn-fond">
       <Dialog className="sn at-feuille" labelledBy="sn-titre" onEscape={onClose}>
-        <h2 className="sn-titre" id="sn-titre">
-          {reading ? 'Réglages' : 'Réglages du son'}
-        </h2>
-        {reading && <Reading />}
-        <button type="button" role="switch" aria-checked={on} className="sn-general" onClick={() => setSoundOn(!on)}>
-          <span className="sn-general__ico" aria-hidden="true">
-            {on ? ICONS.son : ICONS.muet}
+        <header className="rg-tete">
+          <span className="rg-badge" aria-hidden="true">
+            <Goutte />
           </span>
-          <span>
-            <strong>{on ? 'Les sons sont activés' : 'Les sons sont coupés'}</strong>
-            <small>{on ? 'Touche pour tout couper d’un coup.' : 'Touche pour les rétablir.'}</small>
-          </span>
-        </button>
-        <Volume id="sn-m" label="Volume général" hint="Pour tous les sons" value={prefs.master} disabled={!on} onChange={(v) => set({ master: v })} onListen={listenGame} />
-        <Volume id="sn-g" label="Bruitages des jeux" hint="Frappes, bonnes réponses, victoires" value={prefs.game} disabled={!on} onChange={(v) => set({ game: v })} onListen={listenGame} />
-        <Volume id="sn-u" label="Sons du site" hint="Clics, goutte d’encre, ouverture d’un jeu" value={prefs.ui} disabled={!on} onChange={(v) => set({ ui: v })} onListen={() => playUi('inkdrop')} />
-        <button type="button" role="switch" aria-checked={prefs.music} className="sn-musique" disabled={!on} onClick={() => set({ music: !prefs.music })}>
-          <span aria-hidden="true" className="opt-box">
-            {prefs.music ? 'x' : ' '}
-          </span>
-          Musique d’ambiance sur l’accueil
-        </button>
-        <div className="sn-pied">
-          <button type="button" className="at-btn at-btn--secondaire" disabled={!on} onClick={previewTransition}>
-            Écouter la transition d’encre
+          <div className="rg-tete__texte">
+            <h2 className="rg-titre" id="sn-titre">
+              {reading ? 'Réglages' : 'Réglages du son'}
+            </h2>
+            <p className="rg-sous">Gardés sur cet appareil.</p>
+          </div>
+          <button type="button" className="rg-fermer" onClick={onClose} aria-label="Fermer les réglages">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+            </svg>
           </button>
-          <button type="button" className="at-btn at-btn--principal" onClick={onClose}>
-            Fermer
-          </button>
+        </header>
+        {reading && (
+          <div className="rg-onglets" role="tablist" aria-label="Rubriques des réglages">
+            {ONGLETS.map((o, i) => (
+              <button key={o.id} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab" id={`rg-t-${o.id}`} aria-selected={onglet === o.id} aria-controls="rg-corps" tabIndex={onglet === o.id ? 0 : -1} className="rg-onglet" onClick={() => setOnglet(o.id)} onKeyDown={(e) => keys(e, i)}>
+                {o.label}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="rg-corps" id="rg-corps" role={reading ? 'tabpanel' : undefined} aria-labelledby={reading ? `rg-t-${onglet}` : undefined}>
+          {onglet === 'affichage' ? <Affichage /> : <Son listenGame={listenGame} />}
         </div>
-        <p className="sn-note">Aucun son ne démarre tout seul. Tes réglages restent sur cet appareil.</p>
+        <footer className="rg-pied">
+          <p className="rg-note">Aucun son ne démarre tout seul.</p>
+          <button type="button" className="at-btn at-btn--principal" onClick={onClose}>
+            Terminé
+          </button>
+        </footer>
       </Dialog>
     </div>
   );

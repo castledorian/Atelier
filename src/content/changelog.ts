@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.94',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'Des réglages façon menu de jeu',
+    changes: [
+      { kind: 'better', text: "La page Réglages est refaite : en-tête marine à filet doré, deux rubriques (Affichage et Son), groupes de lignes lisibles sur téléphone, tablette et tableau interactif." },
+      { kind: 'new', text: "Les cases à cocher deviennent des interrupteurs à glissière dont le bouton est une goutte d'encre. Le doré dit « activé », et la position du bouton le dit aussi, pas seulement la couleur." },
+      { kind: 'new', text: "Les volumes ont une jauge où l'encre monte dans la rainure, avec la valeur en pourcentage et un bouton rond pour écouter. Le thème et la taille du texte se choisissent en pastilles." },
+    ],
+  },
+  {
     version: '1.93',
     date: '16 décembre 2026',
     iso: '2026-12-16',
