@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.90',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Les bonnes réponses sonnent de plus en plus fort',
+    changes: [
+      { kind: 'better', text: "Course à l'encre, Mémoire d'encre, Mots en orbite, Pliage, Le facteur et Le cartographe : plus la série monte (×1 à ×6), plus une bonne réponse se fait sentir. L'éclaboussure grossit, le tremblement s'appuie un peu plus et le son monte d'un cran à chaque palier. Dès ×3, une très brève pause souligne le coup dans Course à l'encre. À ×1, rien ne change." },
+      { kind: 'better', text: "La réussite reste sobre (jamais plus fort qu'une erreur, son jamais strident) et tout se règle comme avant : Secousses, Animations et Son. Frappe ! garde son système d'effets." },
+    ],
+  },
+  {
     version: '1.89',
     date: '16 décembre 2026',
     iso: '2026-12-16',

@@ -850,7 +850,8 @@ html[data-text='xlarge'] .card .title-sm {
 }
 @keyframes fx-thump {
   40% {
-    transform: translate3d(0, 3px, 0) scale(1.006);
+    /* --fx-amp = 1 à ×1 ; monte avec le palier de série (voir src/game/feedback.ts) */
+    transform: translate3d(0, calc(3px * var(--fx-amp, 1)), 0) scale(calc(1 + 0.006 * var(--fx-amp, 1)));
   }
 }
 .fx-layer {

@@ -1,4 +1,5 @@
 import { MEMORY_ITEM_POINTS, multFor, speedBonus, streakAfterLoss, SURVIVE_BONUS } from '../scoring';
+import { juiceFor } from '../feedback';
 import type { Sfx, SfxName } from '../audio';
 import type { Grade } from '../grade';
 import { casesShow, digitToCell, extendSuite, firstRound, makeCases, MEMORY_DIFF, PAGE_TITLES, PAGES, perPage, spanOf, stageOf, suiteLen, suiteStep } from './rounds';
@@ -385,7 +386,10 @@ export class MemoryGame extends MemoryRender {
     this.tt = 0;
     this.flash = 0.5;
     this.flashC = GREEN;
-    this.sfx.play(newRecord ? 'clear' : this.streak % 3 === 0 ? 'mult' : 'ding');
+    const juice = juiceFor(mult);
+    this.sfx.play(newRecord ? 'clear' : this.streak % 3 === 0 ? 'mult' : 'ding', newRecord ? 1 : juice.pitch);
+    // plus la série monte, plus la manche réussie éclabousse (rien à ×1)
+    if (this.run === 'play' && juice.tier > 1) this.burst(this.gx + this.gs / 2, this.gy + this.gs * 0.5, 3 * (juice.tier - 1), 3);
     this.text(this.W / 2, this.gy + this.gs * 0.5, `+${(base + bonus) * mult}${mult > 1 ? ` (×${mult})` : ''}`, GREEN, 34);
     if (bonus > 0) this.text(this.W / 2, this.gy + this.gs * 0.74, `ÉCLAIR ! +${bonus * mult}`, GOLD, 22);
     if (newRecord) {

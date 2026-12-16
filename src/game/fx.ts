@@ -1,5 +1,6 @@
 import { loadSettings } from './storage';
 import { motionReduced } from './motion';
+import { juiceFor, scaledCount } from './feedback';
 
 /**
  * Effets partagés des jeux sans canevas (Pliage, Le facteur, Chasse aux fautes) : tremblement de l'écran et éclaboussures d'encre.
@@ -9,9 +10,13 @@ import { motionReduced } from './motion';
 
 const reduced = (): boolean => motionReduced();
 
-/** Secoue un élément : fort pour une erreur, léger (« thump ») pour une réussite. */
-export function shakeEl(el: Element | null, strong = true) {
+/**
+ * Secoue un élément : fort pour une erreur, léger (« thump ») pour une réussite.
+ * `mult` (palier de série) n'agit que sur le tremblement léger : il s'appuie un peu plus à chaque palier (voir feedback.ts).
+ */
+export function shakeEl(el: Element | null, strong = true, mult = 1) {
   if (!el || reduced() || !loadSettings().shake) return;
+  if (!strong) (el as HTMLElement).style.setProperty('--fx-amp', String(juiceFor(mult).amp));
   el.classList.remove('fx-shake', 'fx-thump');
   void (el as HTMLElement).offsetWidth;
   el.classList.add(strong ? 'fx-shake' : 'fx-thump');
@@ -19,7 +24,8 @@ export function shakeEl(el: Element | null, strong = true) {
 }
 
 /** Éclaboussure d'encre autour d'un point (coordonnées de la fenêtre), dessinée dans `host`. */
-export function inkBurst(host: Element | null, x: number, y: number, opts: { n?: number; red?: boolean } = {}) {
+/** `mult` : palier de série ; l'éclaboussure grossit avec lui (sans effet à ×1). */
+export function inkBurst(host: Element | null, x: number, y: number, opts: { n?: number; red?: boolean; mult?: number } = {}) {
   if (!host) return;
   const box = host.getBoundingClientRect();
   let layer = host.querySelector(':scope > .fx-layer') as HTMLElement | null;
@@ -29,7 +35,9 @@ export function inkBurst(host: Element | null, x: number, y: number, opts: { n?:
     layer.setAttribute('aria-hidden', 'true');
     host.appendChild(layer);
   }
-  const n = reduced() ? 4 : (opts.n ?? 14);
+  // jamais plus de gouttes à l'écran que ce que le navigateur anime sans effort (vieux postes)
+  if (layer.childElementCount > 90) return;
+  const n = reduced() ? 4 : scaledCount(opts.n ?? 14, opts.mult ?? 1);
   for (let i = 0; i < n; i++) {
     const d = document.createElement('i');
     const a = (Math.PI * 2 * i) / n + Math.random() * 0.6;
@@ -49,7 +57,7 @@ export function inkBurst(host: Element | null, x: number, y: number, opts: { n?:
 }
 
 /** Éclaboussure au centre d'un élément. */
-export function inkBurstOn(host: Element | null, target: Element | null, opts?: { n?: number; red?: boolean }) {
+export function inkBurstOn(host: Element | null, target: Element | null, opts?: { n?: number; red?: boolean; mult?: number }) {
   if (!host || !target) return;
   const r = target.getBoundingClientRect();
   inkBurst(host, r.left + r.width / 2, r.top + r.height / 2, opts);

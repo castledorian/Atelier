@@ -1,5 +1,6 @@
 import type { Sfx, SfxName } from '../audio';
 import { streakAfterLoss } from '../scoring';
+import { juiceFor, scaledCount } from '../feedback';
 import { edgeDistance, multFor, reachDistance, spreadAngles, winPoints } from './geometry';
 import { buildRound, enemyCount, LEX_TUNE, lossNote, travelTime } from './rounds';
 import type { LexDiff, LexLevel, Rel } from './rounds';
@@ -335,8 +336,8 @@ export class LexiqueGame extends LexiqueRender {
     this.dirty = true;
   }
 
-  protected snd(name: SfxName) {
-    if (this.mode !== 'demo' || this.demoSound) this.sfx.play(name);
+  protected snd(name: SfxName, rate = 1) {
+    if (this.mode !== 'demo' || this.demoSound) this.sfx.play(name, rate);
   }
 
   protected addTrauma(v: number) {
@@ -441,8 +442,9 @@ export class LexiqueGame extends LexiqueRender {
     this.timer = 0;
     e.doomed = true;
     e.dead = true;
-    this.burst(e.x, e.y, 22, false);
-    this.snd('sweep');
+    const juice = juiceFor(mult);
+    this.burst(e.x, e.y, scaledCount(22, mult), false);
+    this.snd('sweep', juice.pitch);
     this.rings.push({ r: 0, v: 0, age: 0, life: 0.7, c: BLUE, w: 7 });
     this.rings.push({ r: 0, v: 0, age: -0.08, life: 0.7, c: INK, w: 3 });
     this.addTrauma(0.55);

@@ -482,7 +482,8 @@ export class Sfx {
     }
   }
 
-  play(name: SfxName) {
+  /** `rate` : hauteur du son (1 = d'origine). Sert à faire monter le son avec la série (voir feedback.ts) ; sans effet sur la synthèse de secours. */
+  play(name: SfxName, rate = 1) {
     if (!this.enabled || !this.ac || !this.out || !this.noise || this.ac.state !== 'running') return;
     const level = busLevel(loadSoundPrefs(), this.bus);
     if (level <= 0) return;
@@ -495,7 +496,8 @@ export class Sfx {
     const src = this.ac.createBufferSource();
     src.buffer = buf;
     // légère variation de hauteur : deux frappes ne sonnent jamais exactement pareil
-    if (name === 'key' || name === 'hit' || name === 'kill' || name === 'scribble' || name === 'select' || name === 'page' || name === 'click' || name === 'inkdrip') src.playbackRate.value = 0.94 + Math.random() * 0.12;
+    const varied = name === 'key' || name === 'hit' || name === 'kill' || name === 'scribble' || name === 'select' || name === 'page' || name === 'click' || name === 'inkdrip';
+    src.playbackRate.value = (varied ? 0.94 + Math.random() * 0.12 : 1) * rate;
     src.connect(this.out);
     src.start();
   }

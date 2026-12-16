@@ -1,4 +1,5 @@
 import { ANSWER_POINTS, multFor, streakAfterLoss, SURVIVE_BONUS } from '../scoring';
+import { juiceFor, scaledCount } from '../feedback';
 import type { Sfx } from '../audio';
 import { ruleOfCalc } from '../encre/rules';
 import { mathOutcome } from '../itemstats';
@@ -420,8 +421,9 @@ export class CourseGame extends CourseRender {
       const pts = (ANSWER_POINTS + g.bonus) * mult;
       this.score += pts;
       this.flood = Math.min(1, this.flood + COURSE_TUNING[this.diff].heal + (this.streak >= 3 ? 0.03 : 0));
-      this.burst(x, y, 20, 2, 280);
-      this.burst(x, y, 9, 4, 220);
+      const juice = juiceFor(mult);
+      this.burst(x, y, scaledCount(20, mult), 2, 280);
+      this.burst(x, y, scaledCount(9, mult), 4, 220);
       const ty = this.resolveY - this.gh * 0.75;
       this.text(x, ty, `+${pts}`, GREEN, 32);
       if (!this.drillQueue && this.asked % PER_PAGE === 0 && this.pageWrong === 0 && this.asked < TOTAL) {
@@ -430,8 +432,9 @@ export class CourseGame extends CourseRender {
         this.sfx.play('ding');
       }
       if (g.bonus >= MAX_BONUS * 0.6) this.text(x, ty - 34 * this.u, 'RAPIDE !', GOLD, 22);
-      this.shake = Math.max(this.shake, 3);
-      this.sfx.play('kill');
+      this.shake = Math.max(this.shake, juice.shake);
+      if (juice.hitStop > 0) this.hitStop = Math.max(this.hitStop, juice.hitStop);
+      this.sfx.play('kill', juice.pitch);
       if (mult > prevMult) {
         this.sfx.play('mult');
         this.text(this.W / 2, this.topY + (this.penY - this.topY) * 0.45, `SÉRIE ×${mult}`, GOLD, 40);

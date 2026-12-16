@@ -2,6 +2,7 @@ import type { Sfx, SfxName } from '../audio';
 import { inkA, F_DISP, F_WORD, INK, MAP_GRID, MAP_NEIGH, MAP_SEA, PAPER, PAPER_HI, RED, RED_HI, TAU, clamp, rand } from '../canvas';
 import type { Grade } from '../grade';
 import type { Diff } from '../scoring';
+import { juiceFor, scaledCount } from '../feedback';
 import { FEATS, SCENES } from './geo';
 import type { SceneId } from './geo';
 import { KIND_LABEL, isWater, placesFor } from './places';
@@ -523,7 +524,7 @@ export class CarteGame {
     this.outcome = o;
     this.revealAt = this.gt;
     this.state = 'reveal';
-    if (mx !== null && my !== null) this.splash(mx, my, o);
+    if (mx !== null && my !== null) this.splash(mx, my, o, run.mult);
     else {
       this.snd('breach');
       this.shake(7);
@@ -554,13 +555,15 @@ export class CarteGame {
     this.until = this.gt;
   }
 
-  private splash(mx: number, my: number, o: Outcome) {
+  private splash(mx: number, my: number, o: Outcome, mult = 1) {
     const [x, y] = this.toScreen(mx, my);
     const ok = o.grade !== 'miss';
     this.drop = { x, y, t: 0 };
     this.splats.push({ x: mx, y: my, r: (ok ? 9 : 7) * Math.min(this.ui, 1.4), t: 0, blobs: blobShape(), col: INK });
     if (this.splats.length > 14) this.splats.shift();
-    const n = this.reduced ? 6 : o.grade === 'hit' ? 22 : 12;
+    // la série n'agrandit que l'éclaboussure d'un tir en plein dans le mille ; un tir proche garde la sienne
+    const juice = juiceFor(o.grade === 'hit' ? mult : 1);
+    const n = this.reduced ? 6 : o.grade === 'hit' ? scaledCount(22, mult) : 12;
     for (let i = 0; i < n; i++) {
       const a = rand(0, TAU);
       const v = rand(60, o.grade === 'hit' ? 280 : 170);
@@ -570,8 +573,8 @@ export class CarteGame {
     if (!this.reduced) this.waves.push({ x, y, t: 0, max: 0.5, col: ok ? (o.grade === 'hit' ? RED : INK) : RED });
     if (o.grade === 'hit') {
       this.snd('correct');
-      this.snd('ding');
-      this.shake(3);
+      this.snd('ding', juice.pitch);
+      this.shake(juice.shake);
     } else if (ok) {
       this.snd(o.grade === 'close' ? 'correct' : 'chime');
     } else {
@@ -593,9 +596,9 @@ export class CarteGame {
     this.shakeT = 0.32;
   }
 
-  private snd(n: SfxName) {
+  private snd(n: SfxName, rate = 1) {
     if (this.mode === 'demo' && !this.soundInDemo) return;
-    this.sfx.play(n);
+    this.sfx.play(n, rate);
   }
 
   // ───────────────────────── Boucle ─────────────────────────
