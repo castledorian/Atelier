@@ -6,7 +6,7 @@
   right: 0;
   z-index: 60;
   padding: 0.5rem 0.75rem 0.35rem;
-  background: #fffaf0;
+  background: var(--s-fffaf0, #fffaf0);
   border-bottom: 2px solid #8a5a00;
 }
 .observe-top .observe-bar {
@@ -22,14 +22,14 @@
   margin-bottom: var(--sp, 1rem);
   border: 2px solid #8a5a00;
   border-radius: 10px;
-  background: #fff4d6;
-  color: #3d2900;
+  background: var(--s-fff4d6, #fff4d6);
+  color: var(--t-3d2900, #3d2900);
   font-size: 15px;
   line-height: 1.35;
 }
 .observe-bar .btn {
-  color: #3d2900;
-  background: #fffaf0;
+  color: var(--t-3d2900, #3d2900);
+  background: var(--s-fffaf0, #fffaf0);
   border-color: #3d2900;
 }
 .observe-lock button:not([role='tab']):not(.th-sort):not(.tip-i):not([data-observe-ok]):not([data-observe-ok] *),
@@ -46,8 +46,8 @@
   gap: 0.4rem 0.75rem;
 }
 .observe-top .seg-b {
-  color: #3d2900;
-  background: #fffaf0;
+  color: var(--t-3d2900, #3d2900);
+  background: var(--s-fffaf0, #fffaf0);
   border-color: #3d2900;
 }
 .observe-top .seg-b[aria-selected='true'] {

@@ -27,7 +27,7 @@
 /* ─── La réglure Seyès, réutilisable ─── */
 .desk[data-theme='pro'] .sheet:not(.sheet-cave) {
   --mx: clamp(26px, 5.5vw, 68px); /* position de la marge rouge */
-  background-color: #f7f3ec;
+  background-color: var(--s-f7f3ec, #f7f3ec);
   background-image:
     linear-gradient(90deg, transparent calc(var(--mx) - 1px), var(--margin-red) calc(var(--mx) - 1px), var(--margin-red) calc(var(--mx) + 1px), transparent calc(var(--mx) + 1px)),
     repeating-linear-gradient(180deg, transparent 0 calc(var(--ls) * 4 - 1px), var(--seyes-line-strong) calc(var(--ls) * 4 - 1px) calc(var(--ls) * 4)),
@@ -126,7 +126,7 @@
   box-shadow: 0 2px 0 var(--color-ink);
 }
 .desk[data-theme='pro'] .btn-ghost:hover {
-  background: #fff;
+  background: var(--s-ffffff, #fff);
   border-color: var(--color-ink);
 }
 .desk[data-theme='pro'] .btn-ghost:active {
@@ -148,9 +148,9 @@
 }
 .desk[data-theme='pro'] .btn:disabled,
 .desk[data-theme='pro'] .btn[aria-disabled='true'] {
-  border-color: rgba(27, 25, 21, 0.2);
-  background: #ebe4d3;
-  color: #6c6557;
+  border-color: rgb(var(--noir-rgb) / 0.2);
+  background: var(--s-ebe4d3, #ebe4d3);
+  color: var(--t-6c6557, #6c6557);
   box-shadow: none;
 }
 
@@ -192,7 +192,7 @@
 }
 .desk[data-theme='pro'] .u-advice-item {
   border-radius: var(--pro-r);
-  background: rgba(255, 251, 241, 0.7);
+  background: var(--s-fffbf1-07, rgba(255, 251, 241, 0.7));
 }
 /* chiffres clés : gros chiffres tamponnés */
 .desk[data-theme='pro'] .facts li > :first-child,
@@ -204,7 +204,7 @@
 .desk[data-theme='pro'] .tbl th,
 .desk[data-theme='pro'] .adm-table th {
   border-bottom: 2px solid var(--color-ink);
-  background: #f3ecdb;
+  background: var(--s-f3ecdb, #f3ecdb);
   font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-weight: 700;
 }
@@ -221,7 +221,7 @@
 .desk[data-theme='pro'] .field {
   border: 1.5px solid var(--pro-line-strong);
   border-radius: 5px;
-  background: #fffdf7;
+  background: var(--s-fffdf7, #fffdf7);
 }
 .desk[data-theme='pro'] .field:focus,
 .desk[data-theme='pro'] .field:focus-visible {
@@ -322,7 +322,7 @@
 /* ─── Les menus des jeux : des fiches bristol ─── */
 .desk:not([data-theme='pro']) .card {
   border-radius: 3px;
-  background-color: #fffdf8;
+  background-color: var(--s-fffdf8, #fffdf8);
   background-image: linear-gradient(180deg, transparent 0 26px, rgba(196, 52, 40, 0.5) 26px 28px, transparent 28px);
   background-repeat: no-repeat;
   box-shadow:
@@ -331,17 +331,17 @@
 }
 .desk:not([data-theme='pro']) .card .back-btn {
   border-radius: 4px;
-  background: #fffaf0;
+  background: var(--s-fffaf0, #fffaf0);
 }
 .desk:not([data-theme='pro']) .card .btn {
   border-radius: 4px;
 }
 .desk:not([data-theme='pro']) .card .tool {
   border-radius: 4px;
-  background: rgba(255, 250, 240, 0.85);
+  background: var(--s-fffaf0-085, rgba(255, 250, 240, 0.85));
 }
 .desk:not([data-theme='pro']) .card .tool:hover {
-  background: #fff;
+  background: var(--s-ffffff, #fff);
 }
 
 /* Tablette : les menus de jeux un peu plus grands, plus lisibles à bout de bras */
@@ -354,7 +354,7 @@
 /* Impression : pas de réglure ni de bureau */
 @media print {
   .desk[data-theme='pro'] .sheet:not(.sheet-cave) {
-    background: #fff;
+    background: var(--s-ffffff, #fff);
   }
   .desk[data-theme='pro'] .sheet:not(.sheet-cave) .page {
     padding-left: 0;
@@ -368,7 +368,7 @@
   font-weight: 700;
   letter-spacing: 0.01em;
   text-transform: none;
-  color: rgba(27, 25, 21, 0.72);
+  color: rgb(var(--noir-rgb) / 0.72);
 }
 .desk[data-theme='pro'] .u-stat-value {
   font-family: Andika, 'Segoe UI', system-ui, sans-serif;
@@ -386,7 +386,7 @@
    Même papier, même encre, même marge rouge, mais pas de réglure derrière les chiffres et un texte sans empattement
    pour tout ce qui se lit vite (boutons, onglets, tableaux). La machine à écrire ne reste que sur les titres de page. */
 .desk[data-look='outil'] .sheet:not(.sheet-cave) {
-  background-color: #f8f3e7;
+  background-color: var(--s-f8f3e7, #f8f3e7);
   background-image: linear-gradient(90deg, transparent calc(var(--mx) - 1px), var(--margin-red) calc(var(--mx) - 1px), var(--margin-red) calc(var(--mx) + 1px), transparent calc(var(--mx) + 1px));
 }
 .desk[data-look='outil'] .btn,
@@ -420,8 +420,8 @@
 .desk[data-look='outil'] .btn-ghost,
 .desk[data-look='outil'] .back-btn,
 .desk[data-look='outil'] .u-back {
-  border: 1px solid rgba(27, 25, 21, 0.4);
-  background: #fff;
+  border: 1px solid rgb(var(--noir-rgb) / 0.4);
+  background: var(--s-ffffff, #fff);
   box-shadow: 0 1px 2px rgba(27, 25, 21, 0.1);
 }
 .desk[data-look='outil'] .btn-ghost:hover,
@@ -438,7 +438,7 @@
 .desk[data-look='outil'] .chip,
 .desk[data-look='outil'] .diff {
   border-width: 1px;
-  background: #fff;
+  background: var(--s-ffffff, #fff);
   font-weight: 600;
 }
 .desk[data-look='outil'] .seg-b[aria-checked='true'],
@@ -458,8 +458,8 @@
 }
 .desk[data-look='outil'] .tbl th,
 .desk[data-look='outil'] .adm-table th {
-  border-bottom: 1px solid rgba(27, 25, 21, 0.45);
-  background: #f1eadb;
+  border-bottom: 1px solid rgb(var(--noir-rgb) / 0.45);
+  background: var(--s-f1eadb, #f1eadb);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0;
@@ -467,14 +467,14 @@
 }
 .desk[data-look='outil'] .tbl td,
 .desk[data-look='outil'] .adm-table td {
-  border-bottom-color: rgba(27, 25, 21, 0.1);
+  border-bottom-color: rgb(var(--noir-rgb) / 0.1);
 }
 .desk[data-look='outil'] .tbl tbody tr:hover td,
 .desk[data-look='outil'] .adm-table tbody tr:hover td {
-  background: rgba(27, 25, 21, 0.035);
+  background: rgb(var(--noir-rgb) / 0.035);
 }
 .desk[data-look='outil'] .part-bar {
-  border-bottom: 1px solid rgba(27, 25, 21, 0.16);
+  border-bottom: 1px solid rgb(var(--noir-rgb) / 0.16);
 }
 .desk[data-look='outil'] .fold > summary::before {
   border-width: 1px;
@@ -485,21 +485,21 @@
 .desk[data-look='outil'] .adm-wrap,
 .desk[data-look='outil'] .adm-kpis li,
 .desk[data-look='outil'] .facts li {
-  background: #fff;
+  background: var(--s-ffffff, #fff);
   box-shadow: 0 1px 2px rgba(27, 25, 21, 0.06);
 }
 
 /* ─── Lisibilité : le texte repose toujours sur un fond uni ─── */
 /* écran de jeu derrière un menu : voile plus opaque, la scène ne concurrence plus la fiche */
 .overlay {
-  background: rgba(244, 237, 220, 0.92);
+  background: var(--s-f4eddc-092, rgba(244, 237, 220, 0.92));
 }
 /* liste des jeux de l'accueil : un peu d'air autour des mots */
 /* pages d'information et formulaires : le contenu est sur une feuille unie, la réglure reste dans les marges */
 .desk[data-theme='pro'] .sheet:not(.sheet-cave) .page-in {
   padding: clamp(12px, 2.4vw, 22px);
   border-radius: 4px;
-  background: rgba(251, 247, 236, 0.94);
+  background: var(--s-fbf7ec-094, rgba(251, 247, 236, 0.94));
 }
 .desk[data-look='outil'] .sheet:not(.sheet-cave) .page-in {
   background: none;

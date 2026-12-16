@@ -117,5 +117,5 @@
   text-align: center;
   font-size: 14px;
   line-height: 1.3;
-  color: rgba(27, 25, 21, 0.8);
+  color: rgb(var(--noir-rgb) / 0.8);
 }

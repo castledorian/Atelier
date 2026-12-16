@@ -48,7 +48,7 @@
 .at-seg span { display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 104px; padding: 0 var(--esp-4); border-radius: 5px; font: 700 17px/20px var(--font-texte); color: var(--encre-douce); transition: background-color var(--duree-courte); }
 .at-seg label:hover span { background: var(--papier-voile); color: var(--encre); }
 .at-seg input:checked + span { background: var(--encre); color: var(--papier-clair); }
-[data-jeu] .at-seg input:checked + span { background: var(--jeu-encre); color: var(--sur-accent); }
+[data-jeu] .at-seg input:checked + span { background: var(--jeu-encre); color: var(--sur-encre-jeu, var(--sur-accent)); }
 .at-aide { margin: var(--esp-2) 0 0; color: var(--encre-douce); font-size: 17px; line-height: 26px; }
 
 /* Étiquette (machine à écrire) */
@@ -88,7 +88,7 @@
 .sn-titre { margin: 0; font-size: 1.5rem; color: var(--encre); }
 .sn-general, .sn-musique { appearance: none; display: flex; align-items: center; gap: var(--esp-3); width: 100%; text-align: left; font: inherit; color: var(--encre); cursor: pointer;
   background: var(--papier-clair, #fff); border: 2px solid var(--encre); border-radius: 14px; padding: var(--esp-3) var(--esp-4); min-height: 48px; }
-.sn-general[aria-checked="true"] { background: #fdf0cf; border-color: var(--dore-fonce); }
+.sn-general[aria-checked="true"] { background: var(--s-fdf0cf, #fdf0cf); border-color: var(--dore-fonce); }
 .sn-general__ico { width: 28px; height: 28px; display: grid; place-items: center; flex: none; }
 .sn-general__ico svg, .ac-muet__ico svg { width: 100%; height: 100%; }
 .sn-general small { display: block; color: var(--encre-douce); font-size: .9rem; }

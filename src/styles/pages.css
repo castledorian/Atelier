@@ -247,7 +247,7 @@
     display: block;
     height: auto;
     overflow: visible;
-    background: #fff;
+    background: var(--s-ffffff, #fff);
     box-shadow: none;
   }
   .print-only {

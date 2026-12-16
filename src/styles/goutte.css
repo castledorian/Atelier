@@ -45,8 +45,8 @@
   padding: 10px 16px;
   border: 2px solid var(--trait-fort);
   border-radius: 14px;
-  background: #fff8e1;
-  color: #1b1915;
+  background: var(--s-fff8e1, #fff8e1);
+  color: var(--noir);
   box-shadow: 3px 3px 0 #1b1915;
   font-size: 16px;
   text-align: center;
@@ -56,10 +56,10 @@
 }
 .gain-big {
   font-weight: 700;
-  color: #7a3b00;
+  color: var(--t-7a3b00, #7a3b00);
 }
 .gain-item {
-  color: #1f6b4a;
+  color: var(--t-1f6b4a, #1f6b4a);
   font-weight: 700;
 }
 @keyframes gain-in {
@@ -225,7 +225,7 @@
 .mg-ach-badge {
   font-size: 26px;
   line-height: 1;
-  color: #b8860b;
+  color: var(--t-b8860b, #b8860b);
 }
 .mg-ach-txt {
   display: grid;
@@ -665,7 +665,7 @@
   gap: 10px;
   margin-top: 14px;
   padding: 8px 10px;
-  border: 1px solid rgba(27, 25, 21, 0.4);
+  border: 1px solid rgb(var(--noir-rgb) / 0.4);
 }
 .mg-next-art {
   flex: none;
@@ -713,7 +713,7 @@
   width: 46px;
   height: 46px;
   padding: 5px;
-  border: 2px solid rgba(27, 25, 21, 0.4);
+  border: 2px solid rgb(var(--noir-rgb) / 0.4);
   background: var(--color-paper-hi);
 }
 .mg-box li[data-next='yes'] {
@@ -751,7 +751,7 @@
 }
 .mg-foods li[data-ok='no'] {
   border-style: dashed;
-  border-color: rgba(27, 25, 21, 0.4);
+  border-color: rgb(var(--noir-rgb) / 0.4);
   background: transparent;
 }
 .mg-foods .food {
@@ -780,7 +780,7 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(27, 25, 21, 0.55);
+  background: rgb(var(--noir-rgb) / 0.55);
 }
 .gift-card {
   display: grid;

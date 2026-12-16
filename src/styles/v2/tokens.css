@@ -4,6 +4,9 @@
 /* Règle 60/30/10 : ivoire (60 %), marine (30 %), doré (10 %). La couleur propre à chaque jeu (--jeu-*) ne sert que sur sa carte,
    son menu et sa partie : jamais dans le cadre du site. */
 :root, [data-ds="eleve"] {
+  --noir: #1b1915;
+  --noir-rgb: 27 25 21;
+  --sur-dore: #142b50;
   --ivoire: #f7f3ec;
   --marine: #142b50;
   --marine-clair: #1f3d6b;

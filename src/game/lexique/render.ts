@@ -2,7 +2,7 @@ import { plain } from './data';
 import { multFor } from './geometry';
 import { LEX_TUNE } from './rounds';
 import { fmt } from '../format';
-import { clamp, F_DISP, F_WORD, INK, PAPER, PAPER_HI, readTheme, RED, rr, TAU } from '../canvas';
+import { inkA, clamp, F_DISP, F_WORD, INK, PAPER, PAPER_HI, readTheme, RED, rr, TAU } from '../canvas';
 import { backOut, BLUE, GREEN } from './parts';
 import type { Enemy, LexResult } from './parts';
 import { LexiqueBase } from './base';
@@ -349,7 +349,7 @@ export abstract class LexiqueRender extends LexiqueBase {
     }
     const w0 = c.measureText(`${sc} pts`).width;
     if (this.mode !== 'demo') {
-      c.fillStyle = 'rgba(27,25,21,.7)';
+      c.fillStyle = inkA(.7);
       c.font = `${Math.round(f * 0.8)}px ${F_DISP}`;
       const mult = multFor(this.streak);
       c.fillText(`Manche ${Math.max(1, this.roundNo)}${mult > 1 ? ` · série ×${mult}` : ''}`, 12 + w0 * 1.2 + 14, hudH / 2);
@@ -366,7 +366,7 @@ export abstract class LexiqueRender extends LexiqueBase {
         c.save();
         c.translate(x, hudH / 2);
         c.scale(k2, k2);
-        c.fillStyle = i < this.lives ? RED : 'rgba(27,25,21,.28)';
+        c.fillStyle = i < this.lives ? RED : inkA(.28);
         c.fillText(i < this.lives ? '♥' : '♡', 0, 0);
         c.restore();
         x -= size * 1.15;

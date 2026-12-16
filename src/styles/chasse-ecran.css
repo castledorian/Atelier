@@ -94,7 +94,7 @@
 .hx-hearts .off path,
 .hx-hearts .lost path {
   fill: none;
-  stroke: rgba(27, 25, 21, 0.3);
+  stroke: rgb(var(--noir-rgb) / 0.3);
   stroke-width: 1.6;
 }
 .hx-hearts .lost {
@@ -589,7 +589,7 @@ button.hx-w:enabled:active {
   background: rgba(200, 147, 43, 0.35);
 }
 .hx-w.bad {
-  color: rgba(27, 25, 21, 0.45);
+  color: rgb(var(--noir-rgb) / 0.45);
   text-decoration: underline wavy rgba(27, 25, 21, 0.3);
   text-underline-offset: 6px;
 }
@@ -688,7 +688,7 @@ button.hx-w:enabled:active {
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 2px solid rgba(27, 25, 21, 0.4);
+  border: 2px solid rgb(var(--noir-rgb) / 0.4);
   border-radius: 50%;
   background: var(--color-paper-hi);
   color: var(--ink);
@@ -785,9 +785,9 @@ button.hx-w:enabled:active {
   box-shadow: 0 0 0 var(--ink);
 }
 .hx-choice.tried {
-  border-color: rgba(27, 25, 21, 0.3);
+  border-color: rgb(var(--noir-rgb) / 0.3);
   box-shadow: none;
-  color: rgba(27, 25, 21, 0.4);
+  color: rgb(var(--noir-rgb) / 0.4);
   text-decoration: line-through 2px var(--red);
   cursor: default;
 }

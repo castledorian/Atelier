@@ -21,7 +21,7 @@
   touch-action: manipulation;
 }
 .info-btn:hover {
-  background: #fff;
+  background: var(--s-ffffff, #fff);
 }
 .info-btn:active {
   transform: translateY(3px);
@@ -33,7 +33,7 @@
 @keyframes sp-demo-pulse {
   50% {
     transform: scale(1.08);
-    background: rgba(27, 25, 21, 0.1);
+    background: rgb(var(--noir-rgb) / 0.1);
   }
 }
 
@@ -65,7 +65,7 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(27, 25, 21, 0.62);
+  background: rgb(var(--noir-rgb) / 0.62);
 }
 .cheat-card {
   width: 100%;
@@ -90,7 +90,7 @@
   align-items: center;
   justify-content: center;
   padding: 14px;
-  background: rgba(27, 25, 21, 0.62);
+  background: rgb(var(--noir-rgb) / 0.62);
   animation: fade-in 0.16s ease-out both;
 }
 .pw {
@@ -150,7 +150,7 @@
   touch-action: manipulation;
 }
 .pw-icon:hover {
-  background: #fff;
+  background: var(--s-ffffff, #fff);
 }
 .pw-view {
   position: relative;
@@ -186,7 +186,7 @@
 .pw-goal {
   font-size: 15px;
   line-height: 1.35;
-  color: rgba(27, 25, 21, 0.78);
+  color: rgb(var(--noir-rgb) / 0.78);
 }
 .pw-steps {
   display: grid;

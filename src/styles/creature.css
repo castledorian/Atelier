@@ -206,8 +206,8 @@
   justify-items: center;
   padding: 6px 4px 8px;
   border-radius: 12px;
-  background: rgba(239, 230, 210, 0.92);
-  color: #1b1915;
+  background: var(--s-efe6d2-092, rgba(239, 230, 210, 0.92));
+  color: var(--noir);
   text-align: center;
 }
 .cave-team-list li.is-me {
@@ -236,8 +236,8 @@
   align-items: center;
   gap: 0;
   padding: 2px 6px 4px;
-  background: rgba(239, 230, 210, 0.92);
-  color: #1b1915;
+  background: var(--s-efe6d2-092, rgba(239, 230, 210, 0.92));
+  color: var(--noir);
 }
 .bf-fighter .gt {
   width: 52px;

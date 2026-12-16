@@ -133,7 +133,7 @@
 .gm-seg > button[aria-checked='true'] > span,
 .gm-seg > button[aria-selected='true'] > span {
   background: var(--jeu-encre);
-  color: var(--sur-accent);
+  color: var(--sur-encre-jeu, var(--sur-accent));
 }
 .gm-aide {
   margin: var(--esp-1) 0 0;

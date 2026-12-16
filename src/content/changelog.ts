@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.87',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Mode sombre : tout est lisible',
+    changes: [
+      { kind: 'better', text: "Mode sombre contrôlé écran par écran : accueil, menus et aides des jeux, réglages, pages d'information, parties. Le contraste de chaque texte est mesuré et atteint au moins 4,5:1." },
+      { kind: 'fix', text: "Les pages Nouveautés, À propos, Accessibilité, Confidentialité, Crédits et Contact, ainsi que les boutons au survol, restent lisibles en sombre." },
+    ],
+  },
+  {
     version: '1.86',
     date: '16 décembre 2026',
     iso: '2026-12-16',

@@ -39,7 +39,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50% 50% 48% 52%;
-  background: #f0e6d2;
+  background: var(--s-f0e6d2, #f0e6d2);
   transform: translateX(-50%);
   animation: cave-breathe 3.4s ease-in-out infinite;
 }
@@ -121,7 +121,7 @@
 }
 .cave-num {
   font-size: 13px;
-  color: rgba(27, 25, 21, 0.75);
+  color: rgb(var(--noir-rgb) / 0.75);
 }
 
 .cave-names {
@@ -361,7 +361,7 @@
   color: var(--color-ink);
 }
 .sheet-cave .btn-ghost:hover {
-  background: rgba(236, 226, 203, 0.1);
+  background: var(--s-ece2cb-01, rgba(236, 226, 203, 0.1));
 }
 .sheet-cave .btn-primary {
   background: var(--color-ink);
@@ -430,7 +430,7 @@
   width: 4px;
   height: 8px;
   border-radius: 50% 50% 45% 55%;
-  background: rgba(236, 226, 203, 0.5);
+  background: var(--s-ece2cb-05, rgba(236, 226, 203, 0.5));
   animation: descent-fall 7.5s linear infinite;
 }
 .descent-drop-2 {

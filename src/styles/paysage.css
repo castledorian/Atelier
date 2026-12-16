@@ -11,7 +11,7 @@
   padding: 16px 24px;
   text-align: center;
   background: var(--color-paper, #ede4d0);
-  color: var(--color-ink, #1b1915);
+  color: var(--color-ink, var(--noir));
 }
 .rotate-title {
   margin: 0;

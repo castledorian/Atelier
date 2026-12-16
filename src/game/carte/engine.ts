@@ -1,5 +1,5 @@
 import type { Sfx, SfxName } from '../audio';
-import { F_DISP, F_WORD, INK, MAP_GRID, MAP_NEIGH, MAP_SEA, PAPER, PAPER_HI, RED, RED_HI, TAU, clamp, rand } from '../canvas';
+import { inkA, F_DISP, F_WORD, INK, MAP_GRID, MAP_NEIGH, MAP_SEA, PAPER, PAPER_HI, RED, RED_HI, TAU, clamp, rand } from '../canvas';
 import type { Grade } from '../grade';
 import type { Diff } from '../scoring';
 import { FEATS, SCENES } from './geo';
@@ -1091,7 +1091,7 @@ export class CarteGame {
     c.strokeRect(fx - 4, fy - 4, fw + 8, fh + 8);
     const fs = this.gridFont();
     c.font = `${fs}px ${F_DISP}`;
-    c.fillStyle = 'rgba(27,25,21,.82)';
+    c.fillStyle = inkA(.82);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     const cols = Math.ceil(g.w / 100);
@@ -1566,7 +1566,7 @@ export class CarteGame {
       c.fillText(`×${run.mult}`, 20 + w, sy);
     }
     c.font = `${Math.round((nar ? 14 : sm ? 13 : 14 * uh) * ws)}px ${F_WORD}`;
-    c.fillStyle = 'rgba(27,25,21,.86)';
+    c.fillStyle = inkA(.86);
     c.fillText(`Carte ${run.wave} · ${Math.min(run.pos + (this.state === 'reveal' ? 0 : 1), run.queue.length)}/${run.queue.length}`, 12, nar ? 44 : sm ? 40 : Math.round(52 * uh));
     // vies, à droite (le bouton pause est tout à droite)
     const lives = C_TUNE[this.diff].lives;
@@ -1574,7 +1574,7 @@ export class CarteGame {
     c.font = `${hs}px ${F_WORD}`;
     c.textAlign = 'right';
     for (let i = 0; i < lives; i++) {
-      c.fillStyle = i < run.lives ? RED : 'rgba(27,25,21,.25)';
+      c.fillStyle = i < run.lives ? RED : inkA(.25);
       c.fillText('♥', W - 64 - (lives - 1 - i) * hs * 1.05, nar ? 28 : sm ? 25 : Math.round(30 * uh));
     }
     // la consigne : au centre (deux lignes sur un écran étroit)
@@ -1613,7 +1613,7 @@ export class CarteGame {
       const lim = run.limit;
       const el = this.state === 'ask' ? (this.gt - run.shownAt) / 1000 : 0;
       const k = clamp(1 - el / (lim ?? 10), 0, 1);
-      c.fillStyle = lim === null ? 'rgba(27,25,21,.25)' : k < 0.3 && Math.floor(this.gt / 160) % 2 ? RED_HI : RED;
+      c.fillStyle = lim === null ? inkA(.25) : k < 0.3 && Math.floor(this.gt / 160) % 2 ? RED_HI : RED;
       c.fillRect(cx + 2, cy + ch - 8, (cw - 4) * k, 6);
     }
   }

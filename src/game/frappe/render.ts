@@ -1,4 +1,4 @@
-import { alpha, clamp, INK, PAPER, PAPER_HI, rr, TAU } from '../canvas';
+import { inkA, alpha, clamp, INK, PAPER, PAPER_HI, rr, TAU } from '../canvas';
 import { backOut, byY, fmt } from './parts';
 import type { Enemy } from './parts';
 import { GameBase } from './base';
@@ -347,7 +347,7 @@ export abstract class GameRender extends GameBase {
     const tx = lx + 8;
     const ty = ly + th / 2 + 1.5;
     for (let i = 0; i < len; i++) {
-      c.fillStyle = i < e.typed ? 'rgba(27,25,21,.3)' : INK;
+      c.fillStyle = i < e.typed ? inkA(.3) : INK;
       c.fillText(e.word[i], tx + (i + 0.5) * cw, ty);
     }
     c.textAlign = 'left';

@@ -5,6 +5,9 @@ html[data-theme='dark'],
 html[data-theme='dark'] [data-ds='eleve'],
 html[data-theme='dark'] [data-ds='enseignant'] {
   --bureau: #0b1830;
+  --noir: #f3eee2;
+  --noir-rgb: 243 238 226;
+  --sur-dore: #142b50;
   --tache: #3d62ac;
   --papier: #1d2f52;
   --papier-clair: #243864;
@@ -48,10 +51,126 @@ html[data-theme='dark'] [data-ds='enseignant'] {
   --color-ink: #f3eee2;
   --color-paper: #1d2f52;
   --color-paper-hi: #243864;
-  --color-ribbon: #e8664f;
+  --color-ribbon: #f58b76;
 }
 
 /* La goutte et la tache gardent leur couleur ; un fin liseré clair les détache du fond nocturne. */
 html[data-theme='dark'] svg.gt {
   filter: drop-shadow(0 0 1px rgba(243, 238, 226, 0.85)) drop-shadow(0 0 6px rgba(243, 238, 226, 0.18));
+}
+
+/* Les bureaux (jeux, pages pro) redéfinissent papier et encre sur leur propre élément : on les redéfinit aussi, sinon l'héritage du thème est coupé. */
+html[data-theme='dark'] .desk,
+html[data-theme='dark'] .desk[data-theme='pro'] {
+  --color-paper: #1d2f52;
+  --color-paper-hi: #243864;
+  --color-ink: #f3eee2;
+  --color-ribbon: #f58b76;
+  --pro-line: rgb(243 238 226 / 0.2);
+  --pro-line-strong: rgb(243 238 226 / 0.42);
+}
+
+/* Surfaces claires codées en dur dans les anciennes feuilles : chaque couleur d'origine a ici son équivalent nocturne (le clair garde la valeur d'origine). */
+html[data-theme='dark'] {
+  --s-cfe0ee: #243747;
+  --s-d3e8c8: #304724;
+  --s-d9f0d4: #2b4724;
+  --s-e8dcc0: #172746;
+  --s-e9e4d6: #172746;
+  --s-ebe4d3: #172746;
+  --s-f0e6d2: #473b24;
+  --s-f1eadb: #172746;
+  --s-f2ece0: #1d2f52;
+  --s-f3ecdb: #172746;
+  --s-f4ecd8: #172746;
+  --s-f6d9d2: #472b24;
+  --s-f7e6b8: #473d24;
+  --s-f7f3ec: #1d2f52;
+  --s-f8f3e7: #1d2f52;
+  --s-faf8f3: #213560;
+  --s-fdf9ee: #213560;
+  --s-ffffff: #243864;
+}
+
+/* Surfaces claires codées en dur dans les anciennes feuilles : chaque couleur d'origine a ici son équivalent nocturne (le clair garde la valeur d'origine). */
+html[data-theme='dark'] {
+  --s-fff4d6: #1d2f52;
+  --s-fff8e1: #1d2f52;
+  --s-fffaf0: #473b24;
+  --s-fffdf7: #213560;
+  --s-fffdf8: #243864;
+}
+
+html[data-theme='dark'] {
+  --s-ece2cb-01: rgb(23 39 70 / 0.1);
+  --s-ece2cb-022: rgb(23 39 70 / 0.22);
+  --s-ece2cb-05: rgb(23 39 70 / 0.5);
+  --s-efe6d2-074: rgb(23 39 70 / 0.74);
+  --s-efe6d2-092: rgb(23 39 70 / 0.92);
+  --s-f4eddc-092: rgb(23 39 70 / 0.92);
+  --s-faf5e8-05: rgb(29 47 82 / 0.5);
+  --s-faf5e8-094: rgb(29 47 82 / 0.94);
+  --s-fbf7ec-094: rgb(33 53 96 / 0.94);
+  --s-fffaf0-085: rgb(71 59 36 / 0.85);
+  --s-fffbf1-07: rgb(33 53 96 / 0.7);
+  --s-ffffff-045: rgb(36 56 100 / 0.45);
+}
+
+/* Teintes d'encre bleue des anciennes feuilles, et texte posé sur une couleur de jeu éclaircie. */
+html[data-theme='dark'] {
+  --ink-blue: #9ec0ff;
+  --ink-blue-hi: #c4d8ff;
+  --seyes-line: rgba(158, 192, 255, 0.07);
+  --seyes-line-strong: rgba(158, 192, 255, 0.14);
+  --margin-red: rgba(232, 102, 79, 0.5);
+  --sur-encre-jeu: #0b1830;
+}
+html[data-theme='dark'] .desk[data-theme='pro'] .lair {
+  --color-paper: #1d2f52;
+  --color-paper-hi: #243864;
+}
+
+/* Surfaces claires codées en dur dans les anciennes feuilles : chaque couleur d'origine a ici son équivalent nocturne (le clair garde la valeur d'origine). */
+html[data-theme='dark'] {
+}
+
+html[data-theme='dark'] {
+  --s-f7f3ec-005: rgb(29 47 82 / 0.05);
+  --s-f7f3ec-007: rgb(29 47 82 / 0.07);
+  --s-f7f3ec-016: rgb(29 47 82 / 0.16);
+  --s-f7f3ec-092: rgb(29 47 82 / 0.92);
+  --s-ffffff-01: rgb(36 56 100 / 0.1);
+}
+
+html[data-theme='dark'] {
+  --s-fdf0cf: #172746;
+}
+
+html[data-theme='dark'] { --coeur: #f0705a; }
+
+/* Au survol, le bouton principal fonce un peu (en clair il prenait la teinte « encre », devenue claire ici : texte blanc illisible). */
+html[data-theme='dark'] [data-jeu] .at-btn--principal,
+html[data-theme='dark'] [data-jeu] .btn-primary {
+  --fond-survol: color-mix(in srgb, var(--jeu) 78%, #000);
+}
+
+/* Facteur : en clair le fond du bouton est un brun foncé (jeu-encre) ; ici cette teinte est claire, on garde un ambre sombre pour le texte blanc. */
+html[data-theme='dark'] [data-jeu='facteur'] .at-btn--principal,
+html[data-theme='dark'] [data-jeu='facteur'] .btn-primary {
+  --fond: #7f5f1b;
+  --fond-survol: #664c15;
+}
+
+/* Textes de couleur fixe des anciennes feuilles : même teinte, éclaircie. */
+html[data-theme='dark'] {
+  --t-1c5d2e: #86d0a2;
+  --t-1f6b4a: #86d0a2;
+  --t-3d2900: #f5dca0;
+  --t-4a443a: #cdd3e0;
+  --t-566179: #aeb7ca;
+  --t-6c6557: #aeb7ca;
+  --t-6f685b: #aeb7ca;
+  --t-7a3b00: #f0a766;
+  --t-8f2113: #ff9a86;
+  --t-b8860b: #e0b04a;
 }

@@ -6,7 +6,7 @@ import type { InfoView } from './info/shared';
 /** À compléter par l'éditeur : affiché en évidence tant que l'information manque (voir src/legal.ts). */
 function Todo({ value, what }: { value: string; what: string }) {
   if (value.trim()) return <strong>{value}</strong>;
-  return <mark className="rounded bg-[#ffe9a8] px-1 font-bold text-ink">[à compléter : {what}]</mark>;
+  return <mark className="rounded bg-[#ffe9a8] px-1 font-bold text-[#1b1915]">[à compléter : {what}]</mark>;
 }
 
 /** « En bref » et « Vos droits » restent ouverts ; le détail se déplie à la demande. */

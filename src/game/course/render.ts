@@ -1,6 +1,6 @@
 import { multFor } from '../scoring';
 import { fmtNum, PAGES, PER_PAGE, stageOf } from './questions';
-import { CARD_BAD, CARD_LO, CARD_OK, clamp, F_DISP, GREEN_UI, INK, INK_LIQ, INK_LIQ_HI, PAPER, PAPER_HI, rand, readTheme, RED, rr, TAU } from '../canvas';
+import { inkA, CARD_BAD, CARD_LO, CARD_OK, clamp, F_DISP, GREEN_UI, INK, INK_LIQ, INK_LIQ_HI, PAPER, PAPER_HI, rand, readTheme, RED, rr, TAU } from '../canvas';
 import { backOut, F_NUM, fmt, GOLD, GOLD_D, lerp, MAX_BONUS, PART_COLORS, SURFACE_STEPS } from './parts';
 import type { Gate } from './parts';
 import { CourseBase } from './base';
@@ -291,7 +291,7 @@ export abstract class CourseRender extends CourseBase {
       }
       // étiquette : ombre douce, papier légèrement dégradé, reflet, trou de ficelle
       for (let k = 0; k < 4; k++) {
-        c.fillStyle = `rgba(27,25,21,${selected ? 0.07 : 0.055})`;
+        c.fillStyle = inkA(selected ? 0.07 : 0.055);
         rr(c, -gw / 2 - k * 2.5, -gh / 2 + 3 + k * 2.5 + (selected ? 3 : 0), gw + k * 5, gh + k * 2, 12 + k * 2);
         c.fill();
       }
@@ -464,10 +464,10 @@ export abstract class CourseRender extends CourseBase {
         const bx = (W + w) / 2 - 14;
         c.textAlign = 'right';
         c.font = `${Math.round(clamp(qH * 0.3, 14, 20))}px ${F_DISP}`;
-        c.fillStyle = bonus > 8 ? GOLD_D : 'rgba(27,25,21,0.6)';
+        c.fillStyle = bonus > 8 ? GOLD_D : inkA(0.6);
         c.fillText(`+${bonus}`, bx, y0 + (qH - 6) / 2 - 8);
         c.font = `${Math.round(clamp(qH * 0.2, 10, 13))}px ${F_DISP}`;
-        c.fillStyle = 'rgba(27,25,21,0.55)';
+        c.fillStyle = inkA(0.55);
         c.fillText('VITESSE', bx, y0 + (qH - 6) / 2 + 12);
       }
       const bw = Math.min(w - 16, 380);

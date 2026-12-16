@@ -254,7 +254,7 @@
   touch-action: manipulation;
 }
 .cs-arrow:hover:not(:disabled) {
-  background: rgba(236, 226, 203, 0.22);
+  background: var(--s-ece2cb-022, rgba(236, 226, 203, 0.22));
 }
 .cs-arrow:focus-visible {
   outline: 3px solid var(--color-ribbon);

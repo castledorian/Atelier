@@ -53,7 +53,7 @@
 }
 .diff { border: 2px solid var(--trait-fort); border-radius: var(--rayon-controle); font: 700 16px/20px var(--font-texte); }
 .diff:hover { background: var(--papier-voile); }
-.diff[aria-checked='true'] { background: var(--jeu-encre, var(--marine)); color: var(--sur-accent, #fff); box-shadow: none; border-color: transparent; }
+.diff[aria-checked='true'] { background: var(--jeu-encre, var(--marine)); color: var(--sur-encre-jeu, var(--sur-accent, #fff)); box-shadow: none; border-color: transparent; }
 .diff-desc { color: var(--encre-douce); }
 .field { border: 2px solid var(--trait-fort); border-radius: var(--rayon-controle); background: var(--papier-clair); font: 400 17px/24px var(--font-texte); }
 .seg-b[aria-selected='true'], .seg-b[aria-pressed='true'] { background: var(--marine); color: var(--ivoire); }
@@ -140,7 +140,7 @@
 
 /* ─── Rouge : seulement les cœurs. Alertes, « à revoir » et soulignements passent en brique (`attention`) ─── */
 :root { --color-ribbon: var(--attention); }
-.plg-lives, .mg-hearts i, .hx-hearts .on path { color: #b02a18; }
+.plg-lives, .mg-hearts i, .hx-hearts .on path { color: var(--coeur, #b02a18); }
 .hx-hearts .on path { fill: #b02a18; }
 .part-tab[aria-selected='true'] { border-bottom-color: var(--dore); }
 /* Titres de cartes et pastilles : casse normale, comme partout sur le site */
@@ -171,7 +171,7 @@
 .sheet-cave .sec { border-top-color: rgba(247, 243, 236, 0.16); }
 .sheet-cave .btn-primary {
   background: var(--dore);
-  color: var(--encre);
+  color: var(--sur-dore);
   box-shadow: var(--ombre-cahier);
 }
 .sheet-cave .btn-ghost { border-color: rgba(247, 243, 236, 0.5); }
@@ -189,7 +189,7 @@
   height: 48px;
   margin-top: -24px;
   border: 0;
-  background: rgba(247, 243, 236, 0.92);
+  background: var(--s-f7f3ec-092, rgba(247, 243, 236, 0.92));
   color: var(--encre);
   font-size: 16px;
   box-shadow: var(--ombre-cahier);
@@ -211,7 +211,7 @@
   padding: 16px 22px;
   border: 1px solid rgba(247, 243, 236, 0.16);
   border-radius: 20px;
-  background: rgba(247, 243, 236, 0.07);
+  background: var(--s-f7f3ec-007, rgba(247, 243, 236, 0.07));
   text-align: left;
 }
 .cave-name {
@@ -235,7 +235,7 @@
   padding: 4px 22px;
   border: 1px solid rgba(247, 243, 236, 0.16);
   border-radius: 20px;
-  background: rgba(247, 243, 236, 0.05);
+  background: var(--s-f7f3ec-005, rgba(247, 243, 236, 0.05));
 }
 .sheet-cave .fold > summary {
   min-height: 52px;
@@ -256,7 +256,7 @@
   height: 12px;
   border: 0;
   border-radius: 999px;
-  background: rgba(247, 243, 236, 0.16);
+  background: var(--s-f7f3ec-016, rgba(247, 243, 236, 0.16));
   overflow: hidden;
 }
 .cave-track i { border-radius: 999px; }

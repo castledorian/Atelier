@@ -2,7 +2,7 @@
 .site-foot {
   margin-top: 20px;
   padding-top: 12px;
-  border-top: 1px solid rgba(27, 25, 21, 0.22);
+  border-top: 1px solid rgb(var(--noir-rgb) / 0.22);
   container-type: inline-size;
 }
 /* Une seule ligne, liens répartis régulièrement et séparés par des points ; la taille suit la largeur de la feuille */
@@ -27,7 +27,7 @@
   height: 4px;
   margin-right: clamp(6px, 1.6cqi, 16px);
   border-radius: 50%;
-  background: rgba(27, 25, 21, 0.35);
+  background: rgb(var(--noir-rgb) / 0.35);
 }
 .foot-link {
   position: relative;
@@ -40,9 +40,9 @@
   font: inherit;
   line-height: 1;
   white-space: nowrap;
-  color: rgba(27, 25, 21, 0.72);
+  color: rgb(var(--noir-rgb) / 0.72);
   text-decoration: underline;
-  text-decoration-color: rgba(27, 25, 21, 0.3);
+  text-decoration-color: rgb(var(--noir-rgb) / 0.3);
   text-underline-offset: 4px;
   cursor: pointer;
 }
@@ -70,7 +70,7 @@
   font-size: 14px;
   text-align: center;
   text-wrap: balance;
-  color: rgba(27, 25, 21, 0.68);
+  color: rgb(var(--noir-rgb) / 0.68);
 }
 /* Feuille étroite (téléphone) : six libellés ne tiennent pas lisiblement sur une ligne ; grille régulière de 3 × 2 */
 @container (max-width: 560px) {
@@ -147,7 +147,7 @@ button.inline-link {
   margin-left: 6px;
   font-size: 14px;
   font-weight: 400;
-  color: rgba(27, 25, 21, 0.75);
+  color: rgb(var(--noir-rgb) / 0.75);
 }
 .credits-tbl th[scope='row'] {
   text-align: left;
@@ -156,7 +156,7 @@ button.inline-link {
   display: block;
   font-size: 14px;
   font-weight: 400;
-  color: rgba(27, 25, 21, 0.75);
+  color: rgb(var(--noir-rgb) / 0.75);
 }
 .contact-form {
   display: grid;
@@ -258,7 +258,7 @@ button.inline-link {
   display: block;
   font-size: 14px;
   line-height: 1.3;
-  color: rgba(27, 25, 21, 0.78);
+  color: rgb(var(--noir-rgb) / 0.78);
 }
 .info-more {
   display: grid;
