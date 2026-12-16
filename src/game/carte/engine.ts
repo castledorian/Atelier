@@ -152,6 +152,8 @@ export class CarteGame {
   private hintT = 0;
   private bg = document.createElement('canvas');
   private cache = document.createElement('canvas');
+  private base = document.createElement('canvas');
+  private baseCam: { s: number; ox: number; oy: number } | null = null;
   private cacheCam = { s: 1, ox: 0, oy: 0 };
   private lastBuild = 0;
   private paths: { land: Path2D; water: Path2D; inner?: Path2D; rivers?: Path2D; relief?: Path2D; desert?: Path2D } | null = null;
@@ -608,8 +610,39 @@ export class CarteGame {
     if (Math.abs(cc.s - this.s) > 1e-6 || cc.ox !== this.ox || cc.oy !== this.oy) {
       if (now - this.lastBuild > 70) this.buildCache();
     }
-    this.render();
+    if (this.needsDraw(now)) {
+      this.lastDraw = now;
+      this.render();
+    }
   };
+
+  /**
+   * Redessine seulement si quelque chose a changé : la carte et son fond font tout l'écran, les recomposer à chaque image
+   * coûte cher sur un vieux poste alors que, pendant la réflexion de l'élève, rien ne bouge. Au pire, une image tous les 250 ms.
+   */
+  private lastDraw = 0;
+  private lastSig = '';
+  private needsDraw(now: number): boolean {
+    const cc = this.cacheCam;
+    const moving = Math.abs(cc.s - this.s) > 1e-6 || cc.ox !== this.ox || cc.oy !== this.oy;
+    const growing = this.splats.length > 0 && this.splats[this.splats.length - 1].t < 0.2;
+    if (moving || growing || this.mode === 'demo' || this.parts.length || this.pops.length || this.waves.length || this.drop || this.banner || this.shakeT > 0) {
+      this.lastSig = '';
+      return true;
+    }
+    // correction affichée : seule la pulsation du contour bouge, 30 images par seconde suffisent (le contour est le plus coûteux à tracer)
+    if (this.state === 'reveal' || this.state === 'end') {
+      this.lastSig = '';
+      return now - this.lastDraw >= 30;
+    }
+    const left = this.run?.limit != null && this.state === 'ask' ? Math.ceil(((this.run.limit - (this.gt - this.run.shownAt) / 1000) * 10)) : 0;
+    const sig = `${this.mode}|${this.state}|${this.aimX.toFixed(1)}|${this.aimY.toFixed(1)}|${this.pressing}|${this.paused}|${left}|${Math.floor(this.hintT * 5)}|${this.W}|${this.H}|${this.dpr}|${this.keys.size}`;
+    if (sig !== this.lastSig || now - this.lastDraw > 250) {
+      this.lastSig = sig;
+      return true;
+    }
+    return false;
+  }
 
   /** Trop lent pendant ~1 s : on dessine en résolution plus basse (jamais remontée pendant la session). */
   private watchSpeed(ms: number) {
@@ -960,13 +993,17 @@ export class CarteGame {
     const { W, H, dpr, s, ox, oy, fx, fy, fw, fh } = this;
     const g = SCENES[this.scene];
     const uh = Math.min(this.ui, 1.35);
-    this.cache.width = Math.round(W * dpr);
-    this.cache.height = Math.round(H * dpr);
+    // la taille n'est réaffectée que si elle change : réaffecter vide le canevas et réalloue sa mémoire à chaque reconstruction
+    if (this.cache.width !== Math.round(W * dpr) || this.cache.height !== Math.round(H * dpr)) {
+      this.cache.width = Math.round(W * dpr);
+      this.cache.height = Math.round(H * dpr);
+    }
     this.cacheCam = { s, ox, oy };
     this.lastBuild = performance.now();
     const c = this.cache.getContext('2d') as CanvasRenderingContext2D;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, W, H);
+    this.baseCam = null;
     // ombre portée de la feuille de carte
     c.fillStyle = 'rgba(27,25,21,.18)';
     c.fillRect(fx + 4, fy + 4, fw, fh);
@@ -1117,6 +1154,22 @@ export class CarteGame {
     c.fillStyle = INK;
     c.textAlign = 'left';
     c.fillText(`${nice.toLocaleString('fr-FR')} km`, bx + 2, by - 9 * uh);
+    this.composeBase();
+  }
+
+  /** Fond + carte réunis en une seule image : une seule recopie plein écran par image quand la caméra ne bouge pas. */
+  private composeBase() {
+    const w = this.cache.width;
+    const h = this.cache.height;
+    if (this.base.width !== w || this.base.height !== h) {
+      this.base.width = w;
+      this.base.height = h;
+    }
+    const b = this.base.getContext('2d') as CanvasRenderingContext2D;
+    b.setTransform(1, 0, 0, 1, 0, 0);
+    b.drawImage(this.bg, 0, 0);
+    b.drawImage(this.cache, 0, 0);
+    this.baseCam = { ...this.cacheCam };
   }
 
   private pattern(c: CanvasRenderingContext2D, kind: 'hatch' | 'dots'): CanvasPattern | null {
@@ -1177,11 +1230,16 @@ export class CarteGame {
       c.fillStyle = PAPER;
       c.fillRect(0, 0, W, H);
     }
-    c.drawImage(this.bg, sx, sy, W, H);
     const cc = this.cacheCam;
     const k = this.s / cc.s;
-    if (Math.abs(k - 1) < 1e-4 && cc.ox === this.ox && cc.oy === this.oy) c.drawImage(this.cache, sx, sy, W, H);
-    else {
+    const still = Math.abs(k - 1) < 1e-4 && cc.ox === this.ox && cc.oy === this.oy;
+    const bc = this.baseCam;
+    if (still && bc && bc.s === cc.s && bc.ox === cc.ox && bc.oy === cc.oy) c.drawImage(this.base, sx, sy, W, H);
+    else if (still) {
+      c.drawImage(this.bg, sx, sy, W, H);
+      c.drawImage(this.cache, sx, sy, W, H);
+    } else {
+      c.drawImage(this.bg, sx, sy, W, H);
       // la carte change de taille ou de place : l'image est étirée en attendant d'être redessinée
       c.save();
       c.translate(sx + this.ox - cc.ox * k, sy + this.oy - cc.oy * k);

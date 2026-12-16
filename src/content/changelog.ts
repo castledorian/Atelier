@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.77',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Le cartographe plus fluide sur les vieux postes',
+    changes: [
+      { kind: 'better', text: 'Cartographe : l’écran n’est redessiné que quand quelque chose change, le fond et la carte sont réunis en une seule image, et la pulsation de la correction passe à 30 images par seconde. Résultat : nettement moins d’à-coups sur un ordinateur ancien.' },
+    ],
+  },
+  {
     version: '1.76',
     date: '16 décembre 2026',
     iso: '2026-12-16',
