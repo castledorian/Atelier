@@ -4,10 +4,11 @@ import type { Grade } from '../grade';
 import { casesShow, digitToCell, extendSuite, firstRound, makeCases, MEMORY_DIFF, PAGE_TITLES, PAGES, perPage, spanOf, stageOf, suiteLen, suiteStep } from './rounds';
 import type { MemDiff, Mode } from './rounds';
 import { clamp, INK, rand, readTheme, RED, TAU } from '../canvas';
-import { BAD, BLOT, FLIP, FRONT, GOLD, GOLD_D, GREEN, HINT, INK_HI, LEAD, MAX_PARTS, OK, OK_WORDS, PERFECT_PAGE, TINTS, VARIANTS, WIN_BONUS } from './parts';
+import { BAD, BLOT, FLIP, FRONT, GOLD, GOLD_D, GREEN, HINT, INK_HI, LEAD, MAX_PARTS, OK, OK_WORDS, PERFECT_PAGE, TINTS, TINTS_DARK, VARIANTS, WIN_BONUS } from './parts';
 import type { MemoryCallbacks } from './parts';
 import { MemoryRender } from './render';
 import { motionReduced } from '../motion';
+import { resolveTheme } from '../theme';
 export * from './parts';
 
 
@@ -560,7 +561,7 @@ export class MemoryGame extends MemoryRender {
     b.height = Math.round(H * dpr);
     const c = b.getContext('2d')!;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.fillStyle = TINTS[stage];
+    c.fillStyle = resolveTheme() === 'dark' ? TINTS_DARK[stage] : TINTS[stage];
     c.fillRect(0, 0, W, H);
     // bords du papier un peu plus sombres : le regard est attiré vers la grille, la page est plus reposante
     const v = c.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.3, W / 2, H * 0.55, Math.max(W, H) * 0.78);

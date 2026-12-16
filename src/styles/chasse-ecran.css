@@ -531,7 +531,7 @@
   position: relative;
   padding: max(0.4em, clamp(8px, 1.8cqi, 16px)) clamp(44px, 7cqi, 60px) clamp(8px, 1.8cqi, 16px) clamp(34px, 6cqi, 56px);
   border: 2px solid var(--ink);
-  background-color: #fffdf6;
+  background-color: var(--papier-clair);
   background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--lh) - 1px), rgba(60, 100, 170, 0.22) calc(var(--lh) - 1px), rgba(60, 100, 170, 0.22) var(--lh));
   /* chaque ligne bleue passe juste sous les lettres, comme dans un cahier */
   background-position: 0 calc(-0.6em);
@@ -776,7 +776,7 @@ button.hx-w:enabled:active {
   transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
 }
 .hx-choice:enabled:hover {
-  background: #fff;
+  background: var(--papier-clair);
   transform: translateY(-1px);
   box-shadow: 0 5px 0 var(--ink);
 }
@@ -863,7 +863,7 @@ button.hx-w:enabled:active {
   padding: 0 12px;
   border: 2px solid var(--ink);
   border-radius: 6px;
-  background: #fff;
+  background: var(--papier-clair);
   font: inherit;
   font-size: clamp(20px, 3.4cqi, 28px);
   font-weight: 700;

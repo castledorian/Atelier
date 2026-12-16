@@ -8,6 +8,7 @@ import { loadSoundPrefs, onSoundPrefs, saveSoundPrefs } from '../game/sound/pref
 import type { SoundPrefs } from '../game/sound/prefs';
 import { playUi, previewTransition, setSoundOn } from '../game/sound/ui';
 import { applyMotion } from '../game/motion';
+import { NEXT_THEME, THEME_LABEL } from '../game/theme';
 
 /**
  * Réglages du son, pour tout le site : interrupteur général, volume général, volume des bruitages de jeu, volume des sons du site,
@@ -92,6 +93,15 @@ function Reading() {
         <span>
           <strong>Animations et transitions</strong>
           <small>{s.motion ? 'Pages et jeux plus vivants. Décoche pour un affichage calme.' : 'Affichage calme : les pages changent sans animation.'}</small>
+        </span>
+      </button>
+      <button type="button" className="sn-general" aria-label={`Thème : ${THEME_LABEL[s.theme]}. Changer.`} onClick={() => change({ theme: NEXT_THEME[s.theme] })}>
+        <span className="sn-general__ico" aria-hidden="true">
+          <strong>{s.theme === 'dark' ? 'N' : s.theme === 'light' ? 'J' : 'A'}</strong>
+        </span>
+        <span>
+          <strong>Thème : {THEME_LABEL[s.theme]}</strong>
+          <small>Clair, sombre (moins fatigant le soir) ou comme l'appareil. Touche pour changer.</small>
         </span>
       </button>
       <div className="sn-taille" role="group" aria-label="Taille du texte dans les jeux">

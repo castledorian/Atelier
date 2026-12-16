@@ -146,7 +146,7 @@ export default function InkField() {
         </g>
       </g>
       <g data-depth="12">
-        <path d={SPLAT} fill="var(--marine)" />
+        <path d={SPLAT} fill="var(--tache, var(--marine))" />
         <circle cx="236" cy="150" r="6" fill="#fff" opacity=".12" />
       </g>
       <g data-depth="20">
@@ -159,7 +159,7 @@ export default function InkField() {
       {DROPS.map((d) => (
         <g key={`${d.x}-${d.y}`} transform={`translate(${d.x} ${d.y}) scale(${d.k})`}>
           <g data-drop="" className="ac-goutte-encre">
-            <path d={DROP} fill="var(--marine)" />
+            <path d={DROP} fill="var(--tache, var(--marine))" />
           </g>
         </g>
       ))}

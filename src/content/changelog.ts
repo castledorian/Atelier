@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.86',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Mode sombre',
+    changes: [
+      { kind: 'new', text: "Un thème sombre pour tout le site, plus doux pour les yeux le soir. Il se règle dans les réglages : Automatique (comme l'appareil), Clair ou Sombre." },
+      { kind: 'better', text: 'Les jeux suivent le thème : la carte, la Course à l\'encre, la Chasse aux fautes, le Facteur et la Mémoire changent de fond sans rien perdre en lisibilité.' },
+    ],
+  },
+  {
     version: '1.85',
     date: '16 décembre 2026',
     iso: '2026-12-16',

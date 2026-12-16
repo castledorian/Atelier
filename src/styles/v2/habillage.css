@@ -38,12 +38,12 @@
 
 /* ─── Textes ─── */
 .eyebrow { font: 700 14px/20px var(--font-texte); letter-spacing: 0; text-transform: none; color: var(--encre-pale); }
-.title, .title-sm { font-family: var(--font-texte); font-weight: 700; letter-spacing: 0; color: var(--marine); }
+.title, .title-sm { font-family: var(--font-texte); font-weight: 700; letter-spacing: 0; color: var(--encre); }
 .title { line-height: 1; }
 .rule { width: 72px; height: 5px; border: 0; border-radius: 999px; background: var(--dore); }
-.subhead { font: 700 16px/22px var(--font-texte); letter-spacing: 0; text-transform: none; color: var(--marine); }
+.subhead { font: 700 16px/22px var(--font-texte); letter-spacing: 0; text-transform: none; color: var(--encre); }
 .link { color: var(--encre-bleue); font-size: 15px; }
-.link:hover { color: var(--marine); }
+.link:hover { color: var(--encre); }
 
 /* ─── Surfaces ─── */
 .card {
@@ -96,16 +96,16 @@
 }
 .pw-bar { gap: var(--esp-2); padding: var(--esp-2) var(--esp-3) var(--esp-2) var(--esp-5); border-bottom: 1px solid var(--trait); background: var(--papier); }
 .pw-lights { display: none; }
-.pw-tab { font: 700 17px/24px var(--font-texte); letter-spacing: 0; color: var(--marine); }
+.pw-tab { font: 700 17px/24px var(--font-texte); letter-spacing: 0; color: var(--encre); }
 .pw-icon {
   min-width: 44px;
   min-height: 44px;
   justify-content: center;
   padding: 0 var(--esp-3);
-  border: 2px solid var(--marine);
+  border: 2px solid var(--encre);
   border-radius: var(--rayon-rond);
   background: transparent;
-  color: var(--marine);
+  color: var(--encre);
   font: 700 15px/20px var(--font-texte);
 }
 .pw-icon:hover { background: rgba(20, 43, 80, 0.08); }
@@ -120,8 +120,8 @@
 .pw-ex-label { letter-spacing: 0; text-transform: none; color: var(--or-encre); font-size: 14px; }
 .pw-ex-label::after { content: ' :'; }
 .pw-count { font: 700 16px/20px var(--font-texte); }
-.pw-dots button::after { border-color: var(--marine); }
-.pw-dots button.on::after { background: var(--dore); border-color: var(--marine); }
+.pw-dots button::after { border-color: var(--encre); }
+.pw-dots button.on::after { background: var(--dore); border-color: var(--encre); }
 .pw-dots button:focus-visible { outline: 3px solid var(--encre-bleue); outline-offset: 0; border-radius: 50%; }
 @media (max-width: 600px) {
   .pw-back { padding: var(--esp-2); }
@@ -171,7 +171,7 @@
 .sheet-cave .sec { border-top-color: rgba(247, 243, 236, 0.16); }
 .sheet-cave .btn-primary {
   background: var(--dore);
-  color: var(--marine);
+  color: var(--encre);
   box-shadow: var(--ombre-cahier);
 }
 .sheet-cave .btn-ghost { border-color: rgba(247, 243, 236, 0.5); }
@@ -190,7 +190,7 @@
   margin-top: -24px;
   border: 0;
   background: rgba(247, 243, 236, 0.92);
-  color: var(--marine);
+  color: var(--encre);
   font-size: 16px;
   box-shadow: var(--ombre-cahier);
 }
@@ -271,14 +271,14 @@
   border: 0;
   border-radius: 24px;
   background: var(--ivoire);
-  color: var(--marine);
+  color: var(--encre);
   box-shadow: var(--ombre-levee);
   --color-ink: var(--marine);
   --color-ribbon: var(--attention);
 }
-.cave-win .subhead, .cave-win .title-sm { color: var(--marine); }
+.cave-win .subhead, .cave-win .title-sm { color: var(--encre); }
 .cave-win-stamp { border-color: var(--dore-fonce); color: var(--or-encre); background: var(--dore); }
-.cave-names-win li { border: 0; border-radius: 999px; background: var(--papier-voile); color: var(--marine); }
+.cave-names-win li { border: 0; border-radius: 999px; background: var(--papier-voile); color: var(--encre); }
 .bf-stage {
   border: 1px solid rgba(247, 243, 236, 0.16);
   border-radius: 24px;

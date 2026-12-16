@@ -20,7 +20,7 @@
   overflow: hidden;
   border: 2px solid var(--color-ink);
   border-radius: 8px;
-  background: #fff;
+  background: var(--papier-clair);
 }
 .plg-prog span {
   display: block;

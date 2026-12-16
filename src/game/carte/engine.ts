@@ -1,5 +1,5 @@
 import type { Sfx, SfxName } from '../audio';
-import { F_DISP, F_WORD, INK, PAPER, PAPER_HI, RED, RED_HI, TAU, clamp, rand } from '../canvas';
+import { F_DISP, F_WORD, INK, MAP_GRID, MAP_NEIGH, MAP_SEA, PAPER, PAPER_HI, RED, RED_HI, TAU, clamp, rand } from '../canvas';
 import type { Grade } from '../grade';
 import type { Diff } from '../scoring';
 import { FEATS, SCENES } from './geo';
@@ -1009,7 +1009,7 @@ export class CarteGame {
     c.fillStyle = 'rgba(27,25,21,.18)';
     c.fillRect(fx + 4, fy + 4, fw, fh);
     // l'eau
-    c.fillStyle = '#e1e3d3';
+    c.fillStyle = MAP_SEA;
     c.fillRect(fx, fy, fw, fh);
     c.save();
     c.beginPath();
@@ -1029,7 +1029,7 @@ export class CarteGame {
       c.stroke(this.paths.land);
     }
     // quadrillage
-    c.strokeStyle = 'rgba(27,25,21,.2)';
+    c.strokeStyle = MAP_GRID;
     c.lineWidth = 1 / s;
     c.setLineDash([3 / s, 4 / s]);
     c.beginPath();
@@ -1045,7 +1045,7 @@ export class CarteGame {
     c.setLineDash([]);
     // terres (en France, les pays voisins sont un peu plus gris : la France ressort)
     if (this.scene === 'france') {
-      c.fillStyle = '#e9e0c7';
+      c.fillStyle = MAP_NEIGH;
       c.fill(this.paths.land, 'evenodd');
       c.fillStyle = PAPER_HI;
       for (const id of FR_REGIONS) {

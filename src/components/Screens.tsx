@@ -7,6 +7,7 @@ import type { RunStats } from '../game/engine';
 import { fingerLabel } from '../game/layouts';
 import { scoresFor } from '../game/storage';
 import type { Layout, ScoreEntry, Settings, TextSize } from '../game/storage';
+import { NEXT_THEME, THEME_LABEL } from '../game/theme';
 import type { StudentAccount } from '../server/types';
 import { useFitRows } from './BackButton';
 import { ScoresPanel } from './Extras';
@@ -63,6 +64,14 @@ export function Options({ settings, kbOn, onChange }: OptionsProps) {
       <Check on={settings.motion} onClick={() => onChange({ motion: !settings.motion })}>
         Animations
       </Check>
+      <button
+        type="button"
+        className="opt"
+        aria-label={`Thème : ${THEME_LABEL[settings.theme]}. Changer.`}
+        onClick={() => onChange({ theme: NEXT_THEME[settings.theme] })}
+      >
+        Thème&nbsp;: <strong className="text-ribbon">{THEME_LABEL[settings.theme]}</strong>
+      </button>
       <button
         type="button"
         className="opt"

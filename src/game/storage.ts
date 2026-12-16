@@ -1,6 +1,8 @@
 import { DEFAULT_CUSTOM, decodeCustom, isDifficulty, sanitizeCustom } from './difficulty';
 import type { CustomConfig, Difficulty } from './difficulty';
 import { applyMotion, osReducedMotion } from './motion';
+import { applyTheme, isThemePref } from './theme';
+import type { ThemePref } from './theme';
 
 export interface ScoreEntry {
   id: string;
@@ -30,6 +32,8 @@ export interface Settings {
   comfort: boolean;
   /** animations et transitions de page (par défaut : comme le système) */
   motion: boolean;
+  /** thème : clair, sombre ou automatique (comme l'appareil) */
+  theme: ThemePref;
   /** réglages de la séance « Perso » */
   custom: CustomConfig;
 }
@@ -133,6 +137,7 @@ export function loadSettings(): Settings {
     textSize: 'normal',
     comfort: false,
     motion: !reduced,
+    theme: 'auto',
     custom: DEFAULT_CUSTOM,
   };
   const saved = read<Partial<Settings>>(SETTINGS_KEY);
@@ -147,6 +152,7 @@ export function loadSettings(): Settings {
     textSize: saved.textSize === 'large' || saved.textSize === 'xlarge' ? saved.textSize : 'normal',
     comfort: saved.comfort === true,
     motion: typeof saved.motion === 'boolean' ? saved.motion : base.motion,
+    theme: isThemePref(saved.theme) ? saved.theme : 'auto',
     custom: sanitizeCustom(saved.custom),
   };
 }
@@ -154,6 +160,7 @@ export function loadSettings(): Settings {
 export function saveSettings(s: Settings) {
   write(SETTINGS_KEY, s);
   applyMotion(s.motion);
+  applyTheme(s.theme);
 }
 
 // ───────────── Progression : tampons du cahier (un tampon par palier de vitesse atteint, 6 au maximum) ─────────────

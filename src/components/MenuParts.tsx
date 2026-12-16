@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react';
 import SoundPanel from './SoundPanel';
 import { Check } from './Screens';
 import type { Settings, TextSize } from '../game/storage';
+import { NEXT_THEME, THEME_LABEL } from '../game/theme';
 
 /** Éléments communs aux menus des jeux. */
 
@@ -65,6 +66,14 @@ export function SettingsRow({ settings, onChange, shake = false, askName = false
       <Check on={settings.motion} onClick={() => onChange({ motion: !settings.motion })}>
         Animations
       </Check>
+      <button
+        type="button"
+        className="opt"
+        aria-label={`Thème : ${THEME_LABEL[settings.theme]}. Changer.`}
+        onClick={() => onChange({ theme: NEXT_THEME[settings.theme] })}
+      >
+        Thème&nbsp;: <strong className="text-ribbon">{THEME_LABEL[settings.theme]}</strong>
+      </button>
       <button
         type="button"
         className="opt"

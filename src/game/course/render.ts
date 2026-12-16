@@ -1,7 +1,7 @@
 import { multFor } from '../scoring';
 import { fmtNum, PAGES, PER_PAGE, stageOf } from './questions';
-import { clamp, F_DISP, INK, PAPER, PAPER_HI, rand, readTheme, RED, rr, TAU } from '../canvas';
-import { backOut, F_NUM, fmt, GOLD, GOLD_D, GREEN, INK_HI, lerp, MAX_BONUS, PART_COLORS, SURFACE_STEPS } from './parts';
+import { CARD_BAD, CARD_LO, CARD_OK, clamp, F_DISP, GREEN_UI, INK, INK_LIQ, INK_LIQ_HI, PAPER, PAPER_HI, rand, readTheme, RED, rr, TAU } from '../canvas';
+import { backOut, F_NUM, fmt, GOLD, GOLD_D, lerp, MAX_BONUS, PART_COLORS, SURFACE_STEPS } from './parts';
 import type { Gate } from './parts';
 import { CourseBase } from './base';
 
@@ -123,7 +123,7 @@ export abstract class CourseRender extends CourseBase {
       const hump = Math.max(0, Math.sin(x * 0.011 + t * 0.6)) * Math.max(0, Math.sin(x * 0.0063 - t * 0.35 + 1));
       surf[i] = top - amp * (0.55 * Math.sin(t * 1.9 + x * 0.025) + 0.35 * Math.sin(t * 3.1 - x * 0.047)) - hump * (8 + (1 - f) * 26) * u;
     }
-    c.fillStyle = INK;
+    c.fillStyle = INK_LIQ;
     c.beginPath();
     c.moveTo(-4, H + 4);
     c.lineTo(-4, surf[0]);
@@ -145,7 +145,7 @@ export abstract class CourseRender extends CourseBase {
     }
     c.fill();
     // texture : taches plus claires qui dérivent dans l'encre
-    c.fillStyle = INK_HI;
+    c.fillStyle = INK_LIQ_HI;
     c.beginPath();
     const depth = H - top;
     for (let k = 0; k < 9; k++) {
@@ -262,13 +262,13 @@ export abstract class CourseRender extends CourseBase {
       if (selected) scale *= 1.06;
       if (dying) {
         if (l === g.correct) {
-          fill = '#dff0e4';
-          ink = GREEN;
+          fill = CARD_OK;
+          ink = GREEN_UI;
           mark = '✓';
           scale = 1 + Math.sin(Math.min(1, k * 3) * Math.PI) * 0.14;
           alpha = g.picked === g.correct ? 1 - Math.max(0, k - 0.55) / 0.45 : 1 - k * 0.8;
         } else if (l === g.picked) {
-          fill = '#f7d9d2';
+          fill = CARD_BAD;
           ink = RED;
           mark = '✗';
           alpha = 1 - Math.max(0, k - 0.4) / 0.6;
@@ -297,7 +297,7 @@ export abstract class CourseRender extends CourseBase {
       }
       const grad = c.createLinearGradient(0, -gh / 2, 0, gh / 2);
       grad.addColorStop(0, fill);
-      grad.addColorStop(1, fill === PAPER_HI ? '#efe5cc' : fill);
+      grad.addColorStop(1, fill === PAPER_HI ? CARD_LO : fill);
       c.fillStyle = grad;
       c.strokeStyle = selected ? GOLD : ink;
       c.lineWidth = selected ? 4 : 2.5;

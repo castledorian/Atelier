@@ -20,7 +20,7 @@
   overflow: hidden;
   border: 2px solid var(--color-ink);
   border-radius: 8px;
-  background: #fff;
+  background: var(--papier-clair);
 }
 .fct-prog span {
   display: block;
@@ -226,7 +226,7 @@
   padding: 2px 6px 5px;
   border: 2px solid var(--color-ink);
   border-radius: 8px;
-  background: #fffdf8;
+  background: var(--papier-clair);
   font-size: clamp(20px, 5.4cqw, 46px);
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -294,7 +294,7 @@
   padding: 1px 10px 3px;
   border: 2px solid var(--color-ink);
   border-radius: 8px;
-  background: #fff;
+  background: var(--papier-clair);
   font-family: "Andika", "Comic Sans MS", "Comic Neue", "Chalkboard SE", "Century Gothic", "Trebuchet MS", Verdana, sans-serif;
   font-size: 24px;
   font-weight: 700;

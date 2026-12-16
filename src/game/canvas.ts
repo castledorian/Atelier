@@ -4,15 +4,53 @@
  * Une seule définition : changer une couleur ici la change dans tous les jeux.
  */
 
+import { onThemeChange, resolveTheme } from './theme';
+import type { Theme as Theme_ } from './theme';
+
 export const TAU = Math.PI * 2;
 
 /** Palette « cahier » : papier, encre, ruban rouge. */
-export const INK = '#142b50';
-export const PAPER = '#f7f3ec';
-export const PAPER_HI = '#fffdf8';
-export const HEAD = '#ece6d8';
-export const RED = '#b02a18';
-export const RED_HI = '#f2603f';
+export let INK = '#142b50';
+export let PAPER = '#f7f3ec';
+export let PAPER_HI = '#fffdf8';
+export let HEAD = '#ece6d8';
+export let RED = '#b02a18';
+export let RED_HI = '#f2603f';
+/** Encre qui monte (Course à l'encre) : liquide et ses reflets. Plus clair que le papier en thème sombre, pour rester visible. */
+export let INK_LIQ = '#142b50';
+export let INK_LIQ_HI = '#2d2a24';
+/** Étiquettes de Course : bas du dégradé, bonne réponse, erreur, vert lisible. */
+export let CARD_LO = '#efe5cc';
+export let CARD_OK = '#dff0e4';
+export let CARD_BAD = '#f7d9d2';
+export let GREEN_UI = '#1f6b3f';
+/** Cartographe : mer, pays voisins, quadrillage. */
+export let MAP_SEA = '#e1e3d3';
+export let MAP_NEIGH = '#e9e0c7';
+export let MAP_GRID = 'rgba(27,25,21,.2)';
+
+/** Palette du thème sombre : papier bleu nuit, encre ivoire. Les moteurs relisent ces valeurs à chaque dessin. */
+const LIGHT = { INK: '#142b50', PAPER: '#f7f3ec', PAPER_HI: '#fffdf8', HEAD: '#ece6d8', RED: '#b02a18', RED_HI: '#f2603f', INK_LIQ: '#142b50', INK_LIQ_HI: '#2d2a24', CARD_LO: '#efe5cc', CARD_OK: '#dff0e4', CARD_BAD: '#f7d9d2', GREEN_UI: '#1f6b3f', MAP_SEA: '#e1e3d3', MAP_NEIGH: '#e9e0c7', MAP_GRID: 'rgba(27,25,21,.2)' };
+const DARK = { INK: '#f3eee2', PAPER: '#1d2f52', PAPER_HI: '#243864', HEAD: '#172746', RED: '#e8664f', RED_HI: '#ff8a6d', INK_LIQ: '#2c4a8c', INK_LIQ_HI: '#3d62ac', CARD_LO: '#1b2c4d', CARD_OK: '#244a39', CARD_BAD: '#53303a', GREEN_UI: '#86d0a2', MAP_SEA: '#13213c', MAP_NEIGH: '#22385f', MAP_GRID: 'rgba(243,238,226,.16)' };
+
+function setPalette(t: Theme_) {
+  const p = t === 'dark' ? DARK : LIGHT;
+  INK = p.INK;
+  PAPER = p.PAPER;
+  PAPER_HI = p.PAPER_HI;
+  HEAD = p.HEAD;
+  RED = p.RED;
+  RED_HI = p.RED_HI;
+  INK_LIQ = p.INK_LIQ;
+  INK_LIQ_HI = p.INK_LIQ_HI;
+  CARD_LO = p.CARD_LO;
+  CARD_OK = p.CARD_OK;
+  CARD_BAD = p.CARD_BAD;
+  GREEN_UI = p.GREEN_UI;
+  MAP_SEA = p.MAP_SEA;
+  MAP_NEIGH = p.MAP_NEIGH;
+  MAP_GRID = p.MAP_GRID;
+}
 
 /** Polices : titres de machine à écrire, mots du jeu. */
 export const F_DISP = 'Andika, "Segoe UI", system-ui, sans-serif';
@@ -114,4 +152,14 @@ export function rr(c: CanvasRenderingContext2D, x: number, y: number, w: number,
   c.arcTo(x, y + h, x, y, r);
   c.arcTo(x, y, x + w, y, r);
   c.closePath();
+}
+
+// Palette selon le thème au chargement, puis à chaque changement : les moteurs reconstruisent leur fond sur l'évènement « resize ».
+if (typeof window !== 'undefined') {
+  setPalette(resolveTheme());
+  onThemeChange((t) => {
+    setPalette(t);
+    cache.clear();
+    window.dispatchEvent(new Event('resize'));
+  });
 }

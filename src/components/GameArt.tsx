@@ -7,7 +7,7 @@ import type { GameId } from '../game/goutte/rules';
  * Décoratives : elles n'ont pas de texte alternatif, le nom du jeu est écrit à côté.
  */
 
-const INK = 'var(--marine)';
+const INK = 'var(--encre)';
 const PAPER = 'var(--papier-clair)';
 const GOLD = 'var(--dore)';
 const GAME = 'var(--jeu)';

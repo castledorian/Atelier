@@ -86,7 +86,7 @@
 .gm-titre {
   margin: 2px 0 0;
   font: 700 clamp(30px, 6vw, 40px) / 1.1 var(--font-texte);
-  color: var(--marine);
+  color: var(--encre);
 }
 .gm-phrase {
   margin: var(--esp-1) 0 0;

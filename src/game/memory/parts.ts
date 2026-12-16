@@ -95,6 +95,8 @@ export const LEAD = 0.6; // pause avant la première tache de la suite
 export const FLIP = 0.22; // durée du réveil / de l'endormissement d'une tache (s)
 export const VARIANTS = 6; // formes de taches différentes
 /** Teinte du papier : elle change très doucement à chaque page, pour sentir qu'on avance. */
+/** Fonds du thème sombre : bleu nuit, à peine nuancé d'une page à l'autre. */
+export const TINTS_DARK = ['#1d2f52', '#1f3052', '#1c2f4f', '#1e3252', '#202f52', '#1d3150'];
 export const TINTS = ['#f7f3ec', '#eff1f4', '#f3f0e6', '#eef2f2', '#f1eef3', '#f6f1e4'];
 export const WIN_BONUS = FINISH_BONUS;
 export const PERFECT_PAGE = PAGE_BONUS;

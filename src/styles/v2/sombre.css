@@ -1,0 +1,57 @@
+/* Thème sombre : mêmes rôles, valeurs nocturnes. Papier bleu nuit (jamais noir pur), encre ivoire, doré inchangé.
+   Les couleurs propres à chaque jeu gardent leur teinte ; leurs variantes « encre » (texte sur papier) sont éclaircies pour ≥ 4,5:1.
+   Appliqué par data-theme="dark" sur <html> (src/game/theme.ts). */
+html[data-theme='dark'],
+html[data-theme='dark'] [data-ds='eleve'],
+html[data-theme='dark'] [data-ds='enseignant'] {
+  --bureau: #0b1830;
+  --tache: #3d62ac;
+  --papier: #1d2f52;
+  --papier-clair: #243864;
+  --papier-voile: #172746;
+  --encre: #f3eee2;
+  --encre-douce: #cdd3e0;
+  --encre-pale: #aeb7ca;
+  --trait: #34476f;
+  --trait-fort: #7284ab;
+  --ruban: #e8664f;
+  --ruban-fonce: #c44a35;
+  --encre-bleue: #9ec0ff;
+  --seyes: #8caaff1a;
+  --seyes-fort: #8caaff2e;
+  --marge: #e8664f8c;
+  --or-encre: #f5b536;
+  --reussite: #86d0a2;
+  --attention: #f0a766;
+  --jeu-frappe: #4a6aa8;
+  --jeu-carte: #4f7a90;
+  --jeu-frappe-encre: #b4c6ec;
+  --jeu-frappe-voile: #22345a;
+  --jeu-course-encre: #f39a90;
+  --jeu-course-voile: #3a2a36;
+  --jeu-chasse-encre: #94d3ac;
+  --jeu-chasse-voile: #213c38;
+  --jeu-orbite-encre: #c8b8ee;
+  --jeu-orbite-voile: #2f2c4e;
+  --jeu-memoire-encre: #84d2dc;
+  --jeu-memoire-voile: #1f3b4a;
+  --jeu-pliage-encre: #f2a777;
+  --jeu-pliage-voile: #3a2f2e;
+  --jeu-carte-encre: #a3c3d8;
+  --jeu-carte-voile: #25394c;
+  --jeu-facteur-encre: #f2cb7c;
+  --jeu-facteur-voile: #3a3626;
+  --ombre-feuille: 0 1px 0 rgba(0, 0, 0, 0.25), 0 10px 24px -14px rgba(0, 0, 0, 0.7);
+  --ombre-cahier: 0 1px 1px rgba(0, 0, 0, 0.35), 0 6px 14px -6px rgba(0, 0, 0, 0.6);
+  --ombre-levee: 0 2px 2px rgba(0, 0, 0, 0.3), 0 14px 24px -10px rgba(0, 0, 0, 0.7);
+  /* utilitaires Tailwind des anciennes feuilles */
+  --color-ink: #f3eee2;
+  --color-paper: #1d2f52;
+  --color-paper-hi: #243864;
+  --color-ribbon: #e8664f;
+}
+
+/* La goutte et la tache gardent leur couleur ; un fin liseré clair les détache du fond nocturne. */
+html[data-theme='dark'] svg.gt {
+  filter: drop-shadow(0 0 1px rgba(243, 238, 226, 0.85)) drop-shadow(0 0 6px rgba(243, 238, 226, 0.18));
+}
