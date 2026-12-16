@@ -173,15 +173,11 @@
   margin-top: var(--sp);
 }
 .bf-stage {
+  /* pas de cadre : la scène est un grand espace ouvert, le cercle de la classe en occupe toute la largeur */
   position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: end;
-  min-height: min(44vh, 320px);
-  padding: 12px;
-  border: 2px solid var(--color-ink);
-  background: radial-gradient(120% 90% at 50% 0%, #46392c 0%, #241f1a 55%, #120f0d 100%);
-  overflow: hidden;
+  width: 100%;
+  height: clamp(380px, 62vh, 640px);
+  touch-action: manipulation;
 }
 .bf-shake .bf-stage {
   animation: bf-shake 0.42s ease-in-out;
@@ -192,63 +188,151 @@
   45% { transform: translate(5px, -3px); }
   70% { transform: translate(-3px, 2px); }
 }
+/* le sol de la grotte : une flaque de lumière chaude sous la créature, sans bord */
+.bf-sol {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 214, 150, 0.22), rgba(226, 170, 96, 0.08) 55%, rgba(226, 170, 96, 0) 100%);
+  pointer-events: none;
+}
 .bf-boss {
-  width: calc(100px + 190px * var(--bsize, 0.6));
-  max-width: 62%;
+  position: absolute;
+  transform: translateX(-50%);
   transition: opacity 0.6s ease-out, transform 0.6s ease-out;
 }
-.bf-boss .en {
+.bf-boss .en,
+.bf-boss .mn {
   display: block;
   width: 100%;
   height: auto;
 }
 .bf-boss[data-dead='yes'] {
-  opacity: 0.35;
-  transform: translateY(14px) scale(0.86);
+  opacity: 0.3;
+  transform: translateX(-50%) translateY(14px) scale(0.86);
 }
-.bf-names[data-low='yes'] .bf-name {
-  border-color: rgba(240, 230, 210, 0.18);
-  color: rgba(240, 230, 210, 0.22);
+/* la créature encaisse chaque coup, quand le trait d'encre arrive (deux noms d'animation pour la relancer à chaque coup) */
+.bf-boss[data-hit='0']:not([data-dead='yes']) { animation: bf-bump-a 0.34s 0.26s ease-out both; }
+.bf-boss[data-hit='1']:not([data-dead='yes']) { animation: bf-bump-b 0.34s 0.26s ease-out both; }
+@keyframes bf-bump-a {
+  0% { transform: translateX(-50%) scale(1); filter: drop-shadow(0 0 3px rgba(255, 232, 180, 0.9)); }
+  35% { transform: translateX(-50%) scale(1.045) rotate(-1.2deg); filter: brightness(1.55) drop-shadow(0 0 3px rgba(255, 232, 180, 0.9)); }
+  100% { transform: translateX(-50%) scale(1); filter: drop-shadow(0 0 3px rgba(255, 232, 180, 0.9)); }
 }
-/* La classe est recouverte d'encre : la grotte s'assombrit d'un coup */
+@keyframes bf-bump-b {
+  0% { transform: translateX(-50%) scale(1); filter: drop-shadow(0 0 3px rgba(255, 232, 180, 0.9)); }
+  35% { transform: translateX(-50%) scale(1.045) rotate(1.2deg); filter: brightness(1.55) drop-shadow(0 0 3px rgba(255, 232, 180, 0.9)); }
+  100% { transform: translateX(-50%) scale(1); filter: drop-shadow(0 0 3px rgba(255, 232, 180, 0.9)); }
+}
+/* l'onde de choc : un anneau d'encre doré qui s'élargit */
+.bf-impact {
+  position: absolute;
+  z-index: 99998;
+  aspect-ratio: 1;
+  border: 3px solid #f6d58b;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.3);
+  opacity: 0;
+  pointer-events: none;
+  animation: bf-onde 0.5s 0.26s ease-out both;
+}
+@keyframes bf-onde {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.3); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+}
+/* le trait d'encre : une goutte dorée qui file du personnage vers la créature */
+.bf-shot {
+  position: absolute;
+  z-index: 99997;
+  width: 15px;
+  height: 15px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50% 50% 50% 8%;
+  background: radial-gradient(circle at 35% 35%, #fff7de, #f5b536 70%);
+  box-shadow: 0 0 12px 4px rgba(245, 181, 54, 0.6);
+  pointer-events: none;
+  animation: bf-trait 0.3s ease-in both;
+}
+@keyframes bf-trait {
+  from { left: var(--sx); top: var(--sy); opacity: 1; transform: scale(1); }
+  80% { opacity: 1; }
+  to { left: var(--ex); top: var(--ey); opacity: 0; transform: scale(0.5); }
+}
+/* La classe est recouverte d'encre : la grotte s'assombrit d'un coup, du bord vers le centre */
 .bf[data-low='yes'] .bf-stage::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: rgba(10, 8, 6, 0.55);
-  animation: bf-ink 0.5s ease-out both;
+  inset: -4% -3%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(10, 8, 6, 0.25) 15%, rgba(10, 8, 6, 0.8) 100%);
+  animation: bf-ink 0.6s ease-out both;
   pointer-events: none;
+  z-index: 100000;
 }
 @keyframes bf-ink {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.bf-names {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 5px;
-  width: 100%;
-  margin: 10px 0 0;
+/* les élèves : un personnage, son prénom au-dessus */
+.bf-crew {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.bf-name {
-  padding: 2px 8px 1px;
-  border: 2px solid rgba(240, 230, 210, 0.5);
-  color: rgba(240, 230, 210, 0.75);
-  font-size: 14px;
-  transition: all 0.18s ease-out;
+.bf-fighter {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -100%);
+  transition: left 0.17s ease-out, top 0.17s ease-out, filter 0.5s ease-out;
+  color: #f6ecd6;
 }
-.bf-name.bf-all {
-  border-color: #d9a24a;
-  color: #f7ecd6;
+.bf-fighter .gt {
+  display: block;
+  width: 100%;
+  height: auto;
 }
-.bf-name.bf-hit {
-  border-color: var(--color-paper);
-  background: var(--color-paper);
-  color: var(--color-ink);
-  transform: translateY(-5px) scale(1.12);
+.bf-who {
+  /* le prénom est posé juste au-dessus de la tête (ou du chapeau) : --head est mesuré sur le dessin */
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - var(--head, 20%) + 2px);
+  transform: translateX(-50%);
+  max-width: 9em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 var(--bf-font, 14px) / 1.15 var(--font-texte, inherit);
+  letter-spacing: 0.01em;
+  color: #f6ecd6;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.8);
+  transition: color 0.18s;
+}
+.bf-fighter.is-me .bf-who {
+  color: #f5b536;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.bf-fighter.bf-hit {
+  filter: drop-shadow(0 0 12px rgba(245, 181, 54, 0.85));
+}
+.bf-fighter.bf-hit .bf-who,
+.bf-fighter.bf-all .bf-who {
+  color: #ffe08a;
+}
+.bf[data-low='yes'] .bf-fighter {
+  filter: brightness(0.35) saturate(0.6);
+}
+.bf-fighter.bf-win {
+  filter: drop-shadow(0 0 8px rgba(245, 181, 54, 0.5));
+}
+.bf-fighter.bf-win .gt {
+  animation: bf-saut 0.9s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.13s);
+}
+@keyframes bf-saut {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9%); }
 }
 .bf-bars {
   display: grid;
@@ -305,10 +389,16 @@
 @media (prefers-reduced-motion: reduce) {
   .cave-door-drop,
 .bf-shake .bf-stage,
-.bf-bar[data-low='yes'] .bf-bar-track {
+  .bf-bar[data-low='yes'] .bf-bar-track,
+  .bf-boss,
+  .bf-fighter.bf-win .gt {
     animation: none;
   }
-  .bf-name,
+  .bf-shot,
+  .bf-impact {
+    display: none;
+  }
+  .bf-fighter,
   .bf-bar-track i,
   .bf-boss {
     transition: none;
@@ -543,15 +633,8 @@
   gap: 12px;
   margin: 0;
 }
-/* Combat : la scène garde les couleurs d'encre sombre ; un halo chaud derrière la créature la fait ressortir */
-.sheet-cave .bf-stage {
-  --color-ink: #1b1915;
-  --color-paper: #efe6d2;
-  --color-paper-hi: #faf5e8;
-  border-color: #3a3025;
-}
+/* Combat : un halo chaud derrière la créature la fait ressortir du fond sombre */
 .sheet-cave .bf-boss {
-  position: relative;
   filter: drop-shadow(0 0 3px rgba(255, 232, 180, 0.9));
 }
 .sheet-cave .bf-boss::before {

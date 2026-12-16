@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.93',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Le combat de fin, tous autour du monstre',
+    changes: [
+      { kind: 'better', text: "Le monstre d'encre n'est plus dans un cadre : la classe l'entoure en cercle, chaque goutte posée autour de lui, les plus grandes devant." },
+      { kind: 'better', text: "Le prénom de chaque élève se lit juste au-dessus de sa goutte (ou de son chapeau). La place s'adapte au nombre d'élèves, de quelques-uns à une classe entière." },
+      { kind: 'better', text: "Animation plus soignée : l'élève qui frappe s'élance vers le monstre, un trait d'encre part, le monstre encaisse, une onde marque l'impact, et toute la classe saute de joie à la victoire. Tout reste coupé si les animations sont désactivées." },
+    ],
+  },
+  {
     version: '1.92',
     date: '16 décembre 2026',
     iso: '2026-12-16',
