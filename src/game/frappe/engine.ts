@@ -932,7 +932,7 @@ export class Game extends GameRender {
   // ───────────────────────── Effets ─────────────────────────
 
   protected part(x: number, y: number, vx: number, vy: number, r: number, life: number, red: boolean) {
-    if (this.parts.length >= MAX_PARTS) return;
+    if (this.parts.length >= (this.quality < 1.5 ? MAX_PARTS / 2 : MAX_PARTS)) return;
     this.parts.push({ x, y, vx, vy, r, life, max: life, red });
   }
 

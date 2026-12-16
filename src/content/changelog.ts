@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.78',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Les effets s’adaptent à l’ordinateur',
+    changes: [
+      { kind: 'better', text: 'Frappe !, Course à l’encre, Mémoire d’encre et Mots en orbite : si l’ordinateur peine, le jeu allège d’abord sa résolution puis réduit de moitié les éclaboussures, pour garder la fluidité.' },
+    ],
+  },
+  {
     version: '1.77',
     date: '16 décembre 2026',
     iso: '2026-12-16',

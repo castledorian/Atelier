@@ -533,7 +533,7 @@ export class CourseGame extends CourseRender {
 
   protected burst(x: number, y: number, n: number, c: number, speed: number) {
     for (let i = 0; i < n; i++) {
-      if (this.parts.length >= MAX_PARTS) this.parts.shift();
+      if (this.parts.length >= (this.quality < 1.5 ? MAX_PARTS / 2 : MAX_PARTS)) this.parts.shift();
       const a = rand(0, TAU);
       const s = rand(0.25, 1) * speed;
       const life = rand(0.35, 0.85);

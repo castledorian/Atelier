@@ -968,7 +968,7 @@ export class MemoryGame extends MemoryRender {
 
   /** Gouttes d'encre qui giclent. */
   protected burst(cx: number, cy: number, n: number, color = 0) {
-    for (let k = 0; k < n && this.parts.length < MAX_PARTS; k++) {
+    for (let k = 0; k < n && this.parts.length < (this.quality < 1.5 ? MAX_PARTS / 2 : MAX_PARTS); k++) {
       const a = rand(0, TAU);
       const sp = rand(70, 270);
       this.parts.push({

@@ -686,7 +686,7 @@ export class LexiqueGame extends LexiqueRender {
   protected burst(x: number, y: number, n: number, red: boolean) {
     const k = this.quality < 1 ? 0.5 : this.quality < 1.5 ? 0.75 : 1;
     const count = Math.round(n * k);
-    for (let i = 0; i < count && this.parts.length < MAX_PARTS; i++) {
+    for (let i = 0; i < count && this.parts.length < (this.quality < 1.5 ? MAX_PARTS / 2 : MAX_PARTS); i++) {
       const a = rand(0, TAU);
       const v = rand(60, 280);
       const life = rand(0.35, 0.9);
@@ -695,7 +695,7 @@ export class LexiqueGame extends LexiqueRender {
   }
 
   protected spark(x: number, y: number, n: number, red: boolean) {
-    for (let i = 0; i < n && this.parts.length < MAX_PARTS; i++) {
+    for (let i = 0; i < n && this.parts.length < (this.quality < 1.5 ? MAX_PARTS / 2 : MAX_PARTS); i++) {
       const a = rand(0, TAU);
       const v = rand(30, 110);
       const life = rand(0.2, 0.4);
