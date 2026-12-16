@@ -1,0 +1,53 @@
+/* Relief (v1.96) : nuances, dégradés et ombres, posés par-dessus les composants sans changer leur mise en page.
+   Les trois couleurs de référence (ivoire, marine, doré) gardent leur valeur ; on y ajoute leurs nuances (tokens.css) :
+   - fonds : un dégradé d'ivoire très doux, plus clair en haut (la lumière vient d'en haut) ;
+   - cartes : blanc cassé vers ivoire, avec une ombre à deux couches teintée de marine ;
+   - boutons : un reflet léger en haut, un filet sombre en bas ;
+   - fenêtres, menus et info-bulles : une ombre plus profonde que celle des cartes et un voile dégradé derrière, pour qu'on voie tout de suite
+     ce qui est posé au-dessus de la page ;
+   - textes clairs sur marine : un voile d'ombre très fin qui les détache du fond.
+   Tout passe par des jetons (tokens.css, sombre.css) : le thème sombre a ses propres valeurs. */
+
+/* Fonds de page */
+.ac-app { background: var(--degrade-ivoire); }
+.desk[data-plein]:not(:has(.sheet-cave)) { background: var(--degrade-ivoire); }
+.desk[data-plein] .sheet:not(.sheet-cave) { background-color: transparent; }
+
+/* Barre latérale : elle se détache de la page par une ombre douce à droite, et ses textes par un voile fin */
+.ac-nav { box-shadow: 8px 0 28px -12px rgba(6, 16, 36, 0.55); }
+.ac-nav__lien, .ac-nom { text-shadow: 0 1px 1px rgba(6, 16, 36, 0.35); }
+.ac-nav__lien[aria-current='page'] { background: var(--degrade-dore); text-shadow: none; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 4px 10px -4px rgba(0, 0, 0, 0.5); }
+.ac-nav__lien:not([aria-current='page']):hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06)); }
+.ac-nav__badge { background: var(--degrade-dore); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+@media (max-width: 819px) { .ac-nav { box-shadow: 0 -8px 22px -8px rgba(6, 16, 36, 0.6); } }
+
+/* Boutons : reflet en haut, filet sombre en bas (la couleur du bouton ne change pas, y compris la couleur propre à un jeu) */
+.at-btn--principal { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.06) 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 -3px 0 rgba(0, 0, 0, 0.18) inset, 0 2px 4px rgba(20, 43, 80, 0.22); }
+.at-btn--principal:hover { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 -3px 0 rgba(0, 0, 0, 0.18) inset, 0 6px 14px -6px rgba(20, 43, 80, 0.45); }
+.at-btn--principal:active { box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.22) inset; }
+.at-btn--secondaire { background-image: var(--degrade-carte); box-shadow: var(--ombre-0); }
+.at-btn[disabled] { background-image: none; box-shadow: none; }
+
+/* Cartes et blocs de données */
+.at-fiche, .ac-jeu, .rg-groupe__corps,
+.desk[data-theme='pro'] .u-card, .desk[data-theme='pro'] .u-stat, .desk[data-theme='pro'] .adm-kpis li, .desk[data-theme='pro'] .facts li,
+.desk[data-theme='pro'] .card, .desk[data-theme='pro'] .sp-card, .desk[data-theme='pro'] .notice { background-image: var(--degrade-carte); box-shadow: var(--ombre-1); }
+.desk[data-theme='pro'] .tbl-wrap, .desk[data-theme='pro'] .adm-wrap { box-shadow: var(--ombre-1); }
+.ac-jeu:hover, .desk[data-theme='pro'] .u-card:hover { box-shadow: var(--ombre-2); }
+
+/* Fenêtres, menus et info-bulles : au-dessus de la page, donc une ombre plus profonde ; derrière, un voile dégradé */
+.sn { box-shadow: var(--ombre-4); }
+.sn-fond, .pw-back { background: var(--voile-fenetre); }
+.desk[data-theme='pro'] .tip-box, .tip-box { box-shadow: var(--ombre-3); border-radius: 12px; }
+.grade-pop { background: var(--voile-fenetre); }
+.desk[data-theme='pro'] .grade-pop .grade-in, .grade-pop .grade-in { box-shadow: var(--ombre-4); }
+.rg-pastille, .rg-fermer { text-shadow: none; }
+
+/* En-têtes sur marine (réglages, bandeaux) : texte clair détaché du fond */
+.rg-tete, .rg-titre, .rg-sous { text-shadow: var(--ombre-texte-clair); }
+.rg-tete { background-image: var(--degrade-marine-lueur), var(--degrade-marine); }
+
+@media (prefers-contrast: more) {
+  .ac-nav__lien, .ac-nom, .rg-tete, .rg-titre, .rg-sous { text-shadow: none; }
+}

@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.96',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'Du relief, des nuances et un bord d\'encre vivant',
+    changes: [
+      { kind: 'better', text: "Le bord de la barre latérale ondule davantage : deux nappes d'encre, la claire derrière et la foncée devant, glissent très lentement. Tout reste immobile si les animations sont coupées." },
+      { kind: 'better', text: "Les trois couleurs (ivoire, marine, doré) gardent leur valeur et gagnent leurs nuances : fond d'ivoire plus clair en haut, barre marine en dégradé, bouton et menu actif dorés avec un reflet léger." },
+      { kind: 'better', text: "Les ombres sont reprises en cinq niveaux teintés de marine : cartes, cartes survolées, menus et info-bulles, fenêtres avec un voile dégradé derrière. En thème sombre, le relief vient d'un filet de lumière en haut des surfaces." },
+    ],
+  },
+  {
     version: '1.95',
     date: '17 décembre 2026',
     iso: '2026-12-17',

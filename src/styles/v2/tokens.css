@@ -56,9 +56,46 @@
   --jeu-facteur: #b8892b;
   --jeu-facteur-encre: #70541a;
   --jeu-facteur-voile: #f6edd9;
-  --ombre-feuille: 0 1px 0 rgba(20,43,80,0.06), 0 10px 24px -14px rgba(20,43,80,0.45);
-  --ombre-cahier: 0 1px 1px rgba(20,43,80,0.18), 0 6px 14px -6px rgba(20,43,80,0.40);
-  --ombre-levee: 0 2px 2px rgba(20,43,80,0.16), 0 14px 24px -10px rgba(20,43,80,0.45);
+  /* Échelles de teintes des trois couleurs (60/30/10) : on garde la couleur de référence et on ajoute ses nuances claires et foncées,
+     pour les dégradés, les survols et les fonds. Même teinte, seule la clarté change : l'œil lit une seule couleur, vivante au lieu de plate. */
+  --ivoire-50: #fdfbf7;
+  --ivoire-100: #faf7f1;
+  --ivoire-200: #f7f3ec;
+  --ivoire-300: #efe9dd;
+  --ivoire-400: #e4dccb;
+  --marine-950: #0b1830;
+  --marine-900: #0f2142;
+  --marine-800: #142b50;
+  --marine-700: #1b3866;
+  --marine-600: #264a82;
+  --marine-500: #3563a8;
+  --marine-200: #b9c8e3;
+  --marine-100: #dde5f2;
+  --dore-100: #fdf1d3;
+  --dore-200: #fbe3a5;
+  --dore-300: #f8cd66;
+  --dore-400: #f5b536;
+  --dore-500: #e3a021;
+  --dore-600: #c28817;
+  /* Dégradés : toujours doux (écart de clarté faible), toujours dans la même teinte. Lumière en haut, comme sur un objet posé. */
+  --degrade-marine: linear-gradient(180deg, var(--marine-700) 0%, var(--marine-800) 52%, var(--marine-900) 100%);
+  --degrade-marine-lueur: radial-gradient(120% 55% at 20% 0%, rgba(120, 160, 230, 0.20), transparent 70%);
+  --degrade-dore: linear-gradient(180deg, var(--dore-300) 0%, var(--dore-400) 55%, var(--dore-500) 100%);
+  --degrade-ivoire: linear-gradient(180deg, var(--ivoire-50) 0%, var(--ivoire-200) 38%, var(--ivoire-300) 100%);
+  --degrade-carte: linear-gradient(180deg, #ffffff 0%, var(--ivoire-50) 100%);
+  /* Ombres teintées de marine (jamais de noir pur : il salit l'ivoire), en deux couches : une ombre de contact et une ombre portée diffuse.
+     Cinq niveaux : 1 carte au repos, 2 carte survolée, 3 menu ou info-bulle posés sur la page, 4 fenêtre (avec voile derrière), 0 filet. */
+  --ombre-0: 0 0 0 1px rgba(20, 43, 80, 0.08);
+  --ombre-1: 0 1px 2px rgba(20, 43, 80, 0.10), 0 2px 8px -2px rgba(20, 43, 80, 0.12);
+  --ombre-2: 0 2px 4px rgba(20, 43, 80, 0.10), 0 12px 22px -8px rgba(20, 43, 80, 0.30);
+  --ombre-3: 0 4px 8px rgba(20, 43, 80, 0.12), 0 20px 38px -12px rgba(20, 43, 80, 0.42);
+  --ombre-4: 0 10px 18px rgba(20, 43, 80, 0.16), 0 36px 72px -18px rgba(20, 43, 80, 0.55);
+  --ombre-feuille: var(--ombre-1);
+  --ombre-cahier: var(--ombre-1);
+  --ombre-levee: var(--ombre-2);
+  /* texte clair posé sur du marine ou une illustration : un voile d'ombre léger le détache du fond sans l'épaissir */
+  --ombre-texte-clair: 0 1px 2px rgba(6, 16, 36, 0.55);
+  --voile-fenetre: radial-gradient(90% 70% at 50% 30%, rgba(20, 43, 80, 0.50), rgba(8, 18, 38, 0.72));
 }
 [data-ds="enseignant"] {
   --papier: #f8f5ee;

@@ -3,12 +3,13 @@
    Frame.tsx pose `data-plein` sur toutes les pages sauf celles d'un jeu (`jeu`), qui gardent leur feuille. Le texte reste dans une colonne de
    lecture centrée (1500 px au plus) pour ne pas devenir illisible sur un très grand écran. */
 
-.desk[data-plein] { background: var(--papier); }
+.desk[data-plein] { background: var(--papier); } /* le dégradé d'ivoire vient de relief.css */
 .desk[data-plein]:has(.sheet-cave) { background: var(--bureau); }
 .desk[data-plein] .sheet:not(.sheet-cave) { max-width: none; width: 100%; border-radius: 0; box-shadow: none; background-image: none; background-color: var(--papier); }
 .desk[data-plein] .sheet.sheet-cave { max-width: none; width: 100%; border-radius: 0; box-shadow: none; }
 
 .desk[data-plein] .page { padding: clamp(16px, 2.6vw, 40px) clamp(16px, 3.6vw, 64px) max(32px, env(safe-area-inset-bottom)); }
+@media (min-width: 820px) { .ac-app--page .desk[data-plein] .page { padding-left: clamp(44px, 3.6vw, 72px); } } /* laisse la place au bord d'encre de la barre */
 .desk[data-plein] .page-in { max-width: 600px; margin-inline: auto; }
 .desk[data-plein] .card { zoom: 1; }
 

@@ -44,9 +44,20 @@ html[data-theme='dark'] [data-ds='enseignant'] {
   --jeu-carte-voile: #25394c;
   --jeu-facteur-encre: #f2cb7c;
   --jeu-facteur-voile: #3a3626;
-  --ombre-feuille: 0 1px 0 rgba(0, 0, 0, 0.25), 0 10px 24px -14px rgba(0, 0, 0, 0.7);
-  --ombre-cahier: 0 1px 1px rgba(0, 0, 0, 0.35), 0 6px 14px -6px rgba(0, 0, 0, 0.6);
-  --ombre-levee: 0 2px 2px rgba(0, 0, 0, 0.3), 0 14px 24px -10px rgba(0, 0, 0, 0.7);
+  /* Sombre : l'ombre seule ne suffit pas sur un fond sombre, on ajoute un filet de lumière en haut de chaque surface (relief par clarté, pas par ombre) */
+  --ombre-0: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --ombre-1: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 2px 8px -2px rgba(0, 0, 0, 0.55);
+  --ombre-2: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 14px 24px -8px rgba(0, 0, 0, 0.65);
+  --ombre-3: 0 1px 0 rgba(255, 255, 255, 0.09) inset, 0 22px 40px -12px rgba(0, 0, 0, 0.75);
+  --ombre-4: 0 1px 0 rgba(255, 255, 255, 0.10) inset, 0 40px 80px -18px rgba(0, 0, 0, 0.85);
+  --ombre-feuille: var(--ombre-1);
+  --ombre-cahier: var(--ombre-1);
+  --ombre-levee: var(--ombre-2);
+  --degrade-marine: linear-gradient(180deg, #17294c 0%, #101f3e 52%, #0b1830 100%);
+  --degrade-marine-lueur: radial-gradient(120% 55% at 20% 0%, rgba(110, 150, 225, 0.16), transparent 70%);
+  --degrade-ivoire: linear-gradient(180deg, #22375f 0%, #1d2f52 40%, #182948 100%);
+  --degrade-carte: linear-gradient(180deg, #2a4274 0%, #243864 100%);
+  --voile-fenetre: radial-gradient(90% 70% at 50% 30%, rgba(4, 10, 24, 0.55), rgba(2, 6, 16, 0.82));
   /* utilitaires Tailwind des anciennes feuilles */
   --color-ink: #f3eee2;
   --color-paper: #1d2f52;
