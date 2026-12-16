@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.74',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Textes plus lisibles en jeu',
+    changes: [
+      { kind: 'better', text: 'Chasse aux fautes et Pliage : compteur de phrases, étiquettes et légendes passés à 14 px minimum.' },
+    ],
+  },
+  {
     version: '1.73',
     date: '16 décembre 2026',
     iso: '2026-12-16',

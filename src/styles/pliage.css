@@ -544,7 +544,7 @@ button.plg-cell {
     min-height: 44px;
   }
   .plg-caption {
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 @media (max-height: 520px) {
