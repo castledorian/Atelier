@@ -156,14 +156,13 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
   const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   const nav: NavItem[] = [
     { id: 'accueil', label: 'Accueil', icon: ICONS.accueil, onClick: toTop, current: true, phone: true },
-    { id: 'jeux', label: 'Mes jeux', icon: ICONS.jeux, onClick: toGames, phone: true },
     ...(student ? [{ id: 'seances', label: 'Mes séances', icon: ICONS.seances, onClick: onSessions, badge: todo, phone: true }] : []),
     ...(showGoutte ? [{ id: 'goutte', label: 'Ma goutte', icon: ICONS.goutte, onClick: onGoutte, phone: true }] : []),
     ...(showCave ? [{ id: 'grotte', label: 'La grotte', icon: ICONS.grotte, onClick: onCave, phone: !showGoutte && !(teacher && onAdmin) }] : []),
     ...(teacher ? [{ id: 'ecole', label: 'Mon espace école', icon: ICONS.ecole, onClick: onDashboard, phone: true }] : []),
     ...(teacher && onAdmin ? [{ id: 'admin', label: 'Administration', court: 'Admin', icon: ICONS.admin, onClick: onAdmin, phone: true }] : []),
     ...(!connected && online ? [{ id: 'code', label: 'J’ai un code', icon: ICONS.code, onClick: () => onLogin('student'), phone: true }] : []),
-    { id: 'son', label: 'Réglages du son', icon: ICONS.son, onClick: () => setSoundOpen(true) },
+    { id: 'son', label: 'Réglages du son', court: 'Son', icon: ICONS.son, onClick: () => setSoundOpen(true), phone: true },
     { id: 'aide', label: 'Aide et contact', icon: ICONS.aide, onClick: () => onInfo('contact'), phone: !(teacher && onAdmin) },
   ];
   return (

@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.71',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Les réglages du son sur téléphone',
+    changes: [
+      { kind: 'new', text: 'Téléphone : l’entrée « Son » de la barre du bas ouvre les réglages du son (volumes, musique d’ambiance, écoute), comme sur ordinateur.' },
+      { kind: 'better', text: 'Le bouton « Mes jeux » de la barre de navigation est retiré : il ne faisait que faire défiler la page, et les jeux sont déjà sous « Jouer maintenant ».' },
+    ],
+  },
+  {
     version: '1.70',
     date: '16 décembre 2026',
     iso: '2026-12-16',
