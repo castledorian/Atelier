@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 /**
@@ -20,47 +21,63 @@ export default function CaveScene({ depth, stage = 0, children }: { depth: numbe
   const d = Math.max(0, Math.min(1, depth));
   // la lanterne descend de 0 à 190 unités du dessin ; elle s'arrête plus ou moins bas selon l'avancée de l'année
   const dive = Math.round(40 + 150 * d);
+  // cadre étroit (téléphone) : le décor remplit la hauteur et déborde sur les côtés, sans bandes vides en haut et en bas
+  const box = useRef<HTMLDivElement>(null);
+  const [narrow, setNarrow] = useState(false);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const set = () => setNarrow(el.clientWidth / Math.max(1, el.clientHeight) < 320 / 380);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <div className="descent" data-stage={st} style={{ ['--dive' as string]: `${dive}px` }}>
-      <svg className="descent-art" viewBox="0 0 320 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+    <div ref={box} className="descent" data-stage={st} style={{ ['--dive' as string]: `${dive}px` }}>
+      <svg className="descent-art" viewBox="0 0 320 380" preserveAspectRatio={narrow ? 'xMidYMid slice' : 'xMidYMid meet'} aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="rk" x1="0" x2="1">
-            <stop offset="0" stopColor="#0a0908" />
-            <stop offset="0.7" stopColor="#2b251e" />
-            <stop offset="1" stopColor="#3a3228" />
+            <stop offset="0" stopColor="#0b1c38" />
+            <stop offset="0.7" stopColor="#1b3560" />
+            <stop offset="1" stopColor="#25437a" />
           </linearGradient>
           <linearGradient id="rk2" x1="1" x2="0">
-            <stop offset="0" stopColor="#0a0908" />
-            <stop offset="0.7" stopColor="#272119" />
-            <stop offset="1" stopColor="#342d24" />
+            <stop offset="0" stopColor="#0b1c38" />
+            <stop offset="0.7" stopColor="#183159" />
+            <stop offset="1" stopColor="#21407a" />
           </linearGradient>
           <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#f6dca0" stopOpacity="0.02" />
-            <stop offset="0.55" stopColor="#f6dca0" stopOpacity="0.14" />
-            <stop offset="1" stopColor="#f6dca0" stopOpacity="0.34" />
+            <stop offset="0" stopColor="#f5b536" stopOpacity="0.02" />
+            <stop offset="0.55" stopColor="#f5b536" stopOpacity="0.14" />
+            <stop offset="1" stopColor="#f5b536" stopOpacity="0.34" />
           </linearGradient>
           <radialGradient id="pool" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="#ffe6b0" stopOpacity="0.85" />
-            <stop offset="0.55" stopColor="#d9a45a" stopOpacity="0.3" />
-            <stop offset="1" stopColor="#d9a45a" stopOpacity="0" />
+            <stop offset="0" stopColor="#ffe19a" stopOpacity="0.85" />
+            <stop offset="0.55" stopColor="#f5b536" stopOpacity="0.3" />
+            <stop offset="1" stopColor="#f5b536" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="#ffd98a" stopOpacity="0.9" />
-            <stop offset="1" stopColor="#ffd98a" stopOpacity="0" />
+            <stop offset="0" stopColor="#f5b536" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#f5b536" stopOpacity="0" />
           </radialGradient>
         </defs>
-        {/* fond : le noir de la grotte */}
-        <rect x="-800" width="1920" height="380" fill="#070605" />
+        {/* fond : la nuit bleue de la grotte */}
+        <rect x="-800" y="-700" width="1920" height="1780" fill="#08162c" />
         {/* éclairage ciblé : un faisceau qui tombe d'une fissure du plafond sur la créature */}
         <polygon points="132,0 188,0 268,380 52,380" fill="url(#cone)" />
         <ellipse cx="160" cy="352" rx="135" ry="34" fill="url(#pool)" />
         {/* parois (prolongées de chaque côté pour que le décor remplisse les écrans larges) */}
-        <rect x="-800" width="800" height="380" fill="#0a0908" />
-        <rect x="320" width="800" height="380" fill="#0a0908" />
+        <rect x="-800" y="-700" width="800" height="1780" fill="#0b1c38" />
+        <rect x="320" y="-700" width="800" height="1780" fill="#0b1c38" />
+        <rect x="0" y="-700" width="66" height="700" fill="#0b1c38" />
+        <rect x="258" y="-700" width="62" height="700" fill="#0b1c38" />
+        <rect x="0" y="380" width="78" height="700" fill="#0b1c38" />
+        <rect x="246" y="380" width="74" height="700" fill="#0b1c38" />
         <path d="M0 0 H66 Q92 52 70 108 Q48 168 84 226 Q106 290 78 380 H0 Z" fill="url(#rk)" />
         <path d="M320 0 H258 Q232 56 254 112 Q276 172 240 230 Q220 292 246 380 H320 Z" fill="url(#rk2)" />
         {/* stalactites */}
-        <g fill="#14110e">
+        <g fill="#10264a">
           <polygon points="66,0 80,0 73,46" />
           <polygon points="84,0 98,0 93,28" />
           <polygon points="222,0 238,0 229,52" />
@@ -72,14 +89,14 @@ export default function CaveScene({ depth, stage = 0, children }: { depth: numbe
         <g aria-hidden="true">
           {/* coulures sous les stalactites */}
           {TIPS.slice(0, st).map(([x, y], i) => (
-            <g key={`d${i}`} fill="#241a44">
+            <g key={`d${i}`} fill="#33256b">
               <path d={`M${x - 3} ${y - 6} Q${x} ${y + 10} ${x + 3} ${y - 6} Z`} />
               <circle className="cave-ink-drop" cx={x} cy={y + 6} r="3" style={{ animationDelay: `${i * 0.9}s` }} />
             </g>
           ))}
           {/* taches sur les parois */}
           {STAINS.slice(0, Math.max(0, st - 1)).map(([x, y, r], i) => (
-            <g key={`s${i}`} fill="#1d1538" opacity="0.95">
+            <g key={`s${i}`} fill="#2a1f5c" opacity="0.95">
               <ellipse cx={x} cy={y} rx={r} ry={r * 0.8} />
               <circle cx={x + r * 0.9} cy={y + r * 0.6} r={r * 0.3} />
               <circle cx={x - r * 0.7} cy={y - r * 0.8} r={r * 0.22} />
@@ -95,14 +112,14 @@ export default function CaveScene({ depth, stage = 0, children }: { depth: numbe
             </g>
           )}
           {/* cascade d'encre (Grand Pâté) */}
-          {st >= 6 && <path className="cave-fall" d="M70 108 C66 160 76 220 70 300 L84 300 C90 220 80 160 84 108 Z" fill="#241a44" />}
+          {st >= 6 && <path className="cave-fall" d="M70 108 C66 160 76 220 70 300 L84 300 C90 220 80 160 84 108 Z" fill="#33256b" />}
           {/* lac d'encre au sol : il s'étale à chaque étape */}
-          <ellipse cx="160" cy="356" rx={24 + st * 22} ry={6 + st * 2.2} fill="#140f26" opacity={st ? 0.95 : 0.6} />
+          <ellipse cx="160" cy="356" rx={24 + st * 22} ry={6 + st * 2.2} fill="#1e1646" opacity={st ? 0.95 : 0.6} />
         </g>
         {/* échelle de corde */}
-        <g stroke="#7a6548" strokeWidth="2" fill="none" opacity="0.85">
-          <line x1="122" y1="0" x2="122" y2="262" />
-          <line x1="140" y1="0" x2="140" y2="262" />
+        <g stroke="#cfc5a8" strokeWidth="2" fill="none" opacity="0.85">
+          <line x1="122" y1="-700" x2="122" y2="262" />
+          <line x1="140" y1="-700" x2="140" y2="262" />
           {Array.from({ length: 15 }, (_, i) => (
             <line key={i} x1="122" y1={10 + i * 17} x2="140" y2={10 + i * 17} strokeWidth="1.6" />
           ))}
@@ -110,10 +127,10 @@ export default function CaveScene({ depth, stage = 0, children }: { depth: numbe
         {/* la lanterne descend jusqu'à son niveau */}
         <g className="descent-lantern">
           <circle cx="131" cy="0" r="34" fill="url(#glow)" />
-          <line x1="131" y1="-9" x2="131" y2="-2" stroke="#7a6548" strokeWidth="2" />
-          <rect x="125" y="-2" width="12" height="16" rx="2" fill="#f2c869" stroke="#3b2d17" strokeWidth="1.5" />
-          <rect x="123" y="-4" width="16" height="3" fill="#3b2d17" />
-          <rect x="123" y="14" width="16" height="3" fill="#3b2d17" />
+          <line x1="131" y1="-9" x2="131" y2="-2" stroke="#cfc5a8" strokeWidth="2" />
+          <rect x="125" y="-2" width="12" height="16" rx="2" fill="#f5b536" stroke="#142b50" strokeWidth="1.5" />
+          <rect x="123" y="-4" width="16" height="3" fill="#142b50" />
+          <rect x="123" y="14" width="16" height="3" fill="#142b50" />
         </g>
       </svg>
       <span className="descent-drop" />

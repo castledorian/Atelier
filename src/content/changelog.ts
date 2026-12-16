@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.70',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'La grotte refaite',
+    changes: [
+      { kind: 'better', text: 'La grotte passe en nuit marine : lanterne dorée, parois bleutées, cadre arrondi, sans bandes vides sur téléphone.' },
+      { kind: 'better', text: 'Nom de la forme et points de vie dans une carte claire, flèches rondes ivoire, « Plus d’informations » et zone enseignant lisibles, jauges arrondies.' },
+      { kind: 'better', text: 'Combat final et diplôme de victoire habillés dans le même style.' },
+    ],
+  },
+  {
     version: '1.69',
     date: '16 décembre 2026',
     iso: '2026-12-16',
