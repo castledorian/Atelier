@@ -11,7 +11,7 @@ import type { CourseResult } from '../game/course/engine';
 import { ruleInfo, ruleOfCalc, rulesOf } from '../game/encre/rules';
 import type { RuleId } from '../game/encre/rules';
 import { activeRules, dayKey, DUEL_SIZE, loadStore, recordDuel, recordGame, saveStore, stateOf } from '../game/encre/tracker';
-import { boardKey, PAGES, questionsMatching } from '../game/course/questions';
+import { boardKey, PAGES, questionsMatching, tableQuestions } from '../game/course/questions';
 import type { CourseDiff, Level, Missed } from '../game/course/questions';
 import { addCourseScore, loadCourseDiff, loadCourseScores, recordCourseStamps, saveCourseDiff, saveCourseLevel } from '../game/course/scores';
 import { effectiveGrade, levelOf } from '../game/grade';
@@ -456,6 +456,7 @@ export default function Course({ account, onHome, onSessionLost, session, onSess
             onChange={change}
             onStart={begin}
             onTrain={(rule) => begin(level, questionsMatching(level, (t) => ruleOfCalc(t) === rule, DUEL_SIZE).map((q) => ({ ...q, count: 1 })), rule)}
+            onTable={(n) => begin(level, tableQuestions(n, 12).map((q) => ({ ...q, count: 1 })))}
             onHome={onHome}
           />
         )}

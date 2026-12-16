@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.82',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Course à l’encre : réviser une table, du temps pour les gros calculs',
+    changes: [
+      { kind: 'new', text: 'Nouveau bouton « Réviser une table » : on choisit la table de 2 à 9 et on s’entraîne sur 12 calculs, dans les deux sens, sans pression et sans toucher au record.' },
+      { kind: 'better', text: 'L’étiquette tombe un peu plus lentement quand le calcul est lourd (plus de chiffres, décimaux, fractions). Les faits de table gardent le même rythme.' },
+    ],
+  },
+  {
     version: '1.81',
     date: '16 décembre 2026',
     iso: '2026-12-16',

@@ -15,6 +15,8 @@ import { fmt, levelLabel } from './helpers';
 import { SettingsRow } from '../../components/MenuParts';
 import { Board, LocalTable } from './Tables';
 
+const TABLES = [2, 3, 4, 5, 6, 7, 8, 9] as const;
+
 // ───────────────────────── Menu ─────────────────────────
 
 export interface MenuProps {
@@ -29,17 +31,19 @@ export interface MenuProps {
   onChange: (p: Partial<Settings>) => void;
   onStart: (l: Level) => void;
   onTrain: (rule: RuleId) => void;
+  /** entraînement sur une seule table (2 à 9) */
+  onTable: (n: number) => void;
   onHome: () => void;
 }
 
-export function MenuScreen({ view, setView, level, diff, setDiff, settings, account, onChange, onStart, onTrain, onHome }: MenuProps) {
+export function MenuScreen({ view, setView, level, diff, setDiff, settings, account, onChange, onStart, onTrain, onTable, onHome }: MenuProps) {
   const [scores, setScores] = useState<CourseScore[]>(() => loadCourseScores(boardKey(level, diff)));
   useEffect(() => {
     setScores(loadCourseScores(boardKey(level, diff)));
   }, [level, diff, view]);
 
   if (view !== 'main') {
-    const titles = { howto: 'Comment jouer', scores: 'Scores', progress: 'Mes progrès', settings: 'Réglages' } as const;
+    const titles = { howto: 'Comment jouer', scores: 'Scores', progress: 'Mes progrès', settings: 'Réglages', tables: 'Réviser une table' } as const;
     let body: ReactNode = null;
     if (view === 'howto') {
       body = (
@@ -81,6 +85,21 @@ export function MenuScreen({ view, setView, level, diff, setDiff, settings, acco
           )}
         </>
       );
+    } else if (view === 'tables') {
+      body = (
+        <>
+          <p className="at-aide gm-aide">Choisis une table : 12 calculs, dans les deux sens, sans pression. Ça ne change pas ton record.</p>
+          <div className="gm-tables" role="group" aria-label="Tables de multiplication">
+            {TABLES.map((n) => (
+              <button key={n} type="button" className="at-btn at-btn--secondaire gm-table" onClick={() => onTable(n)}>
+                <span aria-hidden="true">× </span>
+                {n}
+                <span className="sr-only"> : table de {n}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      );
     } else if (view === 'progress') {
       body = <GameProgress game="math" onTrain={onTrain} />;
     } else {
@@ -103,6 +122,13 @@ export function MenuScreen({ view, setView, level, diff, setDiff, settings, acco
       phrase="Choisis la bonne réponse avant qu’elle ne tombe."
       onHome={onHome}
       diff={{ options: COURSE_DIFFS, value: diff, hint: COURSE_DIFFS.find((d) => d.id === diff)?.hint, onChange: setDiff }}
+      extra={
+        level !== 'cp' && (
+          <button type="button" className="at-btn at-btn--discret gm-reviser" onClick={() => setView('tables')}>
+            Réviser une table
+          </button>
+        )
+      }
       onPlay={() => onStart(level)}
       record={best ? `Record\u00a0: ${fmt(best)}` : undefined}
       player={account ? `${account.student.name} · ${account.class.name}` : undefined}

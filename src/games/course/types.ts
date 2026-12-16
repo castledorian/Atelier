@@ -3,7 +3,7 @@ import type { RuleId } from '../../game/encre/rules';
 import type { RuleStatus } from '../../game/encre/tracker';
 
 export type Phase = 'menu' | 'play' | 'pause' | 'over';
-export type MenuView = 'main' | 'howto' | 'scores' | 'progress' | 'settings';
+export type MenuView = 'main' | 'howto' | 'scores' | 'progress' | 'settings' | 'tables';
 export type Cloud = 'off' | 'sending' | 'sent' | 'queued';
 
 export interface Run {

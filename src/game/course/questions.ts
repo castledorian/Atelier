@@ -832,12 +832,49 @@ export const isCourseDiff = (v: unknown): v is CourseDiff => v === 'apprenti' ||
 export type BoardKey = Level | `${Level}-apprenti` | `${Level}-expert`;
 export const boardKey = (level: Level, diff: CourseDiff): BoardKey => (diff === 'standard' ? level : `${level}-${diff}`);
 
-/** Secondes que met l'étiquette à tomber si l'élève ne valide pas : un peu moins à chaque calcul. */
-export function travelTime(level: Level, n: number, diff: CourseDiff = 'standard'): number {
+/**
+ * Charge de calcul d'une question, de 1 (un fait connu : 7 × 8) à 1,25 : plus de chiffres à manier, un décimal ou une fraction.
+ * Sert à laisser un peu plus de temps aux calculs lourds ; ne raccourcit jamais rien.
+ */
+export function calcWork(text: string): number {
+  const left = text.split('=')[0];
+  const digits = (left.match(/\d/g) ?? []).length;
+  let w = 1 + Math.max(0, digits - 2) * 0.05;
+  if (/\d[,.]\d|\d\/\d/.test(left)) w += 0.1;
+  return Math.min(1.25, w);
+}
+
+/** « 7 × 8 = ? », « 8 × 7 = ? », « 7 × ? = 56 » ou « 56 ÷ 7 = ? » : un fait de la table de n (facteurs jusqu'à 10). */
+export function isTableFact(text: string, n: number): boolean {
+  let m = /^(\d+) × (\d+) = \?$/.exec(text);
+  if (m) return (+m[1] === n && +m[2] <= 10) || (+m[2] === n && +m[1] <= 10);
+  m = /^(\d+) × \? = (\d+)$/.exec(text);
+  if (m) return +m[1] === n && +m[2] <= n * 10;
+  m = /^(\d+) ÷ (\d+) = \?$/.exec(text);
+  return !!m && +m[2] === n && +m[1] <= n * 10;
+}
+
+/** Entraînement sur une seule table (de 2 à 9) : ses faits dans les deux sens, sans doublon, dans le désordre. */
+export function tableQuestions(n: number, count: number, r: Rng = Math.random): Question[] {
+  const gens = [mulT([n]), mulT([n]), mulMiss([n]), divT([n])];
+  const out: Question[] = [];
+  const seen = new Set<string>();
+  for (let tries = 0; out.length < count && tries < 400; tries++) {
+    const cand = gens[Math.floor(r() * gens.length)](r);
+    if (!seen.has(cand.text)) {
+      seen.add(cand.text);
+      out.push(cand);
+    }
+  }
+  return out;
+}
+
+/** Secondes que met l'étiquette à tomber si l'élève ne valide pas : un peu moins à chaque calcul, un peu plus si le calcul est lourd. */
+export function travelTime(level: Level, n: number, diff: CourseDiff = 'standard', text?: string): number {
   // départ et plancher (en secondes) selon la classe : plus de temps pour les plus jeunes
   // CM1 assoupli le 9 décembre 2026 (10 s → 10,8 s au départ, 6,5 s → 7 s au plancher) : parties réelles d'une classe de CM1 à 64,7 % de réussite pour 85 % visés
   const [start, floor] = { cp: [14, 10], ce1: [12, 8.5], ce2: [11, 7.5], cm1: [10.8, 7], cm2: [10, 5.5] }[level];
-  return Math.max(floor, start - 0.08 * n) * COURSE_TUNING[diff].time;
+  return Math.max(floor, start - 0.08 * n) * COURSE_TUNING[diff].time * (text ? calcWork(text) : 1);
 }
 
 export const LEVELS: Array<{ id: Level; label: string; hint: string }> = [

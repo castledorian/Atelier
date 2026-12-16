@@ -353,7 +353,7 @@ export class CourseGame extends CourseRender {
     this.recent.push(q.text);
     if (this.recent.length > 4) this.recent.shift();
     const { choices, correct } = makeChoices(q);
-    const T = this.mode === 'demo' ? 5 : this.drillQueue ? 11 : travelTime(this.level, this.asked, this.diff);
+    const T = this.mode === 'demo' ? 5 : this.drillQueue ? 11 : travelTime(this.level, this.asked, this.diff, q.text);
     const y = this.topY + this.gh / 2;
     this.gate = { q, choices, correct, y, speed: (this.resolveY - y) / T, t0: this.t, T, state: 0, picked: -1, age: 0, retry, bonus: 0 };
     this.demoWait = rand(1.4, 2.6);

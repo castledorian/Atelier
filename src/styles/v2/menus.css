@@ -301,3 +301,26 @@
     height: 18px;
   }
 }
+
+/* Réviser une table (Course à l'encre) */
+.gm-reviser {
+  min-height: 44px;
+  justify-self: center;
+}
+.gm-tables {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--esp-2);
+  margin-top: var(--esp-3);
+}
+.gm-table {
+  min-height: 56px;
+  font-size: 22px;
+  font-weight: 700;
+  justify-content: center;
+}
+@media (max-width: 380px) {
+  .gm-tables {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
