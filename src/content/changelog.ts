@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.72',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Réglages de lecture à l’accueil',
+    changes: [
+      { kind: 'new', text: 'Accueil : l’entrée « Réglages » ouvre aussi la lecture confortable et la taille du texte des jeux, sur ordinateur comme sur téléphone. Ces choix restent sur l’appareil et s’appliquent tout de suite.' },
+    ],
+  },
+  {
     version: '1.71',
     date: '16 décembre 2026',
     iso: '2026-12-16',

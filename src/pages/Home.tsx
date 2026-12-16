@@ -4,7 +4,7 @@ import { defaultLook } from '../game/goutte/rules';
 import { CarteJeu, GoutteInvite, GrotteCarte, Reprise } from '../components/HomeParts';
 import InkField from '../components/InkField';
 import SideNav, { ICONS } from '../components/SideNav';
-import SoundPanel, { MuteButton, useSoundOn, useSoundPrefs } from '../components/SoundPanel';
+import SoundPanel, { MuteButton, applyReading, useSoundOn, useSoundPrefs } from '../components/SoundPanel';
 import type { NavItem } from '../components/SideNav';
 import type { Card } from '../components/HomeParts';
 import { pickResume } from '../game/resume';
@@ -26,7 +26,7 @@ import { loadCourseStamps } from '../game/course/scores';
 import { isAvailable, loadClassGrade, loadClassGrades, loadGrade, loadPracticeGrade, saveClassGrade, saveGrade, savePracticeGrade } from '../game/grade';
 import GradePicker from '../components/GradePicker';
 import type { Grade } from '../game/grade';
-import { loadTypingStamps } from '../game/storage';
+import { loadSettings, loadTypingStamps } from '../game/storage';
 import { Ambiance } from '../game/ambiance';
 import { CAVE_ON, loadBoss, phaseOf } from '../game/boss/state';
 import { formAt, formName, sceneStageOf } from '../game/boss/forms';
@@ -74,6 +74,8 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
   const [soundOpen, setSoundOpen] = useState(false);
   const soundOn = useSoundOn();
   const musicOn = useSoundPrefs().music;
+  // lecture confortable et taille du texte choisies sur cet appareil : appliquées aussi à l'accueil
+  useEffect(() => applyReading(loadSettings()), []);
   /** ambiance musicale de l'accueil : sans bouton, seulement sur cette page (jamais pendant un jeu) */
   useEffect(() => {
     if (preview || soundOpen) return; // les fenêtres d'extrait et de réglages ont leurs propres sons : on laisse la place
@@ -162,7 +164,7 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
     ...(teacher ? [{ id: 'ecole', label: 'Mon espace école', icon: ICONS.ecole, onClick: onDashboard, phone: true }] : []),
     ...(teacher && onAdmin ? [{ id: 'admin', label: 'Administration', court: 'Admin', icon: ICONS.admin, onClick: onAdmin, phone: true }] : []),
     ...(!connected && online ? [{ id: 'code', label: 'J’ai un code', icon: ICONS.code, onClick: () => onLogin('student'), phone: true }] : []),
-    { id: 'son', label: 'Réglages du son', court: 'Son', icon: ICONS.son, onClick: () => setSoundOpen(true), phone: true },
+    { id: 'son', label: 'Réglages', icon: ICONS.reglages, onClick: () => setSoundOpen(true), phone: true },
     { id: 'aide', label: 'Aide et contact', icon: ICONS.aide, onClick: () => onInfo('contact'), phone: !(teacher && onAdmin) },
   ];
   return (
@@ -308,7 +310,7 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
           <SiteFooter onNav={onInfo} />
         </main>
       </div>
-      {soundOpen && <SoundPanel onClose={() => setSoundOpen(false)} />}
+      {soundOpen && <SoundPanel reading onClose={() => setSoundOpen(false)} />}
       {preview && (
         <PreviewWindow
           game={preview}

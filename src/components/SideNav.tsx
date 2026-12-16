@@ -34,12 +34,6 @@ export const ICONS = {
       <path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6" />
     </Ico>
   ),
-  jeux: (
-    <Ico>
-      <rect x="2.5" y="7" width="19" height="11" rx="5" />
-      <path d="M7 10.5v4M5 12.5h4M15.5 11.5h.01M18 13.5h.01" />
-    </Ico>
-  ),
   seances: (
     <Ico>
       <rect x="5" y="4" width="14" height="17" rx="2" />

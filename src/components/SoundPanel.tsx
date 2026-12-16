@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Dialog } from './Dialog';
 import { ICONS } from './SideNav';
 import { Sfx } from '../game/audio';
-import { loadSettings } from '../game/storage';
+import { loadSettings, saveSettings } from '../game/storage';
+import type { Settings, TextSize } from '../game/storage';
 import { loadSoundPrefs, onSoundPrefs, saveSoundPrefs } from '../game/sound/prefs';
 import type { SoundPrefs } from '../game/sound/prefs';
 import { playUi, previewTransition, setSoundOn } from '../game/sound/ui';
@@ -50,7 +51,56 @@ function Volume({ id, label, hint, value, disabled, onChange, onListen }: { id: 
   );
 }
 
-export default function SoundPanel({ onClose }: { onClose: () => void }) {
+const TAILLES: Array<{ id: TextSize; label: string }> = [
+  { id: 'normal', label: 'Normal' },
+  { id: 'large', label: 'Grand' },
+  { id: 'xlarge', label: 'Très grand' },
+];
+
+/** Applique tout de suite les réglages de lecture à la page (les jeux les relisent à leur ouverture). */
+export function applyReading(s: Pick<Settings, 'comfort' | 'textSize'>) {
+  document.documentElement.dataset.comfort = s.comfort ? 'on' : 'off';
+  document.documentElement.dataset.text = s.textSize;
+}
+
+/** Lecture confortable et taille du texte : mêmes réglages que dans les menus de jeu, gardés sur l'appareil. */
+function Reading() {
+  const [s, setS] = useState<Settings>(() => loadSettings());
+  const change = (p: Partial<Settings>) => {
+    const next = { ...s, ...p };
+    saveSettings(next);
+    applyReading(next);
+    setS(next);
+  };
+  return (
+    <>
+      <button type="button" role="switch" aria-checked={s.comfort} className="sn-general" onClick={() => change({ comfort: !s.comfort })}>
+        <span className="sn-general__ico" aria-hidden="true">
+          <strong>Aa</strong>
+        </span>
+        <span>
+          <strong>Lecture confortable</strong>
+          <small>Lettres plus espacées et lignes plus aérées.</small>
+        </span>
+      </button>
+      <div className="sn-taille" role="group" aria-label="Taille du texte dans les jeux">
+        <span className="sn-nom">
+          Taille du texte
+          <small>Dans les jeux</small>
+        </span>
+        <div className="sn-taille__choix">
+          {TAILLES.map((t) => (
+            <button key={t.id} type="button" className="at-btn at-btn--secondaire" aria-pressed={s.textSize === t.id} onClick={() => change({ textSize: t.id })}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function SoundPanel({ onClose, reading = false }: { onClose: () => void; reading?: boolean }) {
   const on = useSoundOn();
   const prefs = useSoundPrefs();
   const game = useMemo(() => new Sfx('game'), []);
@@ -67,8 +117,9 @@ export default function SoundPanel({ onClose }: { onClose: () => void }) {
     <div className="sn-fond">
       <Dialog className="sn at-feuille" labelledBy="sn-titre" onEscape={onClose}>
         <h2 className="sn-titre" id="sn-titre">
-          Réglages du son
+          {reading ? 'Réglages' : 'Réglages du son'}
         </h2>
+        {reading && <Reading />}
         <button type="button" role="switch" aria-checked={on} className="sn-general" onClick={() => setSoundOn(!on)}>
           <span className="sn-general__ico" aria-hidden="true">
             {on ? ICONS.son : ICONS.muet}

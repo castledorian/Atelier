@@ -101,6 +101,10 @@
 .sn-ecoute { grid-column: 2; grid-row: 2; min-height: 40px; padding-inline: var(--esp-4); }
 .sn-pied { display: flex; flex-wrap: wrap; gap: var(--esp-3); justify-content: space-between; }
 .sn-note { margin: 0; color: var(--encre-douce); font-size: .88rem; }
+.sn-taille { display: grid; gap: var(--esp-2); }
+.sn-taille__choix { display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.sn-taille__choix .at-btn { flex: 1 1 0; min-height: 48px; padding-inline: var(--esp-2); }
+.sn-taille__choix .at-btn[aria-pressed="true"] { background: var(--marine); color: var(--ivoire); border-color: var(--marine); }
 .sn button:focus-visible, .sn input:focus-visible, .ac-muet:focus-visible { outline: 3px solid var(--dore); outline-offset: 2px; }
 .ac-muet { appearance: none; display: inline-flex; align-items: center; gap: var(--esp-2); min-height: 44px; padding: 0 var(--esp-4); font: inherit; font-weight: 700; cursor: pointer;
   color: var(--marine); background: transparent; border: 2px solid var(--marine); border-radius: 999px; }
