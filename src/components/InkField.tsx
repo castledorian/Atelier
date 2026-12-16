@@ -137,24 +137,6 @@ export default function InkField() {
           <path d="M0 21.5h520" stroke="#4668be" strokeOpacity=".22" strokeWidth="1" />
         </pattern>
       </defs>
-      <g data-depth="3">
-        {/* pile de livres, derrière la feuille */}
-        <g transform="translate(384 250)">
-          <rect x="0" y="52" width="128" height="22" rx="4" fill="#1f3a68" stroke="var(--marine)" strokeWidth="2.5" />
-          <rect x="10" y="30" width="112" height="22" rx="4" fill="#2c5aa0" stroke="var(--marine)" strokeWidth="2.5" />
-          <rect x="4" y="8" width="104" height="22" rx="4" fill="var(--dore)" stroke="var(--marine)" strokeWidth="2.5" />
-          <path d="M16 63h24M26 41h30M18 19h22" stroke="#f7f3ec" strokeWidth="3" strokeLinecap="round" opacity=".75" />
-        </g>
-        {/* pot à crayons */}
-        <g transform="translate(398 36)">
-          <path d="M24 8l5 70M40 0l1 78M58 10l-6 68" stroke="var(--marine)" strokeWidth="9" strokeLinecap="round" />
-          <path d="M24 8l5 70" stroke="#e0a526" strokeWidth="5" strokeLinecap="round" />
-          <path d="M40 0l1 78" stroke="#c4452d" strokeWidth="5" strokeLinecap="round" />
-          <path d="M58 10l-6 68" stroke="#4f9bb0" strokeWidth="5" strokeLinecap="round" />
-          <path d="M14 66h56l-6 58a6 6 0 0 1-6 5H26a6 6 0 0 1-6-5Z" fill="var(--papier-clair)" stroke="var(--marine)" strokeWidth="2.5" strokeLinejoin="round" />
-          <path d="M18 88h50" stroke="var(--dore)" strokeWidth="5" />
-        </g>
-      </g>
       <g data-depth="6">
         <g transform="rotate(-5 260 190)">
           <rect x="96" y="40" width="330" height="300" rx="5" fill="rgba(20,43,80,.14)" transform="translate(8 12)" />

@@ -1005,33 +1005,6 @@ button.ac-goutte .at-goutte__nom {
 }
 
 /* la vague de papier au bas de l'image remonte sur l'illustration */
-.ac-jeu__visuel {
-  margin-bottom: -2px;
-}
-.ac-jeu__corps {
-  padding-top: var(--esp-2);
-}
-.ga__scene {
-  transform-box: fill-box;
-  transform-origin: 50% 60%;
-  transition: transform var(--duree-moyenne);
-}
-.ac-jeu__bouton:hover .ga__scene {
-  transform: scale(1.045) rotate(-0.6deg);
-}
-.ga__etincelle {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ga-scintille 3.6s ease-in-out infinite;
-}
-.ac-jeu:nth-child(2n) .ga__etincelle {
-  animation-delay: 1.1s;
-}
-@keyframes ga-scintille {
-  0%, 100% { opacity: 0.55; transform: scale(0.85) rotate(0deg); }
-  50% { opacity: 1; transform: scale(1.1) rotate(12deg); }
-}
-
 /* les cartes se posent l'une après l'autre */
 .ac-jeux > .ac-jeu,
 .ac-apercu > .ac-jeu {
@@ -1044,64 +1017,10 @@ button.ac-goutte .at-goutte__nom {
 .ac-jeux > .ac-jeu:nth-child(6), .ac-apercu > .ac-jeu:nth-child(6) { animation-delay: 350ms; }
 .ac-jeux > .ac-jeu:nth-child(n + 7), .ac-apercu > .ac-jeu:nth-child(n + 7) { animation-delay: 420ms; }
 @keyframes ac-pose {
-  from { opacity: 0; transform: translateY(14px) rotate(-0.8deg); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
 
-/* la scène du haut : bureau d'écolier, avec la goutte qui veille */
-.ac-hero__scene {
-  position: relative;
-  min-width: 0;
-}
-.ac-hero__goutte {
-  position: absolute;
-  left: -2%;
-  bottom: -6%;
-  width: 132px;
-  pointer-events: none;
-  filter: drop-shadow(0 8px 10px rgba(20, 43, 80, 0.18));
-}
-.ac-hero__goutte .gt {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* la devise, sur une vague d'encre */
-.ac-devise {
-  position: relative;
-  margin: calc(var(--esp-7) + 20px) 0 var(--esp-5);
-  padding: var(--esp-5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--esp-3) var(--esp-4);
-  background: var(--marine);
-  color: var(--ivoire);
-  border-radius: 0 0 28px 28px;
-  font: 700 clamp(16px, 2vw, 20px) / 1.2 var(--font-texte);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.ac-devise::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  height: 26px;
-  margin-bottom: -1px;
-  background: var(--marine);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 26' preserveAspectRatio='none'%3E%3Cpath d='M0 26V14C40 4 70 20 120 12S200 0 260 10 340 22 400 12 500 2 560 12L600 8V26Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 26' preserveAspectRatio='none'%3E%3Cpath d='M0 26V14C40 4 70 20 120 12S200 0 260 10 340 22 400 12 500 2 560 12L600 8V26Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-}
-.ac-devise i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--dore);
-}
 .ac-jeu__niveaux {
   margin-top: auto;
   padding-top: var(--esp-2);
@@ -1115,17 +1034,6 @@ button.ac-goutte .at-goutte__nom {
   box-shadow: var(--ombre-cahier);
   grid-template-columns: 112px minmax(0, 1fr);
 }
-@media (max-width: 559px) {
-  .ac-hero__goutte {
-    width: 96px;
-    left: 2%;
-  }
-  .ac-devise {
-    letter-spacing: 0.08em;
-    padding-top: 40px;
-  }
-}
-
 @media (max-width: 359px) {
   .ac-jeux,
   .ac-apercu {

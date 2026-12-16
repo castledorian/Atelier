@@ -262,12 +262,7 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
                 </button>
               )}
             </div>
-            <div className="ac-hero__scene">
-              <InkField />
-              <span className="ac-hero__goutte" aria-hidden="true">
-                <GoutteArt look={defaultLook()} stage={3} mood="happy" size={132} />
-              </span>
-            </div>
+            <InkField />
           </section>
 
           {phone && (showGoutte || showInvite) && (
@@ -342,13 +337,6 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
               )}
             </section>
           )}
-          <p className="ac-devise" aria-hidden="true">
-            <span>Apprendre</span>
-            <i />
-            <span>Jouer</span>
-            <i />
-            <span>Progresser</span>
-          </p>
           <SiteFooter onNav={onInfo} />
         </main>
       </div>

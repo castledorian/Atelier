@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.92',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Un accueil plus net',
+    changes: [
+      { kind: 'better', text: "Les huit illustrations des jeux sont redessinées : un objet centré, un trait unique, des aplats propres sur un fond clair. Plus de taches ni de décor autour." },
+      { kind: 'better', text: "L'accueil est épuré : la bande « Apprendre, jouer, progresser », le pot à crayons, les livres, la goutte en plus dans le haut de page et les étincelles sont retirés." },
+    ],
+  },
+  {
     version: '1.91',
     date: '16 décembre 2026',
     iso: '2026-12-16',
