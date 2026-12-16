@@ -48,7 +48,7 @@ export function Frame({
     );
   }
   return (
-    <div className="desk" data-theme={look} data-look={tool ? 'outil' : undefined} data-jeu={jeu}>
+    <div className="desk" data-theme={look} data-look={tool ? 'outil' : undefined} data-jeu={jeu} data-plein={jeu ? undefined : ''}>
       <main className={`sheet${wide ? ' sheet-wide' : ''}${dark ? ' sheet-cave' : ''}`}>
         <div className="page">
           <div className={`page-in${wide ? ' page-wide' : ''}${fill ? ' page-fill' : ''}`}>{children}</div>

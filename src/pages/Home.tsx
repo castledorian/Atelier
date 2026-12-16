@@ -4,7 +4,8 @@ import { defaultLook } from '../game/goutte/rules';
 import { CarteJeu, GoutteInvite, GrotteCarte, Reprise } from '../components/HomeParts';
 import InkField from '../components/InkField';
 import { GameArt } from '../components/GameArt';
-import SideNav, { ICONS } from '../components/SideNav';
+import SideNav from '../components/SideNav';
+import { navItems } from '../components/AppLayout';
 import SoundPanel, { MuteButton, applyReading, useSoundOn, useSoundPrefs } from '../components/SoundPanel';
 import type { NavItem } from '../components/SideNav';
 import type { Card } from '../components/HomeParts';
@@ -171,24 +172,19 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
       {showInvite && <GoutteInvite art={<GoutteArt look={defaultLook()} stage={2} mood="sleep" size={120} />} onCode={() => onLogin('student')} />}
     </>
   );
-  const connected = !!student || !!teacher;
   const toGames = () => {
     const el = document.getElementById('ac-jeux');
     const calm = !motionReduced();
     el?.scrollIntoView({ behavior: calm ? 'smooth' : 'auto', block: 'start' });
   };
   const toTop = () => window.scrollTo({ top: 0, behavior: motionReduced() ? 'auto' : 'smooth' });
-  const nav: NavItem[] = [
-    { id: 'accueil', label: 'Accueil', icon: ICONS.accueil, onClick: toTop, current: true, phone: true },
-    ...(student ? [{ id: 'seances', label: 'Mes séances', icon: ICONS.seances, onClick: onSessions, badge: todo, phone: true }] : []),
-    ...(showGoutte ? [{ id: 'goutte', label: 'Ma goutte', icon: ICONS.goutte, onClick: onGoutte, phone: true }] : []),
-    ...(showCave ? [{ id: 'grotte', label: 'La grotte', icon: ICONS.grotte, onClick: onCave, phone: !showGoutte && !(teacher && onAdmin) }] : []),
-    ...(teacher ? [{ id: 'ecole', label: 'Mon espace école', icon: ICONS.ecole, onClick: onDashboard, phone: true }] : []),
-    ...(teacher && onAdmin ? [{ id: 'admin', label: 'Administration', court: 'Admin', icon: ICONS.admin, onClick: onAdmin, phone: true }] : []),
-    ...(!connected && online ? [{ id: 'code', label: 'J’ai un code', icon: ICONS.code, onClick: () => onLogin('student'), phone: true }] : []),
-    { id: 'son', label: 'Réglages', icon: ICONS.reglages, onClick: () => setSoundOpen(true), phone: true },
-    { id: 'aide', label: 'Aide et contact', icon: ICONS.aide, onClick: () => onInfo('contact'), phone: !(teacher && onAdmin) },
-  ];
+  const nav: NavItem[] = navItems(
+    { student: !!student, teacher: !!teacher, online, goutteOn: GOUTTE_ON, caveOn: CAVE_ON },
+    { home: toTop, sessions: onSessions, goutte: onGoutte, cave: onCave, dashboard: onDashboard, admin: onAdmin, login: () => onLogin('student'), info: onInfo },
+    'accueil',
+    () => setSoundOpen(true),
+    todo,
+  );
   return (
     <div className="ac-app" data-ds="eleve" data-theme="pro">
       <SideNav items={nav} logo={logo} />

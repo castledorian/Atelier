@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useRovingArrows } from './components/roving';
 import { isFramed } from './server/framed';
 import FramedNotice from './pages/FramedNotice';
@@ -21,6 +22,8 @@ import { GOUTTE_ON, setGoutteOwner } from './game/goutte/store';
 import { CAVE_ON } from './game/boss/state';
 import Dashboard from './pages/Dashboard';
 import Home from './pages/Home';
+import AppLayout from './components/AppLayout';
+import type { NavId } from './components/AppLayout';
 import Login from './pages/Login';
 import Sessions from './pages/Sessions';
 import { About, Accessibility, Contact, Credits, News, isInfoView } from './pages/Info';
@@ -178,21 +181,45 @@ function Pages() {
     setView('login');
   }, []);
 
-  if (view === 'privacy') return <Privacy onBack={home} onNav={setView} />;
+  /** Menu commun des pages hors jeu (barre latérale marine, comme l'accueil). */
+  const inLayout = (current: NavId | null, page: ReactNode) => (
+    <AppLayout
+      current={current}
+      who={{ student: student !== null, teacher: teacher !== null, online: serverEnabled(), goutteOn: GOUTTE_ON, caveOn: CAVE_ON }}
+      go={{
+        home,
+        sessions: toSessions,
+        goutte: () => GOUTTE_ON && student && setView('goutte'),
+        cave: () => CAVE_ON && (student || teacher) && setView('cave'),
+        dashboard: () => setView('dashboard'),
+        admin: admin ? () => setView('admin') : undefined,
+        login: () => {
+          setTab('student');
+          setView('login');
+        },
+        info: setView,
+      }}
+    >
+      {page}
+    </AppLayout>
+  );
+
+  if (view === 'privacy') return inLayout(null, <Privacy onBack={home} onNav={setView} />);
   if (isInfoView(view)) {
     const page = { onBack: home, onNav: setView };
-    if (view === 'news') return <News {...page} />;
-    if (view === 'about') return <About {...page} />;
-    if (view === 'a11y') return <Accessibility {...page} />;
-    if (view === 'credits') return <Credits {...page} />;
-    if (view === 'contact') return <Contact {...page} />;
+    if (view === 'news') return inLayout(null, <News {...page} />);
+    if (view === 'about') return inLayout(null, <About {...page} />);
+    if (view === 'a11y') return inLayout(null, <Accessibility {...page} />);
+    if (view === 'credits') return inLayout(null, <Credits {...page} />);
+    if (view === 'contact') return inLayout('aide', <Contact {...page} />);
   }
 
   // les espaces connectés ne s'ouvrent pas dans une page intégrée (voir server/framed.ts)
   if ((view === 'login' || view === 'dashboard' || view === 'admin') && isFramed()) return <FramedNotice onBack={home} />;
 
   if (view === 'login') {
-    return (
+    return inLayout('code',
+      (
       <Login
         onPrivacy={() => setView('privacy')}
         initialTab={tab}
@@ -215,11 +242,13 @@ function Pages() {
           setView('dashboard');
         }}
       />
+      ),
     );
   }
 
   if (view === 'dashboard' && teacher) {
-    return (
+    return inLayout('ecole',
+      (
       <Dashboard
         email={teacher.email}
         onHome={home}
@@ -230,18 +259,20 @@ function Pages() {
           setView('home');
         }}
       />
+      ),
     );
   }
 
   if (view === 'admin' && teacher && admin) {
-    return <Admin email={teacher.email} onHome={home} onSignOut={teacherLost} />;
+    return inLayout('admin', <Admin email={teacher.email} onHome={home} onSignOut={teacherLost} />);
   }
 
-  if (view === 'goutte' && GOUTTE_ON && student && !teacher) return <MaGoutte token={student?.token ?? null} onBack={home} />;
-  if (view === 'cave' && CAVE_ON && (student || teacher)) return <Cave onBack={home} studentName={student?.student.name ?? null} isTeacher={teacher !== null} token={student?.token ?? null} />;
+  if (view === 'goutte' && GOUTTE_ON && student && !teacher) return inLayout('goutte', <MaGoutte token={student?.token ?? null} onBack={home} />);
+  if (view === 'cave' && CAVE_ON && (student || teacher)) return inLayout('grotte', <Cave onBack={home} studentName={student?.student.name ?? null} isTeacher={teacher !== null} token={student?.token ?? null} />);
 
   if (view === 'sessions' && student) {
-    return (
+    return inLayout('seances',
+      (
       <Sessions
         account={student}
         onBack={home}
@@ -251,6 +282,7 @@ function Pages() {
           setView(s.game);
         }}
       />
+      ),
     );
   }
 

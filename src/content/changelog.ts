@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.95',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'Toutes les pages sur tout l\'écran',
+    changes: [
+      { kind: 'better', text: "L'espace école, l'administration, la fiche élève, les séances, la grotte, Ma goutte, la connexion et les pages d'information occupent maintenant tout l'écran sur ordinateur, au lieu d'une feuille étroite sur un fond bleu." },
+      { kind: 'better', text: "Le menu marine de l'accueil est présent sur toutes ces pages (barre du bas sur téléphone et tablette étroite) : on change de page sans se perdre, et la page en cours est repérée." },
+      { kind: 'better', text: "Sur grand écran et tableau interactif, le texte et les tableaux sont agrandis pour se lire de loin. Les cartes d'indicateurs de l'administration remplissent toujours la ligne." },
+    ],
+  },
+  {
     version: '1.94',
     date: '17 décembre 2026',
     iso: '2026-12-17',

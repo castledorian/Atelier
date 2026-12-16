@@ -35,6 +35,7 @@
 @import "./styles/v2/menus.css" layer(composants); /* Menu de lancement commun aux huit jeux (phase C) */
 @import "./styles/v2/habillage.css" layer(composants); /* Composants hérités habillés en v2 (boutons, titres, cartes, pages pro) */
 @import "./styles/v2/partie.css" layer(composants); /* Pendant la partie : pause, fin de partie, bouton pause (phase D) */
+@import "./styles/v2/pages-pleines.css" layer(pages); /* Pages hors jeu à pleine largeur */
 @import "./styles/v2/accueil.css" layer(pages); /* Accueil élève (phase B) */
 
 
