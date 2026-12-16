@@ -14,10 +14,12 @@ import type { SceneId } from '../game/carte/geo';
 import { KIND_LABEL, SCENE_INFO, scenesFor } from '../game/carte/places';
 import { C_DIFFS, cBoard } from '../game/carte/rules';
 import type { CarteResult } from '../game/carte/rules';
+import { atlasStats, loadAtlas, noteAtlas } from '../game/carte/atlas';
 import { noteCarteReview } from '../game/carte/review';
 import { addCScore, bestC, clearCScores, loadCPrefs, loadCScores, saveCPrefs } from '../game/carte/scores';
 import type { CScore } from '../game/carte/scores';
 import { effectiveGrade, gradeLabel, levelOf } from '../game/grade';
+import type { Grade } from '../game/grade';
 import { newRunId } from '../game/history';
 import { addLog } from '../game/progress';
 import type { Diff } from '../game/scoring';
@@ -48,6 +50,35 @@ interface Run {
   id: string;
   rank: number;
   record: boolean;
+  /** lieux nouveaux dans l'atlas */
+  fresh: number;
+}
+
+/** « Mon atlas » : lieux repérés et bien connus, par carte, pour la classe de l'élève. */
+function AtlasBlock({ grade }: { grade: Grade }) {
+  const stats = atlasStats(loadAtlas(), grade);
+  return (
+    <section className="mt-3" aria-labelledby="atlas-t">
+      <h3 id="atlas-t" className="gm-legende">
+        Mon atlas
+      </h3>
+      <ul className="mt-1 grid gap-2">
+        {stats.map((s) => (
+          <li key={s.scene}>
+            <p className="text-[15px] leading-snug">
+              <strong>{SCENE_INFO[s.scene].label}</strong>&nbsp;: {s.seen} lieu{s.seen > 1 ? 'x' : ''} repéré{s.seen > 1 ? 's' : ''} sur {s.total}
+              {s.known > 0 ? `, dont ${s.known} bien connu${s.known > 1 ? 's' : ''}` : ''}
+            </p>
+            <div className="atlas-bar" role="img" aria-label={`${s.seen} sur ${s.total}`}>
+              <span className="atlas-bar__seen" style={{ width: `${s.total ? (100 * s.seen) / s.total : 0}%` }} />
+              <span className="atlas-bar__known" style={{ width: `${s.total ? (100 * s.known) / s.total : 0}%` }} />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="at-aide gm-aide">Un lieu est repéré dès que tu le trouves, et bien connu après trois parties. Rien ne se perd.</p>
+    </section>
+  );
 }
 
 const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -131,6 +162,7 @@ export default function Carte({ account, onHome }: Props) {
     const record = r.score > 0 && (before.length === 0 || r.score > before[0].score);
     const rank = r.score > 0 ? addCScore(board, { id, name, score: r.score, waves: r.waves, date: Date.now() }).rank : -1;
     noteCarteReview(r.missedIds, r.foundIds);
+    const fresh = noteAtlas(r.foundIds);
     if (r.correct + r.wrong > 0) {
       addLog('carte', { t: Date.now(), ok: r.correct, err: r.wrong, score: r.score, board });
       feedBoss(r.correct, r.wrong);
@@ -138,7 +170,7 @@ export default function Carte({ account, onHome }: Props) {
     }
     live.current.overAt = performance.now();
     setTab('bilan');
-    setRun({ r, id, rank, record });
+    setRun({ r, id, rank, record, fresh });
     setPhase('over');
   };
 
@@ -356,7 +388,10 @@ export default function Carte({ account, onHome }: Props) {
           </ConfirmButton>
         </>
       ) : view === 'progress' ? (
-        <GameProgress game="carte" />
+        <>
+          <GameProgress game="carte" />
+          <AtlasBlock grade={grade} />
+        </>
       ) : (
         <SettingsRow settings={settings} onChange={change} shake askName={!account} />
       );
@@ -452,6 +487,11 @@ export default function Carte({ account, onHome }: Props) {
                     ))}
                   </ul>
                 </div>
+              )}
+              {run.fresh > 0 && (
+                <p className="mt-2 text-[15px] font-bold" aria-live="polite">
+                  Dans ton atlas : {run.fresh} lieu{run.fresh > 1 ? 'x' : ''} nouveau{run.fresh > 1 ? 'x' : ''}.
+                </p>
               )}
               <p className="mt-1 text-[14px] text-ink/75">
                 Meilleure série : {r.bestStreak} · Temps moyen : {r.avgSeconds.toFixed(1).replace('.', ',')} s

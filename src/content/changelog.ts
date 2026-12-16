@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.85',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Le cartographe : mon atlas',
+    changes: [
+      { kind: 'new', text: 'Chaque lieu trouvé entre dans « Mon atlas » : repéré dès la première fois, bien connu après trois parties. On le voit dans « Mes progrès » (par carte) et le bilan annonce les nouveaux lieux. Rien ne se perd ; gardé sur l’appareil.' },
+    ],
+  },
+  {
     version: '1.84',
     date: '16 décembre 2026',
     iso: '2026-12-16',
