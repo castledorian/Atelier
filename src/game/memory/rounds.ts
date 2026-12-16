@@ -81,7 +81,8 @@ const CASES_TOTAL = CASES_SIZE.length;
 
 /**
  * Réglage par classe : cadence plus lente, observation plus longue et grilles plus petites pour les plus jeunes.
- * Le CM1 est la référence. Valeurs de départ à ajuster d'après les parties réelles.
+ * Le CM1 est la référence (valeurs d'origine, figées par un test : ses records restent comparables) ; le CM2 a environ 10 % de
+ * taches en plus à retrouver (jusqu'à 12 en fin de cahier), des suites plus rapides et une observation plus courte. Valeurs de départ à ajuster d'après les parties réelles.
  */
 export interface MemoryTune {
   /** multiplie la durée entre deux taches de la suite */
@@ -101,7 +102,7 @@ export const MEMORY_TUNE: Record<Grade, MemoryTune> = {
   ce1: { step: 1.3, show: 1.4, size: 4, count: 0.7, cap: 6 },
   ce2: { step: 1.15, show: 1.2, size: 5, count: 0.85, cap: 8 },
   cm1: { step: 1, show: 1, size: 6, count: 1, cap: 99 },
-  cm2: { step: 0.95, show: 0.95, size: 6, count: 1, cap: 99 },
+  cm2: { step: 0.9, show: 0.85, size: 6, count: 1.1, cap: 99 },
 };
 
 /** Côté de la grille et nombre de taches à la manche n, pour une classe. */

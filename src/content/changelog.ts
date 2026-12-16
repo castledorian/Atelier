@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.80',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Mémoire d’encre : un défi propre au CM2',
+    changes: [
+      { kind: 'better', text: 'Mémoire d’encre : le CM2 a maintenant un peu plus de taches à retrouver, des suites plus rapides et une observation plus courte que le CM1. Le CM1 ne change pas, ses records restent valables.' },
+    ],
+  },
+  {
     version: '1.79',
     date: '16 décembre 2026',
     iso: '2026-12-16',

@@ -102,3 +102,18 @@ test('Mémoire d’encre : plus on est jeune, plus on a le temps (cadence et obs
   }
   assert.ok(MEMORY_DIFF.apprenti.lives > MEMORY_DIFF.standard.lives);
 });
+
+test('Mémoire d’encre : le CM2 n’est jamais plus facile que le CM1, et en diffère vraiment', () => {
+  let harder = 0;
+  for (const d of ['apprenti', 'standard', 'expert'] as const) {
+    for (let n = 0; n < 24; n++) {
+      const a = casesSpec(n, 'cm1', d);
+      const b = casesSpec(n, 'cm2', d);
+      assert.ok(b.count >= a.count && b.size >= a.size, `${d} manche ${n} : le CM2 a moins de taches que le CM1`);
+      if (b.count > a.count) harder++;
+    }
+  }
+  assert.ok(harder >= 6, 'le CM2 doit avoir plus de taches que le CM1 sur plusieurs manches');
+  assert.ok(suiteStep(8, 'cm2') < suiteStep(8, 'cm1'), 'suite plus rapide au CM2');
+  assert.ok(casesShow(8, 'cm2') <= casesShow(8, 'cm1'), 'observation pas plus longue au CM2');
+});
