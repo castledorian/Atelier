@@ -6,7 +6,9 @@
   width: 100%;
   max-width: 580px;
   max-height: calc(100dvh - 20px);
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: var(--esp-4);
@@ -21,6 +23,10 @@
 }
 .gm::before {
   display: none;
+}
+/* Sur un petit écran, le menu défile au lieu d'écraser son en-tête : aucun bloc ne rétrécit. */
+.gm > * {
+  flex-shrink: 0;
 }
 .gm-haut {
   display: flex;

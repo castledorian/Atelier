@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.73',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Menus de jeu lisibles sur petit écran',
+    changes: [
+      { kind: 'fix', text: 'Sur un petit téléphone, l’en-tête des menus de jeu n’est plus écrasé : le menu défile et tout reste lisible.' },
+    ],
+  },
+  {
     version: '1.72',
     date: '16 décembre 2026',
     iso: '2026-12-16',
