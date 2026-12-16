@@ -10,7 +10,7 @@ import type { Card } from '../components/HomeParts';
 import { pickResume } from '../game/resume';
 import type { SessionInfo } from '../server/types';
 import GoutteNook from '../components/GoutteNook';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { BetaBadge } from '../components/MenuParts';
 import { SiteFooter } from './Info';
 import type { InfoView } from './Info';
@@ -64,6 +64,20 @@ const CARDS: Card[] = [
 ];
 
 const nameOf = (g: GameId): string => CARDS.find((c) => c.id === g)?.name ?? g;
+
+/** Vrai sur un écran de téléphone : l'accueil y remonte la goutte avant la liste des jeux. */
+const PHONE_QUERY = '(max-width: 819px)';
+function usePhone(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(PHONE_QUERY);
+      m.addEventListener('change', cb);
+      return () => m.removeEventListener('change', cb);
+    },
+    () => window.matchMedia(PHONE_QUERY).matches,
+    () => false,
+  );
+}
 
 export default function Home({ student, teacher, onPlay, onSessions, onLogin, onDashboard, onAdmin, onCave, onGoutte, onInfo, onLogout, install }: HomeProps) {
   const boss = loadBoss();
@@ -146,9 +160,15 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
   const showCave = CAVE_ON && (student || teacher);
   const showGoutte = GOUTTE_ON && !!student;
   const showInvite = GOUTTE_ON && !student && !teacher && online;
-  const side = showCave || showGoutte || showInvite;
+  const phone = usePhone();
   const form = formAt().form;
   const logo = `${import.meta.env.BASE_URL}favicon.svg`;
+  const compagnon = (
+    <>
+      {showGoutte && <GoutteNook token={token} onOpen={onGoutte} />}
+      {showInvite && <GoutteInvite art={<GoutteArt look={defaultLook()} stage={0} mood="sleep" size={112} />} onCode={() => onLogin('student')} />}
+    </>
+  );
   const connected = !!student || !!teacher;
   const toGames = () => {
     const el = document.getElementById('ac-jeux');
@@ -243,6 +263,12 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
             <InkField />
           </section>
 
+          {phone && (showGoutte || showInvite) && (
+            <section className="ac-compagnons ac-compagnons--haut" aria-label="Ton compagnon">
+              {compagnon}
+            </section>
+          )}
+
           <section className="ac-section" id="ac-jeux" aria-labelledby="ac-h2">
             <div className="ac-haut">
               <h2 className="ac-sous-titre" id="ac-h2">
@@ -283,10 +309,9 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
             )}
           </section>
 
-          {side && (
+          {(showCave || (!phone && (showGoutte || showInvite))) && (
             <section className="ac-compagnons" aria-label="Ton compagnon">
-              {showGoutte && <GoutteNook token={token} onOpen={onGoutte} />}
-              {showInvite && <GoutteInvite art={<GoutteArt look={defaultLook()} stage={0} mood="sleep" size={112} />} onCode={() => onLogin('student')} />}
+              {!phone && compagnon}
               {showCave && <GrotteCarte phase={bossPhase} formName={formName(form)} size={sceneStageOf(form)} onOpen={onCave} />}
             </section>
           )}

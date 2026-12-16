@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.76',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'La goutte à portée de pouce',
+    changes: [
+      { kind: 'better', text: 'Sur téléphone, la goutte remonte sous l’en-tête de l’accueil, avant la liste des jeux, au lieu d’être tout en bas.' },
+    ],
+  },
+  {
     version: '1.75',
     date: '16 décembre 2026',
     iso: '2026-12-16',

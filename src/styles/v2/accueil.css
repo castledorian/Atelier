@@ -969,3 +969,9 @@ button.ac-goutte .at-goutte__nom {
   .ac-court { display: inline; }
   .ac-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+
+/* Téléphone : la goutte remonte sous l'en-tête, avant la liste des jeux */
+.ac-compagnons--haut {
+  margin-top: calc(-1 * var(--esp-3));
+  margin-bottom: var(--esp-5);
+}
