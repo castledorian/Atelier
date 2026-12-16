@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.79',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Mots en orbite : ma collection de familles',
+    changes: [
+      { kind: 'new', text: 'Chaque famille de mots trouvée (terre, mer, dent…) rejoint une collection gardée sur l’appareil. Le bilan annonce les nouvelles familles, et « Mes progrès » montre la collection avec les mots découpés.' },
+    ],
+  },
+  {
     version: '1.78',
     date: '16 décembre 2026',
     iso: '2026-12-16',

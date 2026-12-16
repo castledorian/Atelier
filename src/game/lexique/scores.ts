@@ -131,3 +131,37 @@ export function clearMissed(): Missed[] {
   write(MISS_KEY, []);
   return [];
 }
+
+// ───────────── Collection de familles ─────────────
+
+const FAM_KEY = 'atelier.lexique.familles.v1';
+
+/** Les mots-racines dont l'élève a déjà trouvé un mot de la famille (ordre de découverte). Gardé sur l'appareil. */
+export function loadFamilies(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(FAM_KEY) ?? 'null');
+    if (!Array.isArray(v)) return [];
+    return [...new Set(v.filter((x: unknown): x is string => typeof x === 'string' && x.length > 0 && x.length <= 40))];
+  } catch {
+    return [];
+  }
+}
+
+/** Ajoute les familles trouvées pendant une partie ; renvoie la liste à jour et celles qui sont nouvelles. */
+export function addFamilies(found: readonly string[]): { all: string[]; fresh: string[] } {
+  const all = loadFamilies();
+  const fresh: string[] = [];
+  for (const f of found) {
+    if (typeof f === 'string' && f && !all.includes(f)) {
+      all.push(f);
+      fresh.push(f);
+    }
+  }
+  if (fresh.length > 0) write(FAM_KEY, all);
+  return { all, fresh };
+}
+
+export function clearFamilies(): string[] {
+  write(FAM_KEY, []);
+  return [];
+}

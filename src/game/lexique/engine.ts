@@ -319,6 +319,7 @@ export class LexiqueGame extends LexiqueRender {
     this.roundNo = 0;
     this.playTime = 0;
     this.missed = [];
+    this.families = [];
     this.time = 0;
     this.timer = 0;
     this.shockR = 0;
@@ -424,6 +425,7 @@ export class LexiqueGame extends LexiqueRender {
     if (this.mode === 'play') {
       this.score += pts;
       this.wins++;
+      if (r.rel === 'famille' && !this.families.includes(r.center)) this.families.push(r.center);
       this.scorePunch = 1;
     }
     if (this.mode !== 'demo') {

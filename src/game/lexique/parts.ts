@@ -23,6 +23,8 @@ export interface LexResult {
   diff: LexDiff;
   /** les manches ratées, pour les revoir à la fin */
   missed: Array<{ prompt: string; center: string; answer: string; morph: string | null }>;
+  /** mots-racines dont l'élève a trouvé un mot de la famille pendant cette partie (sans doublon) */
+  families: string[];
 }
 
 export interface LexCallbacks {

@@ -9,4 +9,7 @@ export interface Run {
   rank: number;
   id: string;
   record: boolean;
+  /** familles de mots découvertes pour la première fois pendant cette partie, et nombre déjà découvertes en tout */
+  fresh?: string[];
+  famTotal?: number;
 }

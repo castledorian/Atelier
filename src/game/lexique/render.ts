@@ -447,6 +447,7 @@ export abstract class LexiqueRender extends LexiqueBase {
       level: this.level,
       diff: this.diff,
       missed: this.missed.slice(0, 6),
+      families: this.families.slice(),
     };
   }
 }

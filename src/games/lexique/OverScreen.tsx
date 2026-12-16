@@ -76,6 +76,13 @@ export function OverScreen({ run, account, cloud, onRestart, onMenu, onHome }: O
                 </div>
               ))}
             </dl>
+            {run.fresh && run.fresh.length > 0 && (
+              <p className="mt-2 text-[15px] leading-snug" role="status">
+                <strong>Nouvelle famille{run.fresh.length > 1 ? 's' : ''}&nbsp;:</strong> {run.fresh.slice(0, 4).join(', ')}
+                {run.fresh.length > 4 ? '…' : ''}
+                {run.famTotal ? <span className="text-ink/70"> ({run.famTotal} dans ta collection)</span> : null}
+              </p>
+            )}
             {r.missed.length > 0 ? (
               <div className="mt-2">
                 <h3 className="subhead">À retenir</h3>

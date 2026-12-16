@@ -70,6 +70,7 @@ export abstract class LexiqueBase {
   protected roundNo = 0;
   protected playTime = 0;
   protected missed: LexResult['missed'] = [];
+  protected families: string[] = [];
   protected time = 0;
   protected timer = 0;
   protected shockR = 0;

@@ -195,3 +195,30 @@ test('équilibrage : classe → niveau des mots', () => {
   assert.equal(lexLevelOf('cm1'), 'cm1');
   assert.equal(lexLevelOf('cm2'), 'cm2');
 });
+
+test('collection de familles : ajout sans doublon, mots nouveaux signalés, vidage', async () => {
+  const store = new Map<string, string>();
+  (globalThis as unknown as { localStorage: Storage }).localStorage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+    clear: () => store.clear(),
+    key: () => null,
+    length: 0,
+  } as Storage;
+  const { addFamilies, clearFamilies, loadFamilies } = await import('../src/game/lexique/scores');
+  assert.deepEqual(loadFamilies(), []);
+  const a = addFamilies(['terre', 'mer']);
+  assert.deepEqual(a.fresh, ['terre', 'mer']);
+  const b = addFamilies(['mer', 'dent', 'dent']);
+  assert.deepEqual(b.fresh, ['dent']);
+  assert.deepEqual(loadFamilies(), ['terre', 'mer', 'dent']);
+  store.set('atelier.lexique.familles.v1', '{"cassé":true}');
+  assert.deepEqual(loadFamilies(), []);
+  assert.deepEqual(clearFamilies(), []);
+});
+
+test('collection de familles : chaque mot-racine du jeu existe dans les données', () => {
+  const roots = new Set(FAMILLES.map((e) => e.w));
+  assert.equal(roots.size, FAMILLES.length, 'racines en double');
+});

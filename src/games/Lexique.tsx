@@ -10,7 +10,7 @@ import { LexiqueGame } from '../game/lexique/engine';
 import type { LexResult } from '../game/lexique/engine';
 import { lexBoard, lexLevelOf } from '../game/lexique/rounds';
 import type { LexDiff, LexLevel, Rel } from '../game/lexique/rounds';
-import { addLexScore, addMissed, loadLexPrefs, loadLexScores, saveLexPrefs } from '../game/lexique/scores';
+import { addFamilies, addLexScore, addMissed, loadLexPrefs, loadLexScores, saveLexPrefs } from '../game/lexique/scores';
 import { addLog } from '../game/progress';
 import { parseLexique } from '../game/sessionConfig';
 import { loadSettings, saveSettings } from '../game/storage';
@@ -129,6 +129,7 @@ export default function Lexique({ account, onHome, onSessionLost, session, onSes
       payload.cave = { ink: result.wrong, power: result.correct };
     }
     if (result.missed.length > 0) addMissed(result.missed);
+    const fam = addFamilies(result.families);
     if (acct && result.correct > 0) {
       setCloud('sending');
       sendRun(acct.token, payload)
@@ -148,7 +149,7 @@ export default function Lexique({ account, onHome, onSessionLost, session, onSes
       setCloud('off');
     }
     live.current.overAt = performance.now();
-    setRun({ result, rank, id, record });
+    setRun({ result, rank, id, record, fresh: fam.fresh, famTotal: fam.all.length });
     setPhase('over');
   };
 
