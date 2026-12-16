@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.91',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Un accueil plus vivant',
+    changes: [
+      { kind: 'better', text: "Les jeux ont leurs illustrations dès l'arrivée, même avant de choisir son niveau : plus de liste de texte seul." },
+      { kind: 'better', text: "Les cartes de jeu ont un bord de papier ondulé, des étincelles dorées qui scintillent doucement et se posent l'une après l'autre. Sur téléphone, elles passent sur deux colonnes avec l'illustration entière." },
+      { kind: 'new', text: "Le haut de page devient un bureau d'écolier : pot à crayons, pile de livres et la goutte qui veille. La goutte du menu grandit, et une bande d'encre referme la page." },
+    ],
+  },
+  {
     version: '1.90',
     date: '16 décembre 2026',
     iso: '2026-12-16',

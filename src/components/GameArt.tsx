@@ -126,12 +126,23 @@ const SCENES: Record<GameId, ReactNode> = {
   ),
 };
 
+/** Petite étoile dorée à quatre branches : la touche de vie commune à toutes les scènes. */
+const Spark = ({ x, y, k = 1 }: { x: number; y: number; k?: number }) => (
+  <path className="ga__etincelle" transform={`translate(${x} ${y}) scale(${k})`} fill={GOLD} d="M0-9c1.2 5 3.8 7.8 9 9-5.2 1.2-7.8 4-9 9-1.2-5-3.8-7.8-9-9 5.2-1.2 7.8-4 9-9Z" />
+);
+
 export function GameArt({ id, entier = false }: { id: GameId; entier?: boolean }) {
   return (
     <svg className="ga" viewBox="0 0 240 140" preserveAspectRatio={entier ? 'xMidYMid meet' : 'xMidYMid slice'} aria-hidden="true" focusable="false">
       <rect width="240" height="140" fill="var(--jeu-voile)" />
       <circle cx="30" cy="12" r="70" fill={GAME} opacity=".12" />
-      {SCENES[id]}
+      <circle cx="226" cy="132" r="54" fill={GAME} opacity=".1" />
+      <g className="ga__scene">{SCENES[id]}</g>
+      <Spark x={20} y={30} k={0.8} />
+      <Spark x={222} y={22} k={0.55} />
+      {/* le bord bas de l'image est une vague de papier : la carte ressemble à une page posée sur l'encre */}
+      <path d="M0 126c22-9 40 5 68-1s46-11 76-2 52 7 96-4v21H0Z" fill="var(--papier-clair)" />
+      <path d="M0 126c22-9 40 5 68-1s46-11 76-2 52 7 96-4" fill="none" stroke={INK} strokeOpacity=".16" strokeWidth="1.4" />
     </svg>
   );
 }

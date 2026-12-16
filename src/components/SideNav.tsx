@@ -124,7 +124,7 @@ export default function SideNav({ items, logo }: { items: NavItem[]; logo: strin
         ))}
       </ul>
       <div className="ac-nav__mascotte" aria-hidden="true">
-        <GoutteArt look={defaultLook()} stage={0} mood="happy" size={120} className="at-respire" />
+        <GoutteArt look={defaultLook()} stage={3} mood="happy" size={132} className="at-respire" />
         <p>Apprendre, c’est gagner&nbsp;!</p>
       </div>
     </nav>

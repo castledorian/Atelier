@@ -3,6 +3,7 @@ import { GoutteArt } from '../components/GoutteArt';
 import { defaultLook } from '../game/goutte/rules';
 import { CarteJeu, GoutteInvite, GrotteCarte, Reprise } from '../components/HomeParts';
 import InkField from '../components/InkField';
+import { GameArt } from '../components/GameArt';
 import SideNav, { ICONS } from '../components/SideNav';
 import SoundPanel, { MuteButton, applyReading, useSoundOn, useSoundPrefs } from '../components/SoundPanel';
 import type { NavItem } from '../components/SideNav';
@@ -167,7 +168,7 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
   const compagnon = (
     <>
       {showGoutte && <GoutteNook token={token} onOpen={onGoutte} />}
-      {showInvite && <GoutteInvite art={<GoutteArt look={defaultLook()} stage={0} mood="sleep" size={112} />} onCode={() => onLogin('student')} />}
+      {showInvite && <GoutteInvite art={<GoutteArt look={defaultLook()} stage={2} mood="sleep" size={120} />} onCode={() => onLogin('student')} />}
     </>
   );
   const connected = !!student || !!teacher;
@@ -261,7 +262,12 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
                 </button>
               )}
             </div>
-            <InkField />
+            <div className="ac-hero__scene">
+              <InkField />
+              <span className="ac-hero__goutte" aria-hidden="true">
+                <GoutteArt look={defaultLook()} stage={3} mood="happy" size={132} />
+              </span>
+            </div>
           </section>
 
           {phone && (showGoutte || showInvite) && (
@@ -286,18 +292,21 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
             {grade === null ? (
               <ul className="ac-apercu" aria-label="Les jeux d’Atelier">
                 {GAMES.map((g) => (
-                  <li key={g.id} data-jeu={JEU_THEME[g.id]}>
-                    <span className="ac-apercu__dos" aria-hidden="true" />
-                    <span className="ac-apercu__txt">
-                      <span className="at-etiquette">
-                        {g.tag} · {g.grades}
+                  <li key={g.id} className="ac-jeu ac-jeu--apercu" data-jeu={JEU_THEME[g.id]}>
+                    <div className="ac-jeu__bouton">
+                      <span className="ac-jeu__visuel" aria-hidden="true">
+                        <GameArt id={g.id} />
                       </span>
-                      <strong>
-                        {g.name}
-                        {g.beta && <BetaBadge className="at-beta" />}
-                      </strong>
-                      <span>{g.short}</span>
-                    </span>
+                      <span className="ac-jeu__corps">
+                        <span className="ac-jeu__matiere">
+                          {g.tag}
+                          {g.beta && <BetaBadge className="at-beta" />}
+                        </span>
+                        <span className="ac-jeu__nom">{g.name}</span>
+                        <span className="ac-jeu__texte">{g.short}</span>
+                        <span className="ac-jeu__niveaux">{g.grades}</span>
+                      </span>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -333,6 +342,13 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
               )}
             </section>
           )}
+          <p className="ac-devise" aria-hidden="true">
+            <span>Apprendre</span>
+            <i />
+            <span>Jouer</span>
+            <i />
+            <span>Progresser</span>
+          </p>
           <SiteFooter onNav={onInfo} />
         </main>
       </div>
