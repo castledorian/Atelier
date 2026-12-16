@@ -42,18 +42,21 @@ export const asLevels = (rows: readonly PeriodBalance[]): BalanceLevel[] =>
 const topicOf = (game: string, level: string, difficulty: string) => [gameName(game), level && level !== '-' && !gradeOfMode(difficulty) ? levelName(level) : '', diffName(difficulty)].filter(Boolean).join(' · ');
 
 /** Ce qu'il faut régler au niveau des jeux, des niveaux et des difficultés, du plus urgent au moins urgent (15 au plus). */
-export function adviceOf(g: GameStats): Advice[] {
+export function adviceOf(g: GameStats, at?: Date): Advice[] {
   const out: Advice[] = [];
 
-  // 1. Réussite par manche, comparée à l'objectif du jeu et de la difficulté
+  // 1. Réussite par manche, comparée à l'objectif du jeu et de la difficulté (à la date de la période si on la donne)
   for (const b of g.balance) {
-    const v = verdictOf(b);
+    const v = verdictOf(b, at);
     if (v.gap === null || (v.verdict !== 'hard' && v.verdict !== 'easy')) continue;
     const big = Math.abs(v.gap) > 15;
+    const now = targetOf(b.game, b.difficulty, at);
+    const end = targetOf(b.game, b.difficulty);
+    const goal = now === end ? `${now} % visés` : `${now} % visés à cette période (${end} % en fin d’année)`;
     out.push({
       priority: big ? 1 : 2,
       topic: topicOf(b.game, b.level, b.difficulty),
-      fact: `${pct(b.success_pct)} de réussite pour ${targetOf(b.game, b.difficulty)} % visés (${b.ok + b.err} manches, ${b.runs} parties).`,
+      fact: `${pct(b.success_pct)} de réussite pour ${goal} (${b.ok + b.err} manches, ${b.runs} parties).`,
       hint:
         v.verdict === 'hard'
           ? 'Trop difficile : ralentir, laisser plus de temps ou retirer les exercices les plus ratés (voir plus bas).'
@@ -143,7 +146,7 @@ export const gradeRows = (g: GameStats, game: string): GradeStat[] =>
 const gradeIndex = (g: string) => (g === '?' ? 99 : GRADES.indexOf(g));
 
 /** Bilan complet en texte brut, à coller dans une conversation pour régler les jeux. */
-export function statsText(g: GameStats, items: AdminItems, today: string): string {
+export function statsText(g: GameStats, items: AdminItems, today: string, at?: Date): string {
   const out: string[] = [];
   const t = g.totals;
   out.push(`Statistiques d’Atelier — ${today} — ${g.days} derniers jours`);
@@ -152,7 +155,7 @@ export function statsText(g: GameStats, items: AdminItems, today: string): strin
   out.push(`${h.schoolPct} % des parties sur le temps scolaire.`);
   out.push('');
   out.push('À RÉGLER EN PRIORITÉ');
-  const adv = adviceOf(g);
+  const adv = adviceOf(g, at);
   if (adv.length === 0) out.push('(rien de net : pas assez de données ou tout est bien réglé)');
   for (const a of adv) out.push(`- [${a.priority}] ${a.topic} : ${a.fact} → ${a.hint}`);
   out.push('');
@@ -177,7 +180,7 @@ export function statsText(g: GameStats, items: AdminItems, today: string): strin
   }
   out.push('');
   const periodLevels = asLevels(g.balance);
-  out.push(summaryText(periodLevels, items.rules, items.items, today).replace(/^Bilan d’équilibrage d’Atelier — .*\n/, ''));
+  out.push(summaryText(periodLevels, items.rules, items.items, today, at).replace(/^Bilan d’équilibrage d’Atelier — .*\n/, ''));
   for (const b of g.balance) {
     if (b.runs >= MIN_RUNS && b.early_loss_pct > 0) out.push(`(perdues en moins de 45 s — ${topicOf(b.game, b.level, b.difficulty)} : ${pct(b.early_loss_pct)})`);
   }

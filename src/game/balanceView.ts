@@ -1,17 +1,22 @@
 import type { BalanceLevel, ItemStatRow } from '../server/admin';
 import { toCsv } from './history';
 import { GAME_NAMES } from './sessionConfig';
+import { rampedTarget } from './targetCurve';
 
 /**
  * Lecture des statistiques d'équilibrage (espace administrateur) : à quel point chaque niveau est-il réussi,
  * et quels exercices font échouer le plus souvent.
  *
- * Objectif visé : les élèves réussissent la plupart des manches sans que ce soit jamais gagné d'avance
+ * Objectif visé EN FIN D'ANNÉE : les élèves réussissent la plupart des manches sans que ce soit jamais gagné d'avance
  * (Apprenti ≈ 95 %, Standard ≈ 85 %, Expert ≈ 65 % de réussite) et ne perdent pas tout le temps non plus.
+ * Pendant l'année, l'objectif suit une courbe de progression (voir targetCurve.ts) : on ne juge pas en décembre
+ * comme en juin. Sans date, les fonctions de ce fichier comparent à l'objectif de fin d'année.
  */
 
-/** Réussite visée par difficulté, en % des manches (calculs ou phrases réussis du premier coup). */
+/** Réussite visée en FIN D'ANNÉE par difficulté, en % des manches (calculs ou phrases réussis du premier coup). */
 export const TARGET: Record<string, number> = { apprenti: 95, standard: 85, expert: 65 };
+/** Réussite attendue à la RENTRÉE, point de départ de la courbe (à recaler sur les premières semaines mesurées). */
+export const START: Record<string, number> = { apprenti: 85, standard: 65, expert: 40 };
 /** Écart toléré autour de l'objectif, en points. */
 export const TOLERANCE = 5;
 /** En dessous, une moyenne n'est pas assez solide pour décider de régler quoi que ce soit. */
@@ -31,11 +36,16 @@ export function diffOf(mode: string): string {
   return DIFFS.includes(tail) ? tail : 'standard';
 }
 
-/** Réussite visée pour un jeu et une difficulté (undefined si le jeu ne se règle pas ainsi). */
-export function targetOf(game: string, difficulty: string): number | undefined {
+/**
+ * Réussite visée pour un jeu et une difficulté (undefined si le jeu ne se règle pas ainsi).
+ * Avec une date : l'objectif de ce moment de l'année (courbe de progression). Sans date : l'objectif de fin d'année.
+ * Le facteur suit la courbe du Standard.
+ */
+export function targetOf(game: string, difficulty: string, at?: Date): number | undefined {
   if (!RATED_GAMES.includes(game)) return undefined;
-  if (game === 'facteur') return FACTEUR_TARGET;
-  return TARGET[diffOf(difficulty)];
+  const end = game === 'facteur' ? FACTEUR_TARGET : TARGET[diffOf(difficulty)];
+  if (end === undefined || at === undefined) return end;
+  return rampedTarget(game === 'facteur' ? START.standard : START[diffOf(difficulty)], end, at);
 }
 
 export type Verdict = 'few' | 'easy' | 'ok' | 'hard' | 'none';
@@ -78,8 +88,8 @@ export const diffName = (d: string) =>
     .map((p) => PART_NAME[p] ?? p)
     .join(' · ');
 
-export function verdictOf(l: Pick<BalanceLevel, 'game' | 'difficulty' | 'runs' | 'ok' | 'err' | 'success_pct' | 'finished_pct'>): LevelVerdict {
-  const target = targetOf(l.game, l.difficulty);
+export function verdictOf(l: Pick<BalanceLevel, 'game' | 'difficulty' | 'runs' | 'ok' | 'err' | 'success_pct' | 'finished_pct'>, at?: Date): LevelVerdict {
+  const target = targetOf(l.game, l.difficulty, at);
   const rounds = l.ok + l.err;
   let note = '';
   if (l.runs >= 10 && l.finished_pct !== null && !NO_END.includes(l.game)) {
@@ -137,12 +147,14 @@ export function picksText(picks: Record<string, number>, max = 3): string {
 
 // ───────────── Exports ─────────────
 
-export function levelsCsv(levels: readonly BalanceLevel[]): string {
+export function levelsCsv(levels: readonly BalanceLevel[], at?: Date): string {
+  // Avec une date, l'objectif est celui de la période et une colonne rappelle celui de fin d'année ; sans date, le format historique.
+  const head = ['Jeu', 'Niveau', 'Difficulté', 'Version', 'Parties', 'Manches réussies', 'Manches ratées', 'Réussite %', 'Objectif %', ...(at ? ['Objectif fin d’année %'] : []), 'Verdict', 'Écart (points)', 'Parties gagnées %', 'Score moyen', 'Durée moyenne (s)'];
   return toCsv(
-    ['Jeu', 'Niveau', 'Difficulté', 'Version', 'Parties', 'Manches réussies', 'Manches ratées', 'Réussite %', 'Objectif %', 'Verdict', 'Écart (points)', 'Parties gagnées %', 'Score moyen', 'Durée moyenne (s)'],
+    head,
     levels.map((l) => {
-      const v = verdictOf(l);
-      return [gameName(l.game), levelName(l.level), diffName(l.difficulty), l.version, l.runs, l.ok, l.err, l.success_pct ?? '', targetOf(l.game, l.difficulty) ?? '', v.label, v.gap ?? '', l.finished_pct ?? '', l.avg_score ?? '', l.avg_duration ?? ''];
+      const v = verdictOf(l, at);
+      return [gameName(l.game), levelName(l.level), diffName(l.difficulty), l.version, l.runs, l.ok, l.err, l.success_pct ?? '', targetOf(l.game, l.difficulty, at) ?? '', ...(at ? [targetOf(l.game, l.difficulty) ?? ''] : []), v.label, v.gap ?? '', l.finished_pct ?? '', l.avg_score ?? '', l.avg_duration ?? ''];
     }),
   );
 }
@@ -154,17 +166,21 @@ export function itemsCsv(rules: readonly ItemStatRow[], items: readonly ItemStat
 }
 
 /** Résumé en texte brut, à coller dans une conversation pour régler les niveaux. */
-export function summaryText(levels: readonly BalanceLevel[], rules: readonly ItemStatRow[], items: readonly ItemStatRow[], today: string): string {
+export function summaryText(levels: readonly BalanceLevel[], rules: readonly ItemStatRow[], items: readonly ItemStatRow[], today: string, at?: Date): string {
   const out: string[] = [];
   out.push(`Bilan d’équilibrage d’Atelier — ${today}`);
-  out.push(`Objectif : Apprenti ≈ ${TARGET.apprenti} %, Standard ≈ ${TARGET.standard} %, Expert ≈ ${TARGET.expert} % de manches réussies (± ${TOLERANCE} points), sans parties toujours gagnées ni toujours perdues.`);
+  out.push(`Objectif de FIN D’ANNÉE : Apprenti ≈ ${TARGET.apprenti} %, Standard ≈ ${TARGET.standard} %, Expert ≈ ${TARGET.expert} % de manches réussies (± ${TOLERANCE} points), sans parties toujours gagnées ni toujours perdues.`);
+  if (at) {
+    const now = (d: string) => targetOf('math', d, at);
+    out.push(`Objectif à la date de cette période (courbe de progression, rentrée ${START.apprenti}/${START.standard}/${START.expert} % → fin d’année) : Apprenti ≈ ${now('apprenti')} %, Standard ≈ ${now('standard')} %, Expert ≈ ${now('expert')} %.`);
+  }
   out.push('');
   out.push('RÉUSSITE PAR NIVEAU');
   const rated = levels.filter((l) => RATED_GAMES.includes(l.game));
   if (rated.length === 0) out.push('(aucune donnée)');
   for (const l of rated) {
-    const v = verdictOf(l);
-    const gap = v.gap === null ? (v.detail ? ` (${v.detail})` : '') : ` (${v.detail} par rapport à l’objectif)`;
+    const v = verdictOf(l, at);
+    const gap = v.gap === null ? (v.detail ? ` (${v.detail})` : '') : at ? ` (${v.detail} ; objectif de la période : ${targetOf(l.game, l.difficulty, at)} %)` : ` (${v.detail} par rapport à l’objectif)`;
     out.push(`- ${gameName(l.game)} · ${levelName(l.level)} · ${diffName(l.difficulty)} (v${l.version}) : ${l.success_pct ?? '—'} % sur ${l.ok + l.err} manches, ${l.runs} parties, ${l.finished_pct ?? '—'} % gagnées → ${v.label}${gap}${v.note ? ` ; ${v.note}` : ''}`);
   }
   const groups = new Set<string>();

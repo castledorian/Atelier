@@ -23,8 +23,8 @@ const FILTERS: Array<[Action | 'todo', string]> = [
  * améliorer (le contenu est en cause) ou garder. Les chiffres sont toujours donnés avec leur marge d'incertitude à 95 % :
  * sur peu de manches, on préfère « trop tôt pour juger » à une fausse certitude.
  */
-export function ExercisePanel({ rules, items, spread = null }: { rules: AdminItems['rules']; items: AdminItems['items']; spread?: ItemSpreadRow[] | null }) {
-  const all = useMemo(() => exerciseAdvice(rules, items, spread), [rules, items, spread]);
+export function ExercisePanel({ rules, items, spread = null, at }: { rules: AdminItems['rules']; items: AdminItems['items']; spread?: ItemSpreadRow[] | null; at?: Date }) {
+  const all = useMemo(() => exerciseAdvice(rules, items, spread, at), [rules, items, spread, at]);
   const counts = useMemo(() => countByAction(all), [all]);
   const [filter, setFilter] = useState<Action | 'todo'>('todo');
   const [gameF, setGameF] = useState('all');
@@ -36,7 +36,7 @@ export function ExercisePanel({ rules, items, spread = null }: { rules: AdminIte
     <Card
       className="mt-4"
       title="À régler : exercice par exercice"
-      note={`Chaque famille de calculs, règle ou mot est comparée à l’objectif de son niveau. Une conclusion n’est tirée que si toute la marge d’incertitude (95 %) est du même côté de l’objectif, et jamais avec moins de ${MIN_PLAYERS} élèves différents. La marge est élargie quand les résultats varient beaucoup d’un élève à l’autre. Barre : zone hachurée = objectif, trait noir = marge, trait rouge = valeur mesurée.`}
+      note={`Chaque famille de calculs, règle ou mot est comparée à l’objectif de son niveau (à la date du milieu de l’année écoulée : il monte de la rentrée à juillet). Une conclusion n’est tirée que si toute la marge d’incertitude (95 %) est du même côté de l’objectif, et jamais avec moins de ${MIN_PLAYERS} élèves différents. La marge est élargie quand les résultats varient beaucoup d’un élève à l’autre. Barre : zone hachurée = objectif, trait noir = marge, trait rouge = valeur mesurée.`}
     >
       {all.length === 0 ? (
         <p className="u-empty">Pas encore de données : elles viennent des parties libres d’élèves connectés.</p>

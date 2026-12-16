@@ -115,7 +115,7 @@ function crowdFinder(spread: readonly ItemSpreadRow[] | null | undefined) {
 }
 
 /** Les familles et exercices d'un jeu, jugés un par un contre l'objectif de leur difficulté. */
-export function exerciseAdvice(rules: readonly ItemStatRow[], items: readonly ItemStatRow[], spread?: readonly ItemSpreadRow[] | null): ExerciseAdvice[] {
+export function exerciseAdvice(rules: readonly ItemStatRow[], items: readonly ItemStatRow[], spread?: readonly ItemSpreadRow[] | null, at?: Date): ExerciseAdvice[] {
   const out: ExerciseAdvice[] = [];
   const crowdOf = crowdFinder(spread);
   // taux d'échec de la famille d'un niveau, pour repérer un exercice bien plus raté que ses voisins
@@ -137,7 +137,7 @@ export function exerciseAdvice(rules: readonly ItemStatRow[], items: readonly It
       wrong: r.wrong,
       success: r.shown > 0 ? Math.round((1000 * ok) / r.shown) / 10 : null,
       interval: clusteredWilson(ok, r.shown, crowd.deff),
-      target: targetOf(r.game, r.difficulty) ?? null,
+      target: targetOf(r.game, r.difficulty, at) ?? null,
       players: crowd.players,
       deff: crowd.deff,
     };

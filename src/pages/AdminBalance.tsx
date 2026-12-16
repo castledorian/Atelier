@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { FACTEUR_TARGET, NO_END, TARGET, TOLERANCE, diffName, gameName, itemsCsv, levelName, levelsCsv, mergeRows, picksText, rank, summaryText, targetOf, verdictOf } from '../game/balanceView';
+import { FACTEUR_TARGET, NO_END, START, TARGET, TOLERANCE, diffName, gameName, itemsCsv, levelName, levelsCsv, mergeRows, picksText, rank, summaryText, targetOf, verdictOf } from '../game/balanceView';
 import { adviceOf, asLevels, statsText } from '../game/statsView';
+import { rampedTarget, schoolMonths, windowMiddle, yearToDateMiddle } from '../game/targetCurve';
 import { downloadText } from '../game/history';
 import { SortTh, sortRows, useSort } from '../components/SortTable';
 import type { SortValue } from '../components/SortTable';
@@ -23,7 +24,11 @@ const today = () => new Date().toLocaleDateString('fr-FR', { day: '2-digit', mon
 /** Onglet « Équilibrage » : où les élèves réussissent trop ou pas assez, et ce qui les fait échouer. */
 export default function AdminBalance({ levels: allTime, stats, detail, spread = null, days, onDays }: { levels: BalanceLevel[]; stats: AdminItems; detail: GameStats | null; spread?: ItemSpreadRow[] | null; days: number; onDays: (d: number) => void }) {
   const levels = useMemo(() => (detail ? asLevels(detail.balance) : allTime), [detail, allTime]);
-  const advice = useMemo(() => (detail ? adviceOf(detail) : []), [detail]);
+  // Date de comparaison : l'objectif suit la courbe de l'année. Période choisie → son milieu ; stats cumulées → milieu de « rentrée → aujourd'hui ».
+  const now = useMemo(() => new Date(), []);
+  const at = useMemo(() => (detail ? windowMiddle(detail.days, now) : yearToDateMiddle(now)), [detail, now]);
+  const atTotal = useMemo(() => yearToDateMiddle(now), [now]);
+  const advice = useMemo(() => (detail ? adviceOf(detail, at) : []), [detail, at]);
   const [game, setGame] = useState('math');
   const [level, setLevel] = useState('all');
   const [diff, setDiff] = useState('all');
@@ -39,14 +44,14 @@ export default function AdminBalance({ levels: allTime, stats, detail, spread = 
   const items = useMemo(() => rank(mergeRows(stats.items, { game, level, difficulty: diff }), 5).slice(0, 30), [stats.items, game, level, diff]);
 
   const lv = useSort<LvKey>('place', 'asc');
-  const sorted = useMemo(() => sortRows(levels, lv.sort, lvValue), [levels, lv.sort]);
+  const sorted = useMemo(() => sortRows(levels, lv.sort, (l, k: LvKey) => lvValue(l, k, at)), [levels, lv.sort, at]);
   const fam = useSort<ItemKey>('err', 'desc');
   const it = useSort<ItemKey>('err', 'desc');
   const famRows = useMemo(() => sortRows(families, fam.sort, itemValue), [families, fam.sort]);
   const itemRows = useMemo(() => sortRows(items, it.sort, itemValue), [items, it.sort]);
 
   const copy = async () => {
-    const text = (detail ? statsText(detail, stats, today()) : summaryText(levels, stats.rules, stats.items, today())) + '\n' + adviceText(exerciseAdvice(stats.rules, stats.items, spread));
+    const text = (detail ? statsText(detail, stats, today(), at) : summaryText(levels, stats.rules, stats.items, today(), at)) + '\n' + adviceText(exerciseAdvice(stats.rules, stats.items, spread, atTotal));
     try {
       await navigator.clipboard.writeText(text);
       setCopied('Résumé copié : collez-le dans la conversation.');
@@ -117,7 +122,7 @@ export default function AdminBalance({ levels: allTime, stats, detail, spread = 
         </>
       )}
 
-      <ExercisePanel rules={stats.rules} items={stats.items} spread={spread} />
+      <ExercisePanel rules={stats.rules} items={stats.items} spread={spread} at={atTotal} />
         </>
       )}
 
@@ -127,14 +132,15 @@ export default function AdminBalance({ levels: allTime, stats, detail, spread = 
       <h2 className="subhead mt-3">
         Réussite par niveau
         <Tip label="Objectifs">
-          Apprenti ≈ {TARGET.apprenti} %, Standard ≈ {TARGET.standard} %, Expert ≈ {TARGET.expert} % de manches réussies du premier coup (± {TOLERANCE} points) ; Le facteur ≈ {FACTEUR_TARGET} %. Jugé à partir de 150 manches, parties libres seulement.
+          Objectifs de FIN D’ANNÉE : Apprenti ≈ {TARGET.apprenti} %, Standard ≈ {TARGET.standard} %, Expert ≈ {TARGET.expert} % de manches réussies du premier coup (± {TOLERANCE} points) ; Le facteur ≈ {FACTEUR_TARGET} %. Pendant l’année, l’objectif suit une courbe qui monte de la rentrée à juillet : l’objectif affiché sous chaque réussite est celui du milieu de la période étudiée. Jugé à partir de 150 manches, parties libres seulement.
         </Tip>
       </h2>
       <p className="adm-note adm-actions">
-        <button type="button" className="link" onClick={() => downloadText(`reussite-par-niveau-${stamp()}.csv`, levelsCsv(levels))} disabled={levels.length === 0}>
+        <button type="button" className="link" onClick={() => downloadText(`reussite-par-niveau-${stamp()}.csv`, levelsCsv(levels, at))} disabled={levels.length === 0}>
           Exporter en CSV
         </button>
       </p>
+      <CurveTable now={now} />
       {sorted.length === 0 ? (
         <p className="adm-note">Aucune partie enregistrée pour l’instant.</p>
       ) : (
@@ -165,8 +171,9 @@ export default function AdminBalance({ levels: allTime, stats, detail, spread = 
             </thead>
             <tbody>
               {sorted.map((l) => {
-                const v = verdictOf(l);
-                const target = targetOf(l.game, l.difficulty);
+                const v = verdictOf(l, at);
+                const target = targetOf(l.game, l.difficulty, at);
+                const finalTarget = targetOf(l.game, l.difficulty);
                 return (
                   <tr key={`${l.game}-${l.level}-${l.difficulty}-${l.version}`}>
                     <td className="adm-game">{gameName(l.game)}</td>
@@ -178,7 +185,7 @@ export default function AdminBalance({ levels: allTime, stats, detail, spread = 
                     </td>
                     <td className="adm-nowrap">
                       <strong>{num(l.success_pct, ' %')}</strong>
-                      {target !== undefined && <span className="adm-gap adm-block">objectif {target} %</span>}
+                      {target !== undefined && <span className="adm-gap adm-block">objectif {target} %{finalTarget !== target ? ` (${finalTarget} % en juillet)` : ''}</span>}
                     </td>
                     <td>
                       <span className={`adm-verdict v-${v.verdict}`}>{v.label}</span>
@@ -347,7 +354,7 @@ const TABS: Array<[Tab, string]> = [
 /** Colonnes triables du tableau « Réussite par niveau ». */
 type LvKey = 'place' | 'level' | 'runs' | 'success' | 'gap' | 'finished';
 
-function lvValue(l: BalanceLevel, key: LvKey): SortValue {
+function lvValue(l: BalanceLevel, key: LvKey, at?: Date): SortValue {
   switch (key) {
     case 'place':
       // ordre d'origine : par jeu, puis par niveau de classe, puis par difficulté
@@ -360,7 +367,7 @@ function lvValue(l: BalanceLevel, key: LvKey): SortValue {
       return l.success_pct;
     case 'gap':
       // du plus mal réglé au mieux réglé : on trie sur l'écart à l'objectif
-      return verdictOf(l).gap ?? null;
+      return verdictOf(l, at).gap ?? null;
     case 'finished':
       return l.finished_pct;
   }
@@ -380,4 +387,51 @@ function itemValue(r: { label: string; level: string; shown: number; err_pct: nu
     case 'err':
       return r.err_pct;
   }
+}
+
+/** La courbe de progression visée, mois par mois : le mois en cours est en gras. À lire avant de juger un niveau. */
+function CurveTable({ now }: { now: Date }) {
+  const year = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+  const months = schoolMonths(year);
+  const current = months.reduce((best, d, i) => (d.getTime() <= now.getTime() ? i : best), 0);
+  const rows: Array<[string, string]> = [
+    ['Apprenti', 'apprenti'],
+    ['Standard', 'standard'],
+    ['Expert', 'expert'],
+  ];
+  return (
+    <details className="mt-3">
+      <summary className="link">Courbe de progression visée (rentrée → juillet)</summary>
+      <p className="adm-note">
+        La réussite attendue monte vite à l’automne puis se stabilise : en décembre, on ne juge pas comme en juin. Départ à la rentrée : {START.apprenti} % / {START.standard} % / {START.expert} % (Apprenti / Standard / Expert), arrivée : {TARGET.apprenti} % / {TARGET.standard} % / {TARGET.expert} %. Le facteur suit la courbe du Standard.
+      </p>
+      <div className="adm-wrap">
+        <table className="adm-table">
+          <caption className="sr-only">Réussite visée par mois et par difficulté</caption>
+          <thead>
+            <tr>
+              <th scope="col">Difficulté</th>
+              {months.map((d, i) => (
+                <th key={i} scope="col" aria-current={i === current ? 'date' : undefined}>
+                  {i === months.length - 1 ? 'Juillet' : d.toLocaleDateString('fr-FR', { month: 'short' })}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, key]) => (
+              <tr key={key}>
+                <th scope="row">{label}</th>
+                {months.map((d, i) => (
+                  <td key={i} className="adm-nowrap">
+                    {i === current ? <strong>{rampedTarget(START[key], TARGET[key], d)} %</strong> : `${rampedTarget(START[key], TARGET[key], d)} %`}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
 }

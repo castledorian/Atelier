@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.89',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: "Équilibrage : un objectif qui monte avec l'année",
+    changes: [
+      { kind: 'better', text: "Administration › Équilibrage : les objectifs de réussite (Apprenti 95 %, Standard 85 %, Expert 65 %) sont ceux de la FIN d'année. Pendant l'année, l'objectif suit une courbe qui monte vite à l'automne puis se stabilise : en décembre, Standard vise 75 % et non 85 %. Un niveau n'est plus jugé « trop difficile » parce qu'il est encore en route." },
+      { kind: 'new', text: "Un tableau « Courbe de progression visée » donne l'objectif de chaque mois, de la rentrée à juillet. Chaque ligne affiche l'objectif de la période étudiée et, entre parenthèses, celui de juillet ; le bilan à copier et le CSV portent les deux." },
+    ],
+  },
+  {
     version: '1.88',
     date: '16 décembre 2026',
     iso: '2026-12-16',
