@@ -365,7 +365,7 @@
   padding: 12px 12px 18px;
   border: 2px solid var(--trait-fort);
   background:
-    radial-gradient(70% 26% at 50% 92%, color-mix(in srgb, var(--gc, #2f3a8f) 22%, transparent), transparent 70%),
+    radial-gradient(70% 26% at 50% 92%, color-mix(in srgb, var(--gc, #27468a) 22%, transparent), transparent 70%),
     var(--color-paper-hi);
   overflow: hidden;
   border-radius: 14px;
@@ -1089,7 +1089,7 @@
   height: 200px;
   border: 2px solid var(--trait-fort);
   background:
-    radial-gradient(70% 26% at 50% 92%, color-mix(in srgb, var(--gc, #2f3a8f) 22%, transparent), transparent 70%),
+    radial-gradient(70% 26% at 50% 92%, color-mix(in srgb, var(--gc, #27468a) 22%, transparent), transparent 70%),
     var(--color-paper-hi);
   border-radius: 14px;
 }

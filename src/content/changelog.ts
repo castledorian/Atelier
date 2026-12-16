@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.88',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Une goutte dans la DA du site',
+    changes: [
+      { kind: 'better', text: "Les gouttes sont redessinées dans les couleurs du site : contours marine, reflet de papier, ombre d'encre au creux du corps, ceinture de papier avec boucle dorée, joues douces. Un liseré de papier découpé les détache du fond, clair ou foncé." },
+      { kind: 'better', text: "Chapeaux, armes, boucliers et accessoires reprennent la même palette (doré, brique, marine, ivoire). Les teintes Encre bleue, Brique, Or et Nuit étoilée sont harmonisées avec le reste du site ; aucun objet n'est perdu." },
+    ],
+  },
+  {
     version: '1.87',
     date: '16 décembre 2026',
     iso: '2026-12-16',

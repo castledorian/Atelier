@@ -99,7 +99,7 @@ export default function MaGoutte({ token, onBack, readOnly = false }: { token: s
   const tasted = tastedIds(view.seed, view.fed);
   const box = lunchbox(view.seed, view.fed, treatsLeft);
   const done = ACHIEVEMENTS.filter((a) => achieved(a, progress)).length;
-  const color = itemById(look.color)?.hex ?? '#2f3a8f';
+  const color = itemById(look.color)?.hex ?? '#27468a';
   const owned = ITEMS.filter((i) => unlocked(i, progress)).length;
 
   const later = useCallback((ms: number, fn: () => void) => {

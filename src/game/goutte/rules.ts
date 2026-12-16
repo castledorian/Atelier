@@ -144,14 +144,14 @@ export interface Item {
 }
 
 export const ITEMS: readonly Item[] = [
-  { id: 'encre', slot: 'color', name: 'Encre bleue', unlock: { level: 1 }, hex: '#2f3a8f' },
+  { id: 'encre', slot: 'color', name: 'Encre bleue', unlock: { level: 1 }, hex: '#27468a' },
   { id: 'sapin', slot: 'color', name: 'Vert sapin', unlock: { level: 3 }, hex: '#1f6b4a' },
   { id: 'prune', slot: 'color', name: 'Prune', unlock: { level: 5 }, hex: '#6a2c7a' },
-  { id: 'brique', slot: 'color', name: 'Brique', unlock: { level: 8 }, hex: '#a2412c' },
+  { id: 'brique', slot: 'color', name: 'Brique', unlock: { level: 8 }, hex: '#b24630' },
   { id: 'ocean', slot: 'color', name: 'Océan', unlock: { ach: 'jours-10' }, hex: '#1c6f8f' },
   { id: 'rose', slot: 'color', name: 'Framboise', unlock: { fed: 80 }, hex: '#b8336a' },
-  { id: 'nuit', slot: 'color', name: 'Nuit étoilée', unlock: { level: 13 }, hex: '#1d2246' },
-  { id: 'or', slot: 'color', name: 'Or', unlock: { level: 20 }, hex: '#b8860b' },
+  { id: 'nuit', slot: 'color', name: 'Nuit étoilée', unlock: { level: 13 }, hex: '#1f2a52' },
+  { id: 'or', slot: 'color', name: 'Or', unlock: { level: 20 }, hex: '#c28f12' },
   { id: 'menthe', slot: 'color', name: 'Menthe', unlock: { ach: 'calin-25' }, hex: '#2a8a78' },
 
   { id: 'casquette', slot: 'hat', name: 'Casquette', unlock: { level: 2 } },

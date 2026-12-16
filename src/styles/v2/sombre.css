@@ -54,10 +54,6 @@ html[data-theme='dark'] [data-ds='enseignant'] {
   --color-ribbon: #f58b76;
 }
 
-/* La goutte et la tache gardent leur couleur ; un fin liseré clair les détache du fond nocturne. */
-html[data-theme='dark'] svg.gt {
-  filter: drop-shadow(0 0 1px rgba(243, 238, 226, 0.85)) drop-shadow(0 0 6px rgba(243, 238, 226, 0.18));
-}
 
 /* Les bureaux (jeux, pages pro) redéfinissent papier et encre sur leur propre élément : on les redéfinit aussi, sinon l'héritage du thème est coupé. */
 html[data-theme='dark'] .desk,
