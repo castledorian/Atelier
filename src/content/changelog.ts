@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.75',
+    date: '16 décembre 2026',
+    iso: '2026-12-16',
+    title: 'Un accueil qui invite à continuer',
+    changes: [
+      { kind: 'better', text: 'La tuile « Reprendre » montre l’illustration du jeu et un bouton « Continuer » bien visible.' },
+      { kind: 'new', text: 'Le dernier jeu joué porte un repère « Dernier jeu » dans la liste.' },
+    ],
+  },
+  {
     version: '1.74',
     date: '16 décembre 2026',
     iso: '2026-12-16',

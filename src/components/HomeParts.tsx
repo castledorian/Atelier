@@ -27,13 +27,14 @@ const Arrow = () => (
 );
 
 /** Une carte de jeu : l'illustration, la matière, le nom, une phrase, les tampons gagnés et le bouton « jouer ». Un clic ouvre le menu du jeu ; le « i » montre un extrait. */
-export function CarteJeu({ c, onPlay, onPreview }: { c: Card; onPlay: () => void; onPreview: () => void }) {
+export function CarteJeu({ c, onPlay, onPreview, dernier = false }: { c: Card; onPlay: () => void; onPreview: () => void; dernier?: boolean }) {
   const stamps = c.stamps?.() ?? 0;
   return (
-    <li className="ac-jeu" data-jeu={JEU_THEME[c.id]}>
+    <li className="ac-jeu" data-jeu={JEU_THEME[c.id]} data-dernier={dernier ? 'yes' : undefined}>
       <button type="button" className="ac-jeu__bouton" aria-labelledby={`ac-n-${c.id}`} aria-describedby={`ac-d-${c.id}`} onClick={onPlay}>
         <span className="ac-jeu__visuel" aria-hidden="true">
           <GameArt id={c.id} />
+          {dernier && <span className="ac-jeu__ruban">Dernier jeu</span>}
         </span>
         <span className="ac-jeu__corps">
           <span className="ac-jeu__matiere">
@@ -75,14 +76,19 @@ export function Reprise({ r, name, onOpen }: { r: Resume; name: string; onOpen: 
   const detail = r.kind === 'session' ? `${r.title} · ${r.left} essai${r.left > 1 ? 's' : ''} restant${r.left > 1 ? 's' : ''}${more}` : `Joué ${whenLabel(r.at)}`;
   return (
     <button type="button" className="at-reprise ac-reprise" data-jeu={JEU_THEME[r.game]} onClick={onOpen}>
-      <span className="at-reprise__mini" aria-hidden="true" />
+      <span className="ac-reprise__visuel" aria-hidden="true">
+        <GameArt id={r.game} />
+      </span>
       <span className="at-reprise__txt">
         <span className="at-etiquette">{r.kind === 'session' ? 'Séance de la classe' : 'Reprendre'}</span>
         <b>{name}</b>
         <small>{detail}</small>
-      </span>
-      <span className="at-reprise__fleche">
-        <Arrow />
+        <span className="ac-reprise__action">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+            <path d="M8 5.5v13l11-6.5Z" />
+          </svg>
+          Continuer
+        </span>
       </span>
     </button>
   );

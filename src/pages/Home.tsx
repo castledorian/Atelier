@@ -277,7 +277,7 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
             ) : (
               <ul key={grade} className="ac-jeux" aria-label="Les jeux">
                 {shelf.map((c) => (
-                  <CarteJeu key={c.id} c={c} onPlay={() => onPlay(c.id)} onPreview={() => setPreview(c.id)} />
+                  <CarteJeu key={c.id} c={c} dernier={resume?.kind === 'last' && resume.game === c.id} onPlay={() => onPlay(c.id)} onPreview={() => setPreview(c.id)} />
                 ))}
               </ul>
             )}
