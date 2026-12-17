@@ -77,12 +77,15 @@ export function ClassPanel({
   act,
   onDeleted,
   onStudentScreen,
+  onFocus,
 }: {
   cls: ClassRow;
   schoolName: string;
   act: Act;
   onDeleted: () => void;
   onStudentScreen?: (id: string, name: string) => void;
+  /** prévient la page quand une fiche élève s'ouvre (elle prend alors toute la place) */
+  onFocus?: (open: boolean) => void;
 }) {
   const [rawRows, setRows] = useState<Overview[] | null>(null);
   const [insights, setInsights] = useState<T.Insight[] | null>(null);
@@ -90,6 +93,10 @@ export function ClassPanel({
   /** calculs et phrases précis ratés (pour dire « sur quel calcul, quelle réponse ») ; vide tant que la mise à jour SQL n'est pas faite */
   const [wrongItems, setWrongItems] = useState<T.ClassItem[]>([]);
   const [openStudent, setOpenStudent] = useState<{ id: string; name: string } | null>(null);
+  useEffect(() => {
+    onFocus?.(openStudent !== null);
+    return () => onFocus?.(false);
+  }, [openStudent, onFocus]);
   const rows = useMemo<Row[] | null>(() => {
     if (!rawRows) return null;
     const byId = new Map((insights ?? []).map((i) => [i.id, i]));

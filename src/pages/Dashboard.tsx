@@ -99,31 +99,28 @@ export default function Dashboard({ email, onHome, onSignOut, onAccountDeleted, 
     setBusy(false);
   };
 
+  /** une fiche élève est ouverte : elle prend toute la place (plus de choix d'école ni de classe au-dessus) */
+  const [focus, setFocus] = useState(false);
   const Zone = observe ? ReadOnlyZone : Fragment;
 
   return (
     <Frame wide fill tool>
-      <div className="card-top">
+      <header className="ad-head">
         <BackButton label={observe ? 'Retour à l’administration' : undefined} onClick={observe ? observe.onQuit : onHome} />
-      </div>
-      {observe && <ObserveBar label={`espace enseignant de « ${observe.schoolName} »`} onQuit={observe.onQuit} />}
-      <div className="dash-head">
-        <div>
+        <div className="ad-titre">
           <p className="eyebrow">Espace enseignant</p>
           <h1 className="title-sm">{school ? school.name : 'Mon école'}</h1>
         </div>
         {!observe && (
-          <div className="dash-who">
-            <span className="text-[14px] text-ink/70">{email}</span>
-            <div className="who-actions">
-              <button type="button" className="link" onClick={onSignOut}>
-                Se déconnecter
-              </button>
-            </div>
+          <div className="ad-qui">
+            <span className="ad-mail">{email}</span>
+            <button type="button" className="ad-refresh" onClick={onSignOut}>
+              Se déconnecter
+            </button>
           </div>
         )}
-      </div>
-      <div className="rule" aria-hidden="true" />
+      </header>
+      {observe && <ObserveBar label={`espace enseignant de « ${observe.schoolName} »`} onQuit={observe.onQuit} />}
 
       <Zone>
       {err && <Notice kind="error">{err}</Notice>}
@@ -145,6 +142,7 @@ export default function Dashboard({ email, onHome, onSignOut, onAccountDeleted, 
         />
       ) : (
         <>
+          {!focus && (
           <SchoolBar
             schools={schools}
             schoolId={schoolId}
@@ -163,6 +161,7 @@ export default function Dashboard({ email, onHome, onSignOut, onAccountDeleted, 
             }}
             schoolName={school?.name ?? ''}
           />
+          )}
 
           {classes === null ? (
             <p className="mt-4 text-[15px]">Chargement des classes…</p>
@@ -184,6 +183,7 @@ export default function Dashboard({ email, onHome, onSignOut, onAccountDeleted, 
             />
           ) : (
             <>
+              {!focus && (
               <ClassBar
                 classes={classes}
                 classId={classId}
@@ -194,6 +194,7 @@ export default function Dashboard({ email, onHome, onSignOut, onAccountDeleted, 
                   if (c) await loadClasses(schoolId, c.id);
                 }}
               />
+              )}
               {cls && school && (
                 <ClassPanel
                   key={cls.id}
@@ -201,6 +202,7 @@ export default function Dashboard({ email, onHome, onSignOut, onAccountDeleted, 
                   schoolName={school.name}
                   onStudentScreen={observe?.onStudent ? (id, name) => observe.onStudent?.(id, name, `${name} · ${cls.name} · ${school.name}`) : undefined}
                   act={act}
+                  onFocus={setFocus}
                   onDeleted={() => schoolId && void loadClasses(schoolId)}
                 />
               )}
