@@ -191,7 +191,13 @@ export default function Robot({ account, onHome }: Props) {
   const full = () => cardCount(live.current.ed.p) >= limit();
   const refuse = () => {
     sfx.play('error');
-    setSaid({ text: `Tu as posé toutes les cartes autorisées (${limit()}). Retire-en une pour changer ton programme.`, ok: false });
+    const noLoop = isLoopStep(gameRef.current?.step ?? 1) && !live.current.ed.p.some((i) => isLoop(i));
+    setSaid({
+      text: noLoop
+        ? `Tu as posé toutes les cartes autorisées (${limit()}). Les mêmes ordres reviennent ? Essaie la carte « Répéter » : elle les refait plusieurs fois avec moins de cartes.`
+        : `Tu as posé toutes les cartes autorisées (${limit()}). Retire-en une pour changer ton programme.`,
+      ok: false,
+    });
   };
 
   const addOrder = (op: 'F' | 'L' | 'R') => {
@@ -432,7 +438,7 @@ export default function Robot({ account, onHome }: Props) {
                 <span className={n >= lim ? 'rb-meta-full' : undefined}>
                   {limited ? `Cartes : ${n} sur ${lim}` : `${n} carte${n > 1 ? 's' : ''}`}
                 </span>
-                <span className="rb-meta-note"> · avancer et tourner comptent chacun pour une carte</span>
+                <span className="rb-meta-note"> · tourner compte aussi</span>
                 {ed.o !== null && editing && (
                   <>
                     {' · '}

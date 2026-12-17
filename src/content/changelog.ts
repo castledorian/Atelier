@@ -31,6 +31,7 @@ export const RELEASES: Release[] = [
     changes: [
       { kind: 'fix', text: 'Le robot : le nombre de cartes autorisé compte maintenant les tours, avec une vraie marge. En Expert, il faut le chemin le plus court (tours compris) plus trois cartes ; en Standard et Expert avec les boucles, le modèle plus quatre ou deux cartes.' },
       { kind: 'better', text: 'Le robot : en Apprenti, les boucles ne sont plus limitées (la boucle est conseillée, pas imposée) ; les labyrinthes à boucles ont moins de murs.' },
+      { kind: 'better', text: 'Le robot : quand toutes les cartes sont posées sans boucle, l’écran suggère la carte « Répéter ».' },
       { kind: 'better', text: 'Le robot : l’écran rappelle que chaque carte compte, tourner comme avancer.' },
     ],
   },
