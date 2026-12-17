@@ -502,12 +502,6 @@ button.plg-cell {
 .plg-say[data-ok='false'] {
   color: var(--color-ribbon);
 }
-.plg-stars {
-  margin: 4px 0;
-  color: var(--color-ribbon);
-  font-size: 34px;
-  letter-spacing: 6px;
-}
 .plg-diag {
   min-width: 44px;
 }

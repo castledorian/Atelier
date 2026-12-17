@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Check, StarRow } from '../components/StarRow';
 import type { ReactNode } from 'react';
 import { BackButton } from '../components/BackButton';
 import { ConfirmButton } from '../components/ConfirmButton';
@@ -45,7 +46,7 @@ type MenuView = 'main' | 'howto' | 'scores' | 'progress' | 'settings';
 /** prep : la feuille se plie · answer : à toi · fold : le pli se fait · verdict : bravo ou correction */
 type Step = 'prep' | 'answer' | 'fold' | 'verdict';
 
-const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
+const stars = (n: number) => `${n} étoile${n > 1 ? 's' : ''}`;
 const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const parse = (k: string): Cell => {
   const [r, c] = k.split(',').map(Number);
@@ -480,7 +481,7 @@ export default function Pliage({ account, onHome }: Props) {
                   </button>
                   {apprenti && (
                     <button type="button" className="btn btn-primary" disabled={picks.size !== need} onClick={() => settleCells(picks)}>
-                      {r.mode === 'tampon' ? 'Déplier ✓' : 'Valider ✓'}
+                      {r.mode === 'tampon' ? 'Déplier' : 'Valider'} <Check />
                     </button>
                   )}
                 </>
@@ -546,9 +547,7 @@ export default function Pliage({ account, onHome }: Props) {
                 <h2 id="plg-over" className="title-sm">
                   {r.noLives ? 'Plus de vies, mais bien essayé !' : r.stars === 3 ? 'Bravo, quel plieur !' : r.stars === 2 ? 'Très bien !' : 'Bien joué !'}
                 </h2>
-                <p className="plg-stars" aria-label={`${r.stars} étoile${r.stars > 1 ? 's' : ''} sur 3`}>
-                  {stars(r.stars)}
-                </p>
+                <StarRow n={r.stars} />
                 <div className="rule" aria-hidden="true" />
                 <p className="text-[18px] leading-snug">
                   Du premier coup : <strong>{r.firstTry}</strong> feuille{r.firstTry > 1 ? 's' : ''} sur {r.rounds}.

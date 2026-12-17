@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Check, Chevron } from '../components/StarRow';
 import { Dialog } from '../components/Dialog';
 import { RotateNotice, useShortLandscape } from '../components/RotateNotice';
 import { BackButton } from '../components/BackButton';
@@ -438,14 +439,14 @@ export default function Course({ account, onHome, onSessionLost, session, onSess
 
         <div className="validate-bar" aria-hidden={phase !== 'play'} style={{ visibility: phase === 'play' ? 'visible' : 'hidden' }}>
           <button type="button" className="vb-side" tabIndex={-1} aria-label="Colonne de gauche" onMouseDown={(e) => e.preventDefault()} onClick={() => gameRef.current?.step(-1)}>
-            ◀
+            <Chevron dir="left" />
           </button>
           <button type="button" className="vb-main" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => gameRef.current?.validate()}>
-            Valider <span aria-hidden="true">✓</span>
+            Valider <Check />
             <small>Entrée</small>
           </button>
           <button type="button" className="vb-side" tabIndex={-1} aria-label="Colonne de droite" onMouseDown={(e) => e.preventDefault()} onClick={() => gameRef.current?.step(1)}>
-            ▶
+            <Chevron dir="right" />
           </button>
         </div>
 

@@ -330,32 +330,6 @@ html[data-theme="dark"] .fct {
     transform: scale(1.05);
   }
 }
-.fct-stars {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin: 8px 0;
-}
-.fct-star {
-  width: clamp(44px, 12cqw, 64px);
-  height: auto;
-  fill: none;
-  stroke: var(--encre);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-}
-.fct-star.is-on {
-  fill: var(--dore-400);
-}
-.fct-star.is-on.is-new {
-  animation: fct-star-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@keyframes fct-star-pop {
-  from {
-    transform: scale(0.4) rotate(-12deg);
-    opacity: 0;
-  }
-}
 .fct-missed {
   margin: 4px 0 0;
 }
@@ -375,7 +349,7 @@ html[data-theme="dark"] .fct {
   .fct-pts,
   .fct-box,
   .fct-box[data-state="hint"] .fct-box-art,
-  .fct-star.is-new {
+  .star.is-new {
     animation: none !important;
   }
   .fct-box,

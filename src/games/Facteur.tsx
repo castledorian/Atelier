@@ -16,7 +16,8 @@ import { effectiveGrade, gradeLabel } from '../game/grade';
 import { loadSettings, saveSettings } from '../game/storage';
 import type { Settings } from '../game/storage';
 import { hasPicture } from '../game/facteur/pictures';
-import { FctIcon, Mailbox, Mark, PictureView, Stars } from '../components/FacteurParts';
+import { FctIcon, Mailbox, Mark, PictureView } from '../components/FacteurParts';
+import { StarRow } from '../components/StarRow';
 import { PauseDialog, useAutoPause } from '../components/PauseDialog';
 import { inkBurstOn, shakeEl } from '../game/fx';
 import { juiceFor } from '../game/feedback';
@@ -412,9 +413,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
                 <h2 id="fct-over" className="title-sm">
                   {r.stars === 3 ? 'Bravo, facteur !' : r.stars === 2 ? 'Très bien !' : 'Bien joué !'}
                 </h2>
-                <p className="fct-stars" aria-label={`${r.stars} étoile${r.stars > 1 ? 's' : ''} sur 3`}>
-                  <Stars n={r.stars} />
-                </p>
+                <StarRow n={r.stars} />
                 <div className="rule" aria-hidden="true" />
                 <p className="text-[18px] leading-snug">
                   Tu as rangé <strong>{r.delivered}</strong> colis, dont <strong>{r.firstTry}</strong> du premier coup.

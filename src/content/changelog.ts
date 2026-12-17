@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.100',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'Étoiles et pictogrammes dessinés dans tous les jeux',
+    changes: [
+      { kind: 'fix', text: "Pliage : les étoiles de fin de partie sont dessinées (comme dans Le facteur) au lieu de caractères de texte, et le bouton « Valider » a une coche dessinée." },
+      { kind: 'fix', text: "Course à l'encre : les flèches de colonne et la coche de « Valider » sont dessinées, au même trait que le reste du site." },
+    ],
+  },
+  {
     version: '1.99',
     date: '17 décembre 2026',
     iso: '2026-12-17',

@@ -60,19 +60,6 @@ export function Mailbox({ i, word, state, onTap }: { i: number; word: FWord; sta
   );
 }
 
-/** Les trois étoiles de fin de partie : dessinées, pleines ou vides (jamais un caractère de texte). */
-export function Stars({ n }: { n: number }) {
-  return (
-    <>
-      {[0, 1, 2].map((i) => (
-        <svg key={i} className={i < n ? 'fct-star is-on is-new' : 'fct-star'} style={{ animationDelay: `${i * 0.14}s` }} viewBox="0 0 48 46" aria-hidden="true" focusable="false">
-          <path d="M24 3.5l5.9 12.2 13.4 1.8-9.8 9.3 2.5 13.3L24 33.5 11.9 40.1l2.5-13.3-9.8-9.3 13.4-1.8z" />
-        </svg>
-      ))}
-    </>
-  );
-}
-
 /** Pictogrammes de l'aide : un trait, une épaisseur (comme le reste du site). */
 export function FctIcon({ name }: { name: 'colis' | 'boite' | 'retour' }) {
   return (
