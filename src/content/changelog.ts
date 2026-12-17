@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.106',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'L’Horloge suit le programme',
+    changes: [
+      { kind: 'better', text: 'L’Horloge au CP ne propose que les heures entières, comme le programme ; le CE1 ajoute les demi-heures, les quarts d’heure et les durées en quarts d’heure.' },
+      { kind: 'new', text: 'Nouvelle étape « Durées en minutes » au CE2 (de 8 h 30 à 8 h 50, de 15 h 40 à 16 h 05) ; le CE2 n’a plus les heures entières ni les demi-heures seules, déjà acquises au CE1.' },
+    ],
+  },
+  {
     version: '1.105',
     date: '17 décembre 2026',
     iso: '2026-12-17',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addMinutes, digitalOf, durationOf, durationWords, hourAngle, minuteAngle, minutesOf, sameTime, wordsOf } from '../src/game/horloge/time';
-import { DURATIONS, FAULT_TEXT, H_STEPS, HorlogeGame, LIVES, MINUTES, MIN_STEP, ROUNDS, STEPS_BY_GRADE, defaultStep, faultOfPlaced, kindFor, lureTimes, makeDuree, makeLire, makePlacer, stepsFor } from '../src/game/horloge/rounds';
+import { jumpsOf as jumpsOfTime, addMinutes, digitalOf, durationOf, durationWords, hourAngle, minuteAngle, minutesOf, sameTime, wordsOf } from '../src/game/horloge/time';
+import { DURATIONS, DURATIONS_FINE, FAULT_TEXT, H_STEPS, HorlogeGame, LIVES, MINUTES, MIN_STEP, ROUNDS, STEPS_BY_GRADE, defaultStep, faultOfPlaced, kindFor, lureTimes, makeDuree, makeLire, makePlacer, stepsFor } from '../src/game/horloge/rounds';
 import type { HStep } from '../src/game/horloge/rounds';
 
 const rngOf = (seed: number) => {
@@ -11,7 +11,7 @@ const rngOf = (seed: number) => {
     return s / 4294967296;
   };
 };
-const STEPS: HStep[] = [1, 2, 3, 4, 5];
+const STEPS: HStep[] = [1, 2, 3, 4, 5, 6];
 
 test('les heures s’écrivent en lettres comme on les dit', () => {
   assert.equal(wordsOf({ h: 3, m: 0 }), 'trois heures');
@@ -59,11 +59,11 @@ test('les angles : la petite aiguille avance avec les minutes', () => {
 });
 
 test('les étapes par classe suivent le cycle 2', () => {
-  assert.deepEqual(stepsFor('cp'), [1, 2]);
-  assert.deepEqual(stepsFor('ce1'), [1, 2, 3]);
-  assert.deepEqual(stepsFor('ce2'), [2, 3, 4, 5]);
+  assert.deepEqual(stepsFor('cp'), [1]);
+  assert.deepEqual(stepsFor('ce1'), [1, 2, 3, 5]);
+  assert.deepEqual(stepsFor('ce2'), [3, 4, 5, 6]);
   for (const g of Object.keys(STEPS_BY_GRADE) as Array<keyof typeof STEPS_BY_GRADE>) assert.ok(stepsFor(g).includes(defaultStep(g)) || g === 'cm1' || g === 'cm2', `étape par défaut absente pour ${g}`);
-  assert.equal(H_STEPS.length, 5);
+  assert.equal(H_STEPS.length, 6);
 });
 
 test('« Lis l’heure » : une seule bonne réponse, trois choix différents, dans la grille de l’étape', () => {
@@ -208,4 +208,30 @@ test('une durée se calcule en sauts', async () => {
   assert.deepEqual(jumpsOf({ h: 8, m: 30 }, 15).map((x) => x.min), [15]);
   assert.deepEqual(jumpsOf({ h: 3, m: 0 }, 120).map((x) => x.min), [120]);
   for (let h = 1; h <= 12; h++) for (const m of [0, 15, 30, 45]) for (const d of DURATIONS) assert.equal(jumpsOf({ h, m }, d).reduce((s, x) => s + x.min, 0), d);
+});
+
+test('« Durées en minutes » (CE2) : des durées de 10 min à 3 h par 5 min, départ et arrivée sur la grille des 5 minutes', () => {
+  let nonQuart = 0;
+  for (let seed = 1; seed <= 300; seed++) {
+    const r = makeDuree(rngOf(seed), undefined, true);
+    assert.ok(DURATIONS_FINE.includes(r.minutes));
+    assert.equal(r.start.m % 5, 0);
+    assert.equal(r.end.m % 5, 0);
+    assert.equal(r.choices[r.answer], r.minutes);
+    assert.equal(new Set(r.choices).size, 3);
+    assert.ok(r.choices.every((c) => c >= 5 && c <= 240));
+    if (r.minutes % 15 !== 0) nonQuart++;
+  }
+  assert.ok(nonQuart > 100, 'les durées en minutes doivent sortir des quarts d’heure');
+  for (let h = 1; h <= 12; h++) for (const m of [0, 5, 20, 40, 55]) for (const d of DURATIONS_FINE) assert.equal(jumpsOfTime({ h, m }, d).reduce((s, x) => s + x.min, 0), d);
+});
+
+test('Les étapes de durées ne posent que des durées ; les durées du CE1 restent en quarts d’heure', () => {
+  assert.equal(kindFor(5, 0), 'duree');
+  assert.equal(kindFor(6, 1), 'duree');
+  for (let seed = 1; seed <= 100; seed++) {
+    const r = makeDuree(rngOf(seed));
+    assert.equal(r.minutes % 15, 0);
+    assert.equal(r.start.m % 15, 0);
+  }
 });

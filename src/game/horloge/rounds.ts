@@ -8,12 +8,12 @@ import type { Time } from './time';
  * « L'Horloge » — règles, étapes, génération des questions et barème.
  *
  * Compétence : lire l'heure sur une horloge à aiguilles, placer les aiguilles pour une heure donnée, puis calculer une durée (cycle 2).
- * Cinq étapes, une seule difficulté nouvelle à chaque fois : heures entières · demi-heures · quarts d'heure · minutes par 5 · durées.
+ * Six étapes, une seule difficulté nouvelle à chaque fois : heures entières · demi-heures · quarts d'heure · minutes par 5 · durées en quarts d'heure · durées en minutes.
  * Dans les quatre premières, la partie alterne « Lis l'heure » (3 choix) et « Place les aiguilles » (boutons + et −, sans glisser).
  * Chaque question est fabriquée à partir de sa solution : elle a toujours une bonne réponse connue.
  */
 
-export type HStep = 1 | 2 | 3 | 4 | 5;
+export type HStep = 1 | 2 | 3 | 4 | 5 | 6;
 export type HKind = 'lire' | 'placer' | 'duree';
 
 export const H_STEPS: Array<{ id: HStep; label: string; hint: string }> = [
@@ -21,7 +21,8 @@ export const H_STEPS: Array<{ id: HStep; label: string; hint: string }> = [
   { id: 2, label: 'Demi-heures', hint: 'Les heures entières, et la demie : la grande aiguille est sur le 6.' },
   { id: 3, label: 'Quarts d’heure', hint: 'Heure pile, et quart, demie, moins le quart.' },
   { id: 4, label: 'Les minutes', hint: 'Chaque chiffre du cadran vaut 5 minutes.' },
-  { id: 5, label: 'Les durées', hint: 'Combien de temps s’est écoulé entre deux heures ?' },
+  { id: 5, label: 'Les durées', hint: 'Combien de temps entre deux heures, en heures, demi-heures et quarts d’heure ?' },
+  { id: 6, label: 'Durées en minutes', hint: 'De 8 h 30 à 8 h 50 : combien de minutes ?' },
 ];
 
 export const H_DIFFS: Array<{ id: Diff; label: string; hint: string }> = [
@@ -30,17 +31,21 @@ export const H_DIFFS: Array<{ id: Diff; label: string; hint: string }> = [
   { id: 'expert', label: 'Expert', hint: 'Un cadran sans chiffres, seulement les traits. 3 vies.' },
 ];
 
-/** Les étapes proposées selon la classe (programme de cycle 2 : CP heures et demi-heures, CE2 quarts d'heure et minutes). */
+/**
+ * Les étapes proposées selon la classe, d'après le programme de mathématiques du cycle 2 (« repérage dans le temps et les durées ») :
+ * CP, heures entières ; CE1, heures, demi-heures et quarts d'heure, durées en heures, demi-heures et quarts d'heure ;
+ * CE2, heures et minutes, durées en minutes. Le CM n'a pas d'étape : le jeu n'y est pas proposé.
+ */
 export const STEPS_BY_GRADE: Record<Grade, HStep[]> = {
-  cp: [1, 2],
-  ce1: [1, 2, 3],
-  ce2: [2, 3, 4, 5],
-  cm1: [3, 4, 5],
-  cm2: [3, 4, 5],
+  cp: [1],
+  ce1: [1, 2, 3, 5],
+  ce2: [3, 4, 5, 6],
+  cm1: [6],
+  cm2: [6],
 };
 
 export const stepsFor = (g: Grade): HStep[] => STEPS_BY_GRADE[g];
-export const defaultStep = (g: Grade): HStep => (g === 'cp' ? 1 : g === 'ce1' ? 2 : g === 'ce2' ? 3 : 4);
+export const defaultStep = (g: Grade): HStep => (g === 'cp' ? 1 : g === 'ce1' ? 2 : g === 'ce2' ? 3 : 6);
 
 export const isHStep = (v: unknown): v is HStep => v === 1 || v === 2 || v === 3 || v === 4 || v === 5;
 export const isHDiff = (v: unknown): v is Diff => v === 'apprenti' || v === 'standard' || v === 'expert';
@@ -61,13 +66,17 @@ export const MINUTES: Record<HStep, number[]> = {
   3: [0, 15, 30, 45],
   4: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55],
   5: [0, 15, 30, 45],
+  6: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55],
 };
 
 /** Pas de la grande aiguille quand on place les aiguilles ; 0 = elle reste sur le 12 (étape 1). */
-export const MIN_STEP: Record<HStep, number> = { 1: 0, 2: 30, 3: 15, 4: 5, 5: 5 };
+export const MIN_STEP: Record<HStep, number> = { 1: 0, 2: 30, 3: 15, 4: 5, 5: 5, 6: 5 };
 
 /** Les durées possibles à l'étape 5, en minutes (de 30 min à 4 h). */
 export const DURATIONS = [30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240];
+
+/** Les durées possibles à l'étape 6, en minutes, de 10 min à 3 h par 5 min (8 h 30 à 8 h 50, 15 h 40 à 16 h 05). */
+export const DURATIONS_FINE = Array.from({ length: 35 }, (_, i) => 10 + i * 5);
 
 /** Le genre d'erreur, pour dire à l'enfant ce qu'il faut regarder. */
 export type Fault = 'inverse' | 'heure' | 'minutes' | 'deux' | 'duree';
@@ -146,12 +155,13 @@ export function makePlacer(step: HStep, rng: Rng, avoid?: Time): PlacerRound {
   return { kind: 'placer', time };
 }
 
-export function makeDuree(rng: Rng, avoid?: Time): DureeRound {
-  let start = randomTime(5, rng);
-  for (let i = 0; i < 12 && avoid && sameTime(start, avoid); i++) start = randomTime(5, rng);
-  const minutes = pick(DURATIONS, rng);
+export function makeDuree(rng: Rng, avoid?: Time, fine = false): DureeRound {
+  const grid: HStep = fine ? 6 : 5;
+  let start = randomTime(grid, rng);
+  for (let i = 0; i < 12 && avoid && sameTime(start, avoid); i++) start = randomTime(grid, rng);
+  const minutes = pick(fine ? DURATIONS_FINE : DURATIONS, rng);
   const end = addMinutes(start, minutes);
-  const near = [15, -15, 30, -30, 60, -60].map((d) => minutes + d).filter((d) => d >= 15 && d <= 240 && d !== minutes);
+  const near = (fine ? [5, -5, 10, -10, 15, -15, 60, -60] : [15, -15, 30, -30, 60, -60]).map((d) => minutes + d).filter((d) => d >= (fine ? 5 : 15) && d <= 240 && d !== minutes);
   const lures: number[] = [];
   for (const d of shuffle(near, rng)) if (lures.length < 2 && !lures.includes(d)) lures.push(d);
   const all = shuffle([minutes, ...lures], rng);
@@ -162,12 +172,12 @@ export function roundSig(r: Round): string {
   return r.kind === 'duree' ? `d|${digitalOf(r.start)}|${r.minutes}` : `${r.kind[0]}|${digitalOf(r.time)}`;
 }
 
-/** Les parties alternent « lis l'heure » et « place les aiguilles » ; l'étape 5 ne pose que des durées. */
-export const kindFor = (step: HStep, index: number): HKind => (step === 5 ? 'duree' : index % 2 === 0 ? 'lire' : 'placer');
+/** Les parties alternent « lis l'heure » et « place les aiguilles » ; les étapes 5 et 6 ne posent que des durées. */
+export const kindFor = (step: HStep, index: number): HKind => (step >= 5 ? 'duree' : index % 2 === 0 ? 'lire' : 'placer');
 
 export function makeRound(step: HStep, index: number, rng: Rng, avoid?: Time): Round {
   const k = kindFor(step, index);
-  return k === 'lire' ? makeLire(step, rng, avoid) : k === 'placer' ? makePlacer(step, rng, avoid) : makeDuree(rng, avoid);
+  return k === 'lire' ? makeLire(step, rng, avoid) : k === 'placer' ? makePlacer(step, rng, avoid) : makeDuree(rng, avoid, step === 6);
 }
 
 // ───────────── Le retour d'erreur : ce qu'il faut regarder ─────────────
