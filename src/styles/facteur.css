@@ -1,6 +1,16 @@
+html[data-theme="dark"] .fct {
+  --fct-tapis-1: var(--marine-600);
+  --fct-tapis-2: var(--marine-500);
+}
 /* ───────── « Le facteur » (CP) : colis sur un tapis, boîtes aux lettres ─────────
    Écriture sans empattement et à « a » et « g » d'une seule forme quand le poste en dispose (comme à l'école) ; les lettres muettes sont grisées. */
 .fct {
+  /* tapis : marine (30 %) ; en thème sombre il s'éclaircit pour rester visible sur le papier bleu nuit */
+  --fct-tapis-1: var(--marine-800);
+  --fct-tapis-2: var(--marine-700);
+  --fct-colis-1: var(--dore-300);
+  --fct-colis-2: var(--dore-400);
+  --fct-plaque: var(--ivoire-50); /* les images sont dessinées sur fond crème : la plaque reste claire dans tous les thèmes */
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -16,26 +26,35 @@
 }
 .fct-prog {
   flex: 1 1 auto;
-  height: 14px;
+  height: 16px;
   overflow: hidden;
-  border: 2px solid var(--color-ink);
-  border-radius: 8px;
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-rond);
   background: var(--papier-clair);
 }
 .fct-prog span {
   display: block;
   height: 100%;
-  background: var(--color-ribbon);
-  transition: width 0.4s ease-out;
+  border-radius: var(--rayon-rond);
+  background: linear-gradient(var(--dore-300), var(--dore-500));
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fct-count {
+  min-width: 3.4em;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--encre-douce);
+  white-space: nowrap;
 }
 .fct-score {
   min-width: 4.5em;
   font-family: var(--font-display);
   font-size: 20px;
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 .fct-mult {
-  color: var(--color-ribbon);
+  color: var(--ruban);
 }
 .fct-belt {
   position: relative;
@@ -46,6 +65,8 @@
   min-height: 0;
   padding-bottom: 22px;
   overflow: hidden;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(var(--papier-voile), transparent 85%); /* la scène : un fond doux au-dessus du tapis */
 }
 .fct-belt::before,
 .fct-belt::after {
@@ -59,7 +80,7 @@
 .fct-belt::before {
   right: -10px;
   left: calc(-10px - 4cqw);
-  background: repeating-linear-gradient(90deg, #142b50 0 2cqw, #1d3a68 2cqw 4cqw);
+  background: repeating-linear-gradient(90deg, var(--fct-tapis-1) 0 2cqw, var(--fct-tapis-2) 2cqw 4cqw);
   animation: fct-belt calc(var(--ride, 44s) / 25) linear infinite;
   will-change: transform;
 }
@@ -67,7 +88,9 @@
 .fct-belt::after {
   right: -10px;
   left: -10px;
-  border: 2px solid var(--color-ink);
+  border: 2px solid var(--encre);
+  border-radius: 4px;
+  box-shadow: inset 0 4px 0 rgb(255 255 255 / 0.16); /* reflet du rouleau */
 }
 @keyframes fct-belt {
   to {
@@ -80,14 +103,14 @@
   display: flex;
   align-items: stretch;
   justify-content: stretch;
-  --pw: min(44cqw, 34cqh);
+  --pw: min(52cqw, 40cqh);
   width: var(--pw);
   aspect-ratio: 1;
   padding: min(2.4cqw, 1.8cqh); /* en cq, pas en % : un % se calcule sur la largeur du parent */
-  border: 3px solid var(--color-ink);
+  border: 3px solid var(--encre);
   border-radius: 12px;
-  background: #f5b536;
-  box-shadow: 0 3px 0 rgba(27, 25, 21, 0.45); /* l'ombre touche le tapis */
+  background: linear-gradient(var(--fct-colis-1), var(--fct-colis-2)); /* papier kraft doré */
+  box-shadow: 0 3px 0 rgb(var(--noir-rgb) / 0.35), var(--ombre-2); /* l'ombre touche le tapis */
   animation: fct-ride var(--ride, 44s) linear infinite;
 }
 .fct-parcel::before {
@@ -97,7 +120,7 @@
   bottom: -3px;
   left: 46%;
   width: 8%;
-  background: var(--s-ffffff-045, rgba(255, 255, 255, 0.45));
+  background: rgb(255 253 249 / 0.55); /* le ruban adhésif */
 }
 .fct-parcel.is-sent {
   animation: fct-send 0.7s ease-in both;
@@ -127,6 +150,7 @@
 }
 .fct-img,
 .fct-emoji {
+  /* image ou dessin de secours : même plaque */
   position: relative;
   z-index: 1;
   display: flex;
@@ -136,7 +160,8 @@
   min-width: 0;
   min-height: 0;
   border-radius: 8px;
-  background: var(--s-fdf9ee, #fdf9ee); /* le fond crème des images générées */
+  background: var(--fct-plaque); /* le fond crème des images générées */
+  box-shadow: inset 0 0 0 1px rgb(20 43 80 / 0.12);
   object-fit: contain;
   font-size: min(19cqw, 14.5cqh);
   line-height: 1;
@@ -148,7 +173,8 @@
   top: 12%;
   font-family: var(--font-display);
   font-size: 30px;
-  color: var(--color-ribbon);
+  color: var(--ruban);
+  text-shadow: 0 1px 0 var(--papier-clair);
   animation: fct-float 1s ease-out both;
 }
 @keyframes fct-float {
@@ -180,12 +206,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 0;
   min-height: 0;
   padding: 0;
   border: 0;
+  border-radius: 14px;
   background: none;
   cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
@@ -196,25 +224,48 @@
   max-height: 22cqh;
 }
 .fct-box-body {
-  fill: #f2c230;
-  stroke: var(--color-ink);
+  fill: var(--dore-400);
+  stroke: var(--encre);
   stroke-width: 3;
+  stroke-linejoin: round;
+}
+.fct-box-shine {
+  fill: rgb(255 253 249 / 0.38);
+}
+.fct-box-door {
+  fill: none;
+  stroke: rgb(20 43 80 / 0.28);
+  stroke-width: 2;
+}
+.fct-box-flag rect {
+  fill: var(--ruban);
+  stroke: var(--encre);
+  stroke-width: 1.5;
 }
 .fct-box-slot {
-  fill: var(--color-ink);
+  fill: var(--encre);
 }
 .fct-box-flag {
-  fill: var(--color-ribbon);
-  stroke: var(--color-ink);
-  stroke-width: 1.5;
   transform: translateY(26px);
-  transition: transform 0.25s ease-out;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) {
+  .fct-box:is([data-state="idle"], [data-state="hint"]):hover {
+    transform: translateY(-3px);
+  }
+}
+.fct-box:focus-visible {
+  outline: 3px solid var(--encre);
+  outline-offset: 3px;
 }
 .fct-box[data-state="ok"] .fct-box-flag {
   transform: none;
 }
 .fct-box[data-state="ok"] .fct-box-body {
-  fill: #7fc47a;
+  fill: var(--reussite);
+}
+.fct-box[data-state="ok"] .fct-box-shine {
+  fill: rgb(255 253 249 / 0.22);
 }
 .fct-word {
   display: flex;
@@ -224,8 +275,9 @@
   height: clamp(54px, 11cqh, 78px); /* même hauteur pour les trois étiquettes, quelle que soit la longueur du mot */
   line-height: 1;
   padding: 2px 6px 5px;
-  border: 2px solid var(--color-ink);
-  border-radius: 8px;
+  margin-top: -3px; /* la plaque est vissée sous la boîte */
+  border: 2px solid var(--encre);
+  border-radius: 4px 4px 10px 10px;
   background: var(--papier-clair);
   font-size: clamp(20px, 5.4cqw, 46px);
   font-weight: 700;
@@ -235,7 +287,7 @@
   white-space: nowrap;
 }
 .fct-mute {
-  color: var(--t-566179, #566179);
+  color: var(--encre-pale);
   font-weight: 400;
 }
 .fct-box[data-state="off"],
@@ -259,10 +311,11 @@
   animation: fct-pulse 0.9s ease-in-out infinite;
 }
 .fct-box[data-state="hint"] .fct-word {
-  box-shadow: 0 0 0 4px var(--color-ribbon);
+  box-shadow: 0 0 0 4px var(--ruban);
 }
 .fct-box[data-state="ok"] .fct-word {
-  background: var(--s-d9f0d4, #d9f0d4);
+  background: var(--papier-voile);
+  background: color-mix(in srgb, var(--reussite) 22%, var(--papier-clair));
 }
 @keyframes fct-shake {
   25% {
@@ -278,12 +331,30 @@
   }
 }
 .fct-stars {
-  margin: 4px 0;
-  font-size: 46px;
-  letter-spacing: 0.12em;
-  line-height: 1.1;
-  text-align: center;
-  color: var(--color-ribbon);
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+.fct-star {
+  width: clamp(44px, 12cqw, 64px);
+  height: auto;
+  fill: none;
+  stroke: var(--encre);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.fct-star.is-on {
+  fill: var(--dore-400);
+}
+.fct-star.is-on.is-new {
+  animation: fct-star-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes fct-star-pop {
+  from {
+    transform: scale(0.4) rotate(-12deg);
+    opacity: 0;
+  }
 }
 .fct-missed {
   margin: 4px 0 0;
@@ -292,8 +363,8 @@
   display: inline-block;
   margin: 3px 6px 3px 0;
   padding: 1px 10px 3px;
-  border: 2px solid var(--color-ink);
-  border-radius: 8px;
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-controle);
   background: var(--papier-clair);
   font-family: "Andika", "Comic Sans MS", "Comic Neue", "Chalkboard SE", "Century Gothic", "Trebuchet MS", Verdana, sans-serif;
   font-size: 24px;
@@ -303,8 +374,13 @@
   .fct-belt::before,
   .fct-pts,
   .fct-box,
-  .fct-box[data-state="hint"] .fct-box-art {
+  .fct-box[data-state="hint"] .fct-box-art,
+  .fct-star.is-new {
     animation: none !important;
+  }
+  .fct-box,
+  .fct-box-flag {
+    transition: none;
   }
   .fct-parcel {
     animation: none !important; /* sans mouvement : le colis reste au milieu du tapis */
@@ -331,3 +407,14 @@
   font-size: 17px;
 }
 
+
+/* pictogrammes du « Comment jouer » */
+.fct-ico {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

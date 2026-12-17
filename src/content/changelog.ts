@@ -24,6 +24,18 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.99',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'Le facteur dans la nouvelle présentation',
+    changes: [
+      { kind: 'better', text: "Le facteur : l'écran de jeu reprend les couleurs et les ombres du reste du site (ivoire, marine, doré), en thème clair comme en thème sombre. Les boîtes aux lettres ont un relief, une porte et une plaque vissée dessous qui porte le mot." },
+      { kind: 'better', text: "Le facteur : le colis est en papier kraft doré avec son ruban adhésif, le tapis a son reflet, et la scène a un fond doux. Le colis est plus grand sur tablette et téléphone." },
+      { kind: 'better', text: "Le facteur : la barre de progression est ronde et dorée, avec le nombre de colis rangés (par exemple 3 / 16). Les boîtes se soulèvent légèrement au survol et ont un contour de focus visible au clavier." },
+      { kind: 'fix', text: "Le facteur : plus aucun caractère de texte à la place d'une icône. Les étoiles de fin de partie et les pictogrammes de l'aide sont dessinés, et les étoiles apparaissent l'une après l'autre (sans mouvement si le réglage de l'appareil le demande)." },
+    ],
+  },
+  {
     version: '1.98',
     date: '17 décembre 2026',
     iso: '2026-12-17',

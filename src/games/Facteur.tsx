@@ -16,7 +16,7 @@ import { effectiveGrade, gradeLabel } from '../game/grade';
 import { loadSettings, saveSettings } from '../game/storage';
 import type { Settings } from '../game/storage';
 import { hasPicture } from '../game/facteur/pictures';
-import { Mailbox, Mark, PictureView } from '../components/FacteurParts';
+import { FctIcon, Mailbox, Mark, PictureView, Stars } from '../components/FacteurParts';
 import { PauseDialog, useAutoPause } from '../components/PauseDialog';
 import { inkBurstOn, shakeEl } from '../game/fx';
 import { juiceFor } from '../game/feedback';
@@ -33,6 +33,7 @@ import type { FLevel } from '../game/facteur/words';
 import type { SessionInfo, StudentAccount } from '../server/types';
 
 /** Côté élève, « Niveau » est réservé à la classe (CP à CM2) : les quatre paliers de sons s'appellent des étapes. */
+const starsText = (n: number) => `${n} étoile${n > 1 ? 's' : ''}`;
 const stepName = (n: number) => `Étape ${n}`;
 
 /**
@@ -51,7 +52,6 @@ interface Props {
 type Phase = 'menu' | 'play' | 'over';
 type MenuView = 'main' | 'howto' | 'scores' | 'progress' | 'settings';
 
-const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
 const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 export default function Facteur({ account, onHome, onSessionLost, session, onSessions }: Props) {
@@ -336,6 +336,9 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
               <div className="fct-prog" role="progressbar" aria-label="Colis rangés" aria-valuemin={0} aria-valuemax={g.total} aria-valuenow={Math.min(done, g.total)}>
                 <span style={{ width: `${Math.round((Math.min(done, g.total) / Math.max(1, g.total)) * 100)}%` }} />
               </div>
+              <span className="fct-count" aria-hidden="true">
+                {Math.min(done, g.total)} / {g.total}
+              </span>
               <div className="fct-score" aria-label={`Score ${g.points}`}>
                 {g.mult > 1 && <b className="fct-mult">×{g.mult}</b>} {fmt(g.points)}
               </div>
@@ -410,7 +413,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
                   {r.stars === 3 ? 'Bravo, facteur !' : r.stars === 2 ? 'Très bien !' : 'Bien joué !'}
                 </h2>
                 <p className="fct-stars" aria-label={`${r.stars} étoile${r.stars > 1 ? 's' : ''} sur 3`}>
-                  {stars(r.stars)}
+                  <Stars n={r.stars} />
                 </p>
                 <div className="rule" aria-hidden="true" />
                 <p className="text-[18px] leading-snug">
@@ -423,7 +426,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
                 {cloud !== 'off' && (
                   <p className="mt-1 text-[14px] text-ink/75" role="status" aria-live="polite">
                     {cloud === 'sending' && 'Envoi du score à la classe…'}
-                    {cloud === 'sent' && 'Score envoyé à la classe ✓'}
+                    {cloud === 'sent' && 'Score envoyé à la classe.'}
                     {cloud === 'queued' && 'Pas de réseau : score gardé, envoyé plus tard.'}
                   </p>
                 )}
@@ -480,15 +483,15 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
       view === 'howto' ? (
         <ul className="howto-list">
           <li className="howto">
-            <kbd className="kbd">📦</kbd>
+            <kbd className="kbd"><FctIcon name="colis" /></kbd>
             <span>Le colis avance sur le tapis. Regarde l’image, prends ton temps : au bout, il refait un tour.</span>
           </li>
           <li className="howto">
-            <kbd className="kbd">✉</kbd>
+            <kbd className="kbd"><FctIcon name="boite" /></kbd>
             <span>Touche la boîte qui porte le mot de l’image.</span>
           </li>
           <li className="howto">
-            <kbd className="kbd">↺</kbd>
+            <kbd className="kbd"><FctIcon name="retour" /></kbd>
             <span>Raté ? Pas grave : la boîte se grise, essaie une autre. Le colis reviendra.</span>
           </li>
           <li className="howto">
@@ -508,7 +511,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
               return (
                 <li key={l.id}>
                   <strong>{stepName(l.id)}</strong>
-                  <span>{b ? `${stars(b.stars)} · ${fmt(b.score)} points` : 'Pas encore joué'}</span>
+                  <span>{b ? `${starsText(b.stars)} · ${fmt(b.score)} points` : 'Pas encore joué'}</span>
                 </li>
               );
             })}
@@ -565,7 +568,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
               },
               options: F_LEVELS.map((l) => {
                 const b = loadFBest(l.id);
-                return { id: String(l.id), label: stepName(l.id), hint: l.hint, disabled: !ready(l.id), record: ready(l.id) ? (b ? `${stars(b.stars)} · ${fmt(b.score)}` : undefined) : 'Bientôt' };
+                return { id: String(l.id), label: stepName(l.id), hint: l.hint, disabled: !ready(l.id), record: ready(l.id) ? (b ? `${starsText(b.stars)} · ${fmt(b.score)}` : undefined) : 'Bientôt' };
               }),
             }}
             extra={missing ? <p className="gm-note">Il manque encore des images pour cette étape.</p> : undefined}
