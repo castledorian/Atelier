@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cardCount, flatten, programText, run, shortest } from '../src/game/robot/program';
 import type { Level, Program } from '../src/game/robot/program';
-import { EXPERT_SLACK, FAULT_TEXT, R_STEPS, ROUNDS, RobotGame, LOOP_NEED, SLACK, STEPS_BY_GRADE, TRIES, defaultStep, isLoopStep, limitOf, makeRound, stepsFor } from '../src/game/robot/rounds';
+import { EXPERT_SLACK, LINE_LEN, goalOf, FAULT_TEXT, R_STEPS, ROUNDS, RobotGame, LOOP_NEED, SLACK, STEPS_BY_GRADE, TRIES, defaultStep, isLoopStep, limitOf, makeRound, stepsFor } from '../src/game/robot/rounds';
 import type { RStep } from '../src/game/robot/rounds';
 import type { Diff } from '../src/game/scoring';
 
@@ -87,8 +87,19 @@ test('Chaque labyrinthe est résoluble : la solution annoncée réussit, dans la
       }
 });
 
-test('Étapes 1 à 3 : pas de boucle ; seul Expert limite les cartes (le plus court plus un)', () => {
-  for (const step of [1, 2, 3] as RStep[])
+test('Étape 1 : une ligne droite sans mur ; le nombre de pas est entre 2 et 9 et tient dans le compteur', () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const r = makeRound(1, 'standard', rngOf(seed));
+    assert.equal(r.level.h, 1);
+    assert.equal(r.level.walls.length, 0);
+    assert.ok(r.best >= 2 && r.best <= 9 && r.best <= LINE_LEN);
+    assert.equal(r.budget, null);
+    assert.equal(r.level.goal.x, r.best);
+  }
+});
+
+test('Étapes 2 et 3 : pas de boucle ; seul Expert a un objectif de cartes (le plus court plus la marge)', () => {
+  for (const step of [2, 3] as RStep[])
     for (const diff of DIFFS)
       for (let seed = 1; seed <= 40; seed++) {
         const r = makeRound(step, diff, rngOf(seed));
@@ -113,20 +124,20 @@ test('Étapes 4 et 5 : la boucle est utile (un programme sans boucle est netteme
 });
 
 test('Le total de cartes compte les tours : la limite laisse toujours de la marge sur le plus court chemin, tours compris', () => {
-  for (const step of [1, 2, 3] as RStep[])
+  for (const step of [2, 3] as RStep[])
     for (let seed = 1; seed <= 80; seed++) {
       const r = makeRound(step, 'expert', rngOf(seed * 7));
       const flat = shortest(r.level);
       assert.ok(flat);
       const turns = flat.program.filter((i) => i === 'L' || i === 'R').length;
       assert.equal(flat.length, flat.program.length, 'chaque tour est une carte');
-      assert.ok(limitOf(r) >= flat.length + EXPERT_SLACK, `étape ${step} graine ${seed} : ${turns} tour(s) compris, limite ${limitOf(r)} pour ${flat.length}`);
+      assert.ok((goalOf(r) ?? 0) >= flat.length + EXPERT_SLACK, `étape ${step} graine ${seed} : ${turns} tour(s) compris, limite ${limitOf(r)} pour ${flat.length}`);
     }
   for (const step of [4, 5] as RStep[])
     for (const diff of ['standard', 'expert'] as const)
       for (let seed = 1; seed <= 80; seed++) {
         const r = makeRound(step, diff, rngOf(seed * 5));
-        assert.ok(limitOf(r) >= cardCount(r.solution) + 2, 'le modèle tient avec de la marge');
+        assert.ok((goalOf(r) ?? 0) >= cardCount(r.solution) + 2, 'le modèle tient avec de la marge');
       }
 });
 
@@ -137,7 +148,8 @@ test('Les niveaux de difficulté croissante : la taille de la grille et la compl
     return n / 40;
   };
   assert.ok(avg(1) < avg(3), 'tout droit plus court que le labyrinthe');
-  assert.equal(makeRound(1, 'standard', rngOf(1)).level.w, 6);
+  assert.equal(makeRound(1, 'standard', rngOf(1)).level.h, 1);
+  assert.equal(makeRound(3, 'standard', rngOf(1)).level.w, 6);
   assert.equal(makeRound(5, 'standard', rngOf(1)).level.w, 7);
 });
 
@@ -190,6 +202,16 @@ test('Le genre d’erreur est dit : mur, passé l’arrivée, loin de l’arriv�
     assert.ok(o2.kind === 'no' && o2.fault === 'ailleurs');
   }
   for (const f of Object.values(FAULT_TEXT)) assert.ok(f.length > 20);
+});
+
+test('Les limites ne bloquent jamais : un programme au-delà de l’objectif gagne, avec moins de points', () => {
+  const r = makeRound(3, 'expert', rngOf(9));
+  const g = new RobotGame(3, 'expert', rngOf(9));
+  assert.equal(g.round.best, r.best);
+  const long = [...g.round.solution];
+  while (cardCount(long) <= (goalOf(g.round) ?? 0)) long.splice(long.length - 1, 0, 'L', 'R');
+  const o = g.submit(long);
+  assert.equal(o.kind, 'ok');
 });
 
 test('Un programme vide ou trop long est refusé ; une partie fait ROUNDS labyrinthes', () => {

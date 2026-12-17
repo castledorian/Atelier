@@ -27,8 +27,10 @@ export const RELEASES: Release[] = [
     version: '1.108',
     date: '17 décembre 2026',
     iso: '2026-12-17',
-    title: 'Le robot : cartes et tours bien comptés',
+    title: 'Le robot : toujours jouable, « Tout droit » sur une ligne',
     changes: [
+      { kind: 'fix', text: 'Le robot : plus aucune limite ne bloque le joueur. Le nombre de cartes devient un objectif (Expert, boucles) : le dépasser rapporte moins de points mais on peut toujours finir son programme.' },
+      { kind: 'better', text: 'Le robot, étape « Tout droit » : le robot avance sur une ligne droite (plus de quadrillage) ; on compte les pas, on écrit le nombre avec − et +, puis on lance.' },
       { kind: 'fix', text: 'Le robot : le nombre de cartes autorisé compte maintenant les tours, avec une vraie marge. En Expert, il faut le chemin le plus court (tours compris) plus trois cartes ; en Standard et Expert avec les boucles, le modèle plus quatre ou deux cartes.' },
       { kind: 'better', text: 'Le robot : en Apprenti, les boucles ne sont plus limitées (la boucle est conseillée, pas imposée) ; les labyrinthes à boucles ont moins de murs.' },
       { kind: 'better', text: 'Le robot : quand toutes les cartes sont posées sans boucle, l’écran suggère la carte « Répéter ».' },

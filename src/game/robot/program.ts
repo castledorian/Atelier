@@ -41,7 +41,7 @@ export type Program = Instr[];
 export const isLoop = (i: Instr): i is Loop => typeof i !== 'string';
 
 /** Le nombre maximal d'ordres posés (cartes) dans un programme, boucles comprises. */
-export const MAX_CARDS = 18;
+export const MAX_CARDS = 30;
 export const REP_MIN = 2;
 export const REP_MAX = 5;
 /** Le nombre maximal d'ordres dans une boucle. */

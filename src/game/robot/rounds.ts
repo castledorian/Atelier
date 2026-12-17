@@ -16,7 +16,7 @@ import type { Dir, Level, Pos, Program, Run, Simple } from './program';
 export type RStep = 1 | 2 | 3 | 4 | 5;
 
 export const R_STEPS: Array<{ id: RStep; label: string; hint: string }> = [
-  { id: 1, label: 'Tout droit', hint: 'Avancer : compte les cases jusqu’à l’arrivée.' },
+  { id: 1, label: 'Tout droit', hint: 'Compte les pas jusqu’à l’étoile, puis écris le nombre.' },
   { id: 2, label: 'Tourner', hint: 'Avancer et tourner. Gauche et droite sont celles du robot.' },
   { id: 3, label: 'Labyrinthe', hint: 'Plusieurs virages : contourne les murs.' },
   { id: 4, label: 'Répéter', hint: 'Un bloc répète des ordres : moins de cartes pour le même chemin.' },
@@ -61,6 +61,8 @@ export const LOOP_NEED = 3;
 
 export const hBoard = (step: RStep, diff: Diff): string => `etape${step}-${diff}`;
 export const isLoopStep = (s: RStep): boolean => s >= 4;
+/** Étape « Tout droit » : une ligne droite (pas de quadrillage) ; on compte les pas puis on écrit le nombre (de 1 à LINE_LEN). */
+export const LINE_LEN = 12;
 export const gridSize = (s: RStep): number => (isLoopStep(s) ? 7 : 6);
 
 export type Fault = 'mur' | 'depasse' | 'ailleurs';
@@ -144,6 +146,11 @@ const WALL_P: Record<RStep, number> = { 1: 0.15, 2: 0.2, 3: 0.4, 4: 0.5, 5: 0.5 
 
 /** Un labyrinthe de l'étape : toujours résoluble. Aux étapes de boucles, aucun raccourci ne dispense de la boucle. */
 export function makeRound(step: RStep, diff: Diff, rng: Rng): Round {
+  if (step === 1) {
+    const n = between(2, 9, rng);
+    const level: Level = { w: LINE_LEN + 1, h: 1, walls: [], start: { x: 0, y: 0, dir: 1 }, goal: { x: n, y: 0 } };
+    return { step, level, solution: times(n, 'F'), best: n, budget: null };
+  }
   const size = gridSize(step);
   for (let attempt = 0; attempt < 600; attempt++) {
     const model = modelFor(step, rng);
@@ -163,8 +170,10 @@ export function makeRound(step: RStep, diff: Diff, rng: Rng): Round {
   throw new Error(`Aucun labyrinthe pour l’étape ${step}`);
 }
 
-/** Le nombre de cartes que le joueur peut poser. */
-export const limitOf = (r: Round): number => Math.min(MAX_CARDS, r.budget ?? MAX_CARDS);
+/** Le nombre maximal de cartes posables (assez large pour qu'un programme juste ne soit jamais refusé). */
+export const limitOf = (_r?: Round): number => MAX_CARDS;
+/** L'objectif de cartes (Expert, boucles) : le dépasser fait gagner moins de points, mais ne bloque jamais. */
+export const goalOf = (r: Round): number | null => r.budget;
 
 // ───────────── La partie ─────────────
 
@@ -243,7 +252,8 @@ export class RobotGame {
     const first = this.tries === 0;
     const mult = this.mult;
     const short = cards <= this.round.best;
-    const points = Math.round(answerPoints(ANSWER_POINTS * (first ? 1 : 0.5), efficiency(cards, this.round.best), mult));
+    const over = this.round.budget !== null && cards > this.round.budget;
+    const points = Math.round(answerPoints(ANSWER_POINTS * (first ? 1 : 0.5) * (over ? 0.5 : 1), efficiency(cards, this.round.best), mult));
     this.points += points;
     if (first) this.streak++;
     this.bestStreak = Math.max(this.bestStreak, this.streak);
@@ -298,6 +308,7 @@ export class RobotGame {
 
 /** La grille décrite en mots : où est le robot, où est l'arrivée, combien de murs. Sans donner le chemin. */
 export function levelText(l: Level, pos: Pos & { dir: Dir } = l.start): string {
+  if (l.h === 1) return `Une ligne droite : le robot est au début et regarde vers la droite. Compte les pas jusqu’à l’étoile.`;
   const col = (p: Pos) => `colonne ${p.x + 1}, ligne ${p.y + 1}`;
   return `Labyrinthe de ${l.w} colonnes sur ${l.h} lignes, ${l.walls.length} mur${l.walls.length > 1 ? 's' : ''}. Le robot est en ${col(pos)} et regarde ${DIR_TEXT[pos.dir]}. L’arrivée est en ${col(l.goal)}.`;
 }

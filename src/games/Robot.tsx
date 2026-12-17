@@ -6,7 +6,7 @@ import { GameProgress } from '../components/GameProgress';
 import { GameMenu, GameSub } from '../components/GameMenu';
 import { SettingsRow } from '../components/MenuParts';
 import { PauseDialog, useAutoPause } from '../components/PauseDialog';
-import { LoopIcon, OrderIcon, RobotBoard, ProgramView, trailOf } from '../components/RobotParts';
+import { LoopIcon, OrderIcon, RobotBoard, RobotLine, ProgramView, trailOf } from '../components/RobotParts';
 import { Check, StarRow } from '../components/StarRow';
 import { Sfx } from '../game/audio';
 import { feedBoss } from '../game/boss/state';
@@ -18,7 +18,7 @@ import { motionReduced } from '../game/motion';
 import { addLog } from '../game/progress';
 import { LOOP_BODY_MAX, cardCount, isLoop, run } from '../game/robot/program';
 import type { Pos, Program, State } from '../game/robot/program';
-import { FAULT_TEXT, R_DIFFS, R_STEPS, HANDS, ROUNDS, RobotGame, TRIES, defaultStep, hBoard, isLoopStep, levelText, limitOf, stepsFor } from '../game/robot/rounds';
+import { FAULT_TEXT, R_DIFFS, R_STEPS, HANDS, ROUNDS, RobotGame, TRIES, defaultStep, goalOf, hBoard, isLoopStep, levelText, LINE_LEN, limitOf, stepsFor } from '../game/robot/rounds';
 import type { Outcome, RResult, RStep } from '../game/robot/rounds';
 import { clearRScores, loadRBest, loadRPrefs, saveRPrefs, saveRResult } from '../game/robot/scores';
 import type { Diff } from '../game/scoring';
@@ -92,12 +92,14 @@ export default function Robot({ account, onHome }: Props) {
   const [paused, setPaused] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const [ed, setEd] = useState<Editor>(EMPTY);
+  /** étape « Tout droit » : le nombre de pas écrit par l'élève */
+  const [count, setCount] = useState(0);
   const [anim, setAnim] = useState<Anim | null>(null);
   const [trail, setTrail] = useState<Pos[] | null>(null);
   const [said, setSaid] = useState<{ text: string; ok: boolean | null }>({ text: '', ok: null });
   const [result, setResult] = useState<{ r: RResult; record: boolean } | null>(null);
-  const live = useRef({ phase, step, paused, settings, overAt: 0, ed, anim });
-  live.current = { ...live.current, phase, step, paused, settings, ed, anim };
+  const live = useRef({ phase, step, paused, settings, overAt: 0, ed, anim, count });
+  live.current = { ...live.current, phase, step, paused, settings, ed, anim, count };
 
   useEffect(() => {
     document.documentElement.dataset.text = settings.textSize;
@@ -121,6 +123,7 @@ export default function Robot({ account, onHome }: Props) {
   const startRound = (g: RobotGame) => {
     window.clearTimeout(timer.current);
     setEd(EMPTY);
+    setCount(0);
     setAnim(null);
     setTrail(null);
     setSaid({ text: '', ok: null });
@@ -191,13 +194,15 @@ export default function Robot({ account, onHome }: Props) {
   const full = () => cardCount(live.current.ed.p) >= limit();
   const refuse = () => {
     sfx.play('error');
-    const noLoop = isLoopStep(gameRef.current?.step ?? 1) && !live.current.ed.p.some((i) => isLoop(i));
-    setSaid({
-      text: noLoop
-        ? `Tu as posé toutes les cartes autorisées (${limit()}). Les mêmes ordres reviennent ? Essaie la carte « Répéter » : elle les refait plusieurs fois avec moins de cartes.`
-        : `Tu as posé toutes les cartes autorisées (${limit()}). Retire-en une pour changer ton programme.`,
-      ok: false,
-    });
+    setSaid({ text: `Tu as posé le maximum de cartes (${limit()}). Retire-en une pour continuer.`, ok: false });
+  };
+
+  const stepCount = (d: 1 | -1) => {
+    if (!canEdit()) return;
+    sfx.unlock();
+    sfx.play('select');
+    setSaid({ text: '', ok: null });
+    setCount((c) => Math.max(0, Math.min(LINE_LEN, c + d)));
   };
 
   const addOrder = (op: 'F' | 'L' | 'R') => {
@@ -282,10 +287,10 @@ export default function Robot({ account, onHome }: Props) {
   const launch = () => {
     const g = gameRef.current;
     if (!g || !canEdit()) return;
-    const { p } = live.current.ed;
-    if (!valid(p)) {
+    const p: Program = g.step === 1 ? Array.from({ length: live.current.count }, () => 'F' as const) : live.current.ed.p;
+    if (g.step === 1 ? p.length === 0 : !valid(p)) {
       sfx.play('error');
-      setSaid({ text: p.length === 0 ? 'Pose au moins une carte.' : 'Une boucle est vide : ajoute-lui des cartes ou retire-la.', ok: false });
+      setSaid({ text: p.length === 0 ? (g.step === 1 ? 'Écris le nombre de pas.' : 'Pose au moins une carte.') : 'Une boucle est vide : ajoute-lui des cartes ou retire-la.', ok: false });
       return;
     }
     sfx.unlock();
@@ -315,12 +320,13 @@ export default function Robot({ account, onHome }: Props) {
       sfx.play('error');
       shakeEl(stageRef.current);
       setTrail(trailOf(o.run.states));
+      const why = g.step === 1 ? (o.fault === 'ailleurs' ? 'Le robot s’est arrêté avant l’étoile. Recompte les pas.' : 'Le robot a dépassé l’étoile. Recompte les pas.') : FAULT_TEXT[o.fault];
       if (o.retry) {
-        setSaid({ text: `${FAULT_TEXT[o.fault]} Essai ${g.tries + 1} sur ${TRIES[g.diff]}.`, ok: false });
+        setSaid({ text: `${why} Essai ${g.tries + 1} sur ${TRIES[g.diff]}.`, ok: false });
         setAnim(null);
         setStep('edit');
       } else {
-        setSaid({ text: `${FAULT_TEXT[o.fault]} Regarde un chemin possible.`, ok: false });
+        setSaid({ text: `${why} Regarde un chemin possible.`, ok: false });
         setStep('verdict');
         setAnim({ states: run(g.round.level, g.round.solution).states, i: 0, kind: 'solution', outcome: null, settled: true });
       }
@@ -381,6 +387,13 @@ export default function Robot({ account, onHome }: Props) {
         return;
       }
       if (live.current.step !== 'edit') return;
+      if (gameRef.current?.step === 1) {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowRight' || e.key === '+') (e.preventDefault(), stepCount(1));
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === '-' || e.key === 'Backspace') (e.preventDefault(), stepCount(-1));
+        else if (/^[0-9]$/.test(e.key) && !onButton) (e.preventDefault(), setCount(Math.min(LINE_LEN, Number(e.key))));
+        else if (e.key === 'Enter' && !onButton) (e.preventDefault(), launch());
+        return;
+      }
       if (e.key === 'ArrowUp') (e.preventDefault(), addOrder('F'));
       else if (e.key === 'ArrowLeft') (e.preventDefault(), addOrder('L'));
       else if (e.key === 'ArrowRight') (e.preventDefault(), addOrder('R'));
@@ -397,14 +410,16 @@ export default function Robot({ account, onHome }: Props) {
   const g = gameRef.current;
   if (phase === 'play' && g && !g.over) {
     const r = g.round;
-    const lim = limitOf(r);
     const solution = anim?.kind === 'solution';
     const n = cardCount(solution ? r.solution : ed.p);
     const pose: State = anim ? anim.states[anim.i] : { ...r.level.start, at: null };
     const shown = solution ? r.solution : ed.p;
     const editing = step === 'edit' && !paused;
     const showLoop = isLoopStep(g.step);
-    const limited = r.budget !== null;
+    const goal = goalOf(r);
+    const line = g.step === 1;
+    const hasLoop = ed.p.some((i) => isLoop(i));
+    const over = goal !== null && n > goal;
     const running = step === 'run' && anim !== null && anim.i < anim.states.length - 1;
 
     return (
@@ -427,63 +442,90 @@ export default function Robot({ account, onHome }: Props) {
               Mène le robot jusqu’à l’<strong>étoile</strong>.<span className="rb-tries"> Essai {Math.min(g.tries + 1, TRIES[diff])} sur {TRIES[diff]}</span>
             </p>
             <div className="rb-zone">
-              <RobotBoard level={r.level} robot={pose} hands={HANDS[diff]} trail={trail ?? undefined} label={levelText(r.level, pose)} />
+              {line ? (
+                <RobotLine goal={r.level.goal.x} pos={pose.x} len={LINE_LEN} label={levelText(r.level, pose)} />
+              ) : (
+                <RobotBoard level={r.level} robot={pose} hands={HANDS[diff]} trail={trail ?? undefined} label={levelText(r.level, pose)} />
+              )}
             </div>
             <div className="rb-ctl">
-              <div className="rb-progwrap" data-solution={solution ? 'true' : undefined}>
-                {solution && <p className="rb-solution">Un chemin possible</p>}
-                <ProgramView program={shown} open={solution ? null : ed.o} now={anim && anim.i > 0 ? anim.states[anim.i].at : null} readOnly={!editing} onRemove={removeAt} onRep={setRep} onOpen={openLoop} />
-              </div>
-              <p className="rb-meta" aria-live="polite">
-                <span className={n >= lim ? 'rb-meta-full' : undefined}>
-                  {limited ? `Cartes : ${n} sur ${lim}` : `${n} carte${n > 1 ? 's' : ''}`}
-                </span>
-                <span className="rb-meta-note"> · tourner compte aussi</span>
-                {ed.o !== null && editing && (
-                  <>
-                    {' · '}
-                    <span>Les cartes entrent dans la boucle.</span>{' '}
-                    <button type="button" className="rb-link" onClick={closeLoop}>
-                      Fermer la boucle
+              {line ? (
+                <>
+                  <div className="rb-stepper" data-solution={solution ? 'true' : undefined}>
+                    <button type="button" className="rb-step-btn" aria-label="Un pas de moins" disabled={!editing || count <= 0} onClick={() => stepCount(-1)}>
+                      −
                     </button>
-                  </>
-                )}
-              </p>
-              <div className="rb-palette" role="group" aria-label="Cartes d’ordres">
-                {(['F', 'L', 'R'] as const).map((op) => (
-                  <button key={op} type="button" className="rb-op" data-op={op} disabled={!editing} onClick={() => addOrder(op)}>
-                    <OrderIcon op={op} />
-                    <span>{op === 'F' ? 'Avancer' : op === 'L' ? 'À gauche' : 'À droite'}</span>
-                    <kbd className="rb-key" aria-hidden="true">
-                      {op === 'F' ? '↑' : op === 'L' ? '←' : '→'}
-                    </kbd>
-                  </button>
-                ))}
-                {showLoop && (
-                  <button type="button" className="rb-op rb-op-loop" disabled={!editing || ed.o !== null} onClick={addLoop}>
-                    <LoopIcon />
-                    <span>Répéter</span>
-                    <kbd className="rb-key" aria-hidden="true">
-                      R
-                    </kbd>
-                  </button>
-                )}
-              </div>
-              <div className="rb-tools">
-                <button type="button" className="rb-tool" disabled={!editing || ed.p.length === 0} onClick={undo}>
-                  Retirer la dernière
-                </button>
-                <button type="button" className="rb-tool" disabled={!editing || ed.p.length === 0} onClick={clearAll}>
-                  Tout effacer
-                </button>
-              </div>
+                    <output className="rb-step-n" aria-live="polite">
+                      {solution ? r.best : count}
+                    </output>
+                    <button type="button" className="rb-step-btn" aria-label="Un pas de plus" disabled={!editing || count >= LINE_LEN} onClick={() => stepCount(1)}>
+                      +
+                    </button>
+                  </div>
+                  <p className="rb-meta">{solution ? 'Voilà le bon nombre de pas.' : 'Combien de pas jusqu’à l’étoile ? Compte, puis écris le nombre.'}</p>
+                </>
+              ) : (
+                <>
+                  <div className="rb-progwrap" data-solution={solution ? 'true' : undefined}>
+                    {solution && <p className="rb-solution">Un chemin possible</p>}
+                    <ProgramView program={shown} open={solution ? null : ed.o} now={anim && anim.i > 0 ? anim.states[anim.i].at : null} readOnly={!editing} onRemove={removeAt} onRep={setRep} onOpen={openLoop} />
+                  </div>
+                  <p className="rb-meta" aria-live="polite">
+                    <span className={over ? 'rb-meta-full' : undefined}>{goal !== null ? `Cartes : ${n} · objectif ${goal}` : `${n} carte${n > 1 ? 's' : ''}`}</span>
+                    <span className="rb-meta-note">
+                      {over && isLoopStep(g.step) && !hasLoop
+                        ? ' · Les mêmes ordres reviennent ? Essaie « Répéter ».'
+                        : over
+                          ? ' · Tu peux continuer, mais tu gagneras moins de points.'
+                          : ' · tourner compte aussi'}
+                    </span>
+                    {ed.o !== null && editing && (
+                      <>
+                        {' · '}
+                        <span>Les cartes entrent dans la boucle.</span>{' '}
+                        <button type="button" className="rb-link" onClick={closeLoop}>
+                          Fermer la boucle
+                        </button>
+                      </>
+                    )}
+                  </p>
+                  <div className="rb-palette" role="group" aria-label="Cartes d’ordres">
+                    {(['F', 'L', 'R'] as const).map((op) => (
+                      <button key={op} type="button" className="rb-op" data-op={op} disabled={!editing} onClick={() => addOrder(op)}>
+                        <OrderIcon op={op} />
+                        <span>{op === 'F' ? 'Avancer' : op === 'L' ? 'À gauche' : 'À droite'}</span>
+                        <kbd className="rb-key" aria-hidden="true">
+                          {op === 'F' ? '↑' : op === 'L' ? '←' : '→'}
+                        </kbd>
+                      </button>
+                    ))}
+                    {showLoop && (
+                      <button type="button" className="rb-op rb-op-loop" disabled={!editing || ed.o !== null} onClick={addLoop}>
+                        <LoopIcon />
+                        <span>Répéter</span>
+                        <kbd className="rb-key" aria-hidden="true">
+                          R
+                        </kbd>
+                      </button>
+                    )}
+                  </div>
+                  <div className="rb-tools">
+                    <button type="button" className="rb-tool" disabled={!editing || ed.p.length === 0} onClick={undo}>
+                      Retirer la dernière
+                    </button>
+                    <button type="button" className="rb-tool" disabled={!editing || ed.p.length === 0} onClick={clearAll}>
+                      Tout effacer
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
             <div className="rb-foot">
               <p className="rb-say" data-ok={said.ok === null ? undefined : String(said.ok)} role="status" aria-live="polite">
                 {said.text}
               </p>
               {step === 'edit' && (
-                <button type="button" className="btn btn-primary rb-go" disabled={paused || ed.p.length === 0} onClick={launch}>
+                <button type="button" className="btn btn-primary rb-go" disabled={paused || (line ? count === 0 : ed.p.length === 0)} onClick={launch}>
                   Lancer le robot <Ico d={ICO_PLAY} />
                 </button>
               )}
