@@ -70,7 +70,7 @@
   cursor: pointer;
   min-height: 52px;
 }
-.ad-rail__b:hover:not(:disabled) { background: rgba(255, 255, 255, 0.09); }
+.ad-rail__b:hover:not(:disabled):not([aria-selected='true']) { background: rgba(255, 255, 255, 0.09); }
 .ad-rail__b:disabled { opacity: 0.45; cursor: not-allowed; }
 .ad-rail__t { font-weight: 700; font-size: 16px; }
 .ad-rail__h { font-size: 13px; color: var(--marine-200, #b9c8e3); }
@@ -176,3 +176,7 @@
   .ad-kpis strong { font-size: 26px; }
 }
 @media print { .ad-rail, .ad-refresh { display: none; } .ad-corps { display: block; } }
+
+/* Chiffres de l'équilibrage : cartes de même largeur, sans carte seule étirée sur la ligne */
+.ad-main .adm-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.ad-main .adm-kpis li { flex: none; }
