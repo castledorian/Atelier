@@ -33,7 +33,7 @@ import { feedBlock, markSeen, unseenItems } from '../game/goutte/store';
 import { GAME_NAMES } from '../game/sessionConfig';
 
 /** Jeux joués seulement sur l'appareil (pas de séances de classe) : leur nom pour le compteur de parties. */
-const LOCAL_GAME_NAMES: Record<string, string> = { pliage: 'Pliage', carte: 'Le cartographe', horloge: 'L’Horloge' };
+const LOCAL_GAME_NAMES: Record<string, string> = { pliage: 'Pliage', carte: 'Le cartographe', horloge: 'L’Horloge', robot: 'Le robot' };
 
 /**
  * « Ma goutte » : un Tamagotchi bienveillant.

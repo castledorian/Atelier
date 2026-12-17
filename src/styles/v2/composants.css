@@ -29,6 +29,7 @@
 .at-btn--large { min-height: 56px; padding: 0 var(--esp-7); font-size: 20px; }
 /* Dans un jeu, le bouton principal prend la couleur du jeu */
 [data-jeu] .at-btn--principal { --fond: var(--jeu); --fond-survol: var(--jeu-encre); --sur-fond: var(--sur-accent); }
+[data-jeu="robot"] { --jeu: var(--jeu-robot); --jeu-encre: var(--jeu-robot-encre); --jeu-voile: var(--jeu-robot-voile); }
 [data-jeu="facteur"] .at-btn--principal { --fond: var(--jeu-encre); --fond-survol: #5a4314; }
 
 /* Couleur de chaque jeu (une seule ligne à changer par jeu) */

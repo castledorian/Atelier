@@ -8,10 +8,10 @@ import type { InfoView } from './pages/Info';
  *  - la garde des écrans réservés (on ne revient pas, par l'historique, dans l'espace d'un compte déconnecté).
  */
 
-export type GameView = 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur' | 'pliage' | 'carte' | 'horloge';
+export type GameView = 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur' | 'pliage' | 'carte' | 'horloge' | 'robot';
 export type View = 'home' | 'login' | 'dashboard' | 'admin' | 'cave' | 'goutte' | InfoView | 'sessions' | GameView;
 
-export const GAME_VIEWS: readonly GameView[] = ['typing', 'math', 'memory', 'spelling', 'lexique', 'facteur', 'pliage', 'carte', 'horloge'];
+export const GAME_VIEWS: readonly GameView[] = ['typing', 'math', 'memory', 'spelling', 'lexique', 'facteur', 'pliage', 'carte', 'horloge', 'robot'];
 export const isGameView = (v: View): v is GameView => (GAME_VIEWS as readonly string[]).includes(v);
 
 export const HOME_TITLE = 'Atelier — jeux pour apprendre';
@@ -40,6 +40,7 @@ export const VIEW_TITLE: Record<View, string> = {
   pliage: 'Pliage — Atelier',
   carte: 'Le cartographe — Atelier',
   horloge: 'L’Horloge — Atelier',
+  robot: 'Le robot — Atelier',
 };
 
 export const viewTitle = (v: View): string => VIEW_TITLE[v];

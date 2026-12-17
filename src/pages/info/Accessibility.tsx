@@ -50,6 +50,10 @@ export function Accessibility({ onBack, onNav }: PageProps) {
             L’Horloge se joue au clavier (1, 2 ou 3 pour choisir une réponse ; flèches pour avancer les aiguilles, Entrée pour valider) ou avec des boutons + et − de 54 px. Chaque cadran est décrit aux lecteurs d’écran par la
             position de ses aiguilles, sans donner la réponse ; mais lire un cadran reste une tâche visuelle, et l’heure juste est lue à voix haute après une bonne réponse seulement si le son est activé.
           </li>
+          <li>
+            Le robot se joue entièrement au clavier (↑ avancer, ← à gauche, → à droite, R pour une boucle, Retour arrière pour retirer la dernière carte, Entrée pour lancer) ou avec des cartes de 60 px. Le labyrinthe est décrit aux lecteurs
+            d’écran (position du robot, direction, arrivée) sans donner le chemin ; mais suivre un trajet sur la grille reste une tâche visuelle.
+          </li>
           <li>Pas de réglage de police (dyslexie) ni de contraste maximal ; la taille du texte se règle dans chaque jeu.</li>
           <li>
             Les boutons font 44 px au doigt (tablette, téléphone). À la souris, les tableaux de l’espace enseignant sont plus compacts (de 30 à 37 px environ) pour montrer plus d’élèves à la fois. Les liens placés dans une phrase

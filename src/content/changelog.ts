@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.107',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'Nouveau jeu : Le robot',
+    changes: [
+      { kind: 'new', text: 'Le robot (CP à CM2, en bêta) : on écrit un programme avec des cartes (avancer, tourner à gauche, tourner à droite) pour mener un robot jusqu’à l’étoile dans un labyrinthe à carreaux, puis on le regarde l’exécuter.' },
+      { kind: 'new', text: 'Cinq étapes : tout droit et tourner (CP, CE1), labyrinthe (CE1, CE2), puis la carte « Répéter » avec les boucles (CE2 à CM2). Gauche et droite sont celles du robot ; en Apprenti, ses deux mains sont dessinées (G et D).' },
+      { kind: 'new', text: 'Un essai raté montre où le robot s’est arrêté (mur, passé l’arrivée, trop court) ; on corrige et on relance. Après tous les essais, un chemin possible est joué. En Expert, le nombre de cartes est limité.' },
+    ],
+  },
+  {
     version: '1.106',
     date: '17 décembre 2026',
     iso: '2026-12-17',

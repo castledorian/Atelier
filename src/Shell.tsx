@@ -14,6 +14,7 @@ import Memory from './games/Memory';
 import Pliage from './games/Pliage';
 import Carte from './games/Carte';
 import Horloge from './games/Horloge';
+import Robot from './games/Robot';
 import Spelling from './games/Spelling';
 import Admin from './pages/Admin';
 import Cave from './pages/Cave';
@@ -287,7 +288,7 @@ function Pages() {
     );
   }
 
-  if (view === 'typing' || view === 'math' || view === 'memory' || view === 'spelling' || view === 'lexique' || view === 'facteur' || view === 'pliage' || view === 'carte' || view === 'horloge') {
+  if (view === 'typing' || view === 'math' || view === 'memory' || view === 'spelling' || view === 'lexique' || view === 'facteur' || view === 'pliage' || view === 'carte' || view === 'horloge' || view === 'robot') {
     const props = { key: active?.id ?? 'free', account: student, onHome: home, onSessionLost: sessionLost, session: active, onSessions: toSessions };
     const { key, ...rest } = props;
     return (
@@ -301,6 +302,7 @@ function Pages() {
         {view === 'pliage' && <Pliage key={key} {...rest} />}
         {view === 'carte' && <Carte key={key} {...rest} />}
         {view === 'horloge' && <Horloge key={key} {...rest} />}
+        {view === 'robot' && <Robot key={key} {...rest} />}
         {active === null && <BreakNotice key={view} />}
       </>
     );

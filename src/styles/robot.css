@@ -1,0 +1,567 @@
+/* ───────── « Le robot » : un labyrinthe à carreaux, des cartes d'ordres, un robot qui les joue ─────────
+   Tout est sur les jetons v2 (clair et sombre). Le plateau mesure sa zone (unités de conteneur) : il s'adapte à l'écran sans défilement.
+   Le robot glisse de case en case avec une transition ; « réduire les animations » la supprime. */
+.rb {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 12px max(10px, env(safe-area-inset-bottom));
+  touch-action: manipulation;
+}
+.rb-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+}
+.rb-prog-bar {
+  flex: 1 1 auto;
+  height: 12px;
+  overflow: hidden;
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-rond);
+  background: var(--papier-clair);
+}
+.rb-prog-bar span {
+  display: block;
+  height: 100%;
+  background: var(--dore);
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rb-count {
+  min-width: 3.6em;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--encre-douce);
+  white-space: nowrap;
+}
+.rb-score {
+  min-width: 4.5em;
+  font-family: var(--font-display);
+  font-size: 20px;
+  text-align: right;
+}
+.rb-mult {
+  color: var(--ruban);
+}
+.rb-ask {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.25;
+  text-align: center;
+}
+.rb-ask strong {
+  color: var(--jeu-encre);
+  font-family: var(--font-display);
+  font-size: 1.25em;
+  font-weight: 400;
+}
+.rb-tries {
+  margin-left: 6px;
+  font-size: 14px;
+  color: var(--encre-douce);
+  white-space: nowrap;
+}
+
+/* la zone du plateau : elle mesure sa taille, le labyrinthe s'y loge en carré */
+.rb-zone {
+  container: rbz / size;
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  min-height: 0;
+}
+.rb-board {
+  display: block;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  overflow: visible;
+}
+.rb-paper {
+  fill: var(--papier-clair);
+  filter: drop-shadow(0 2px 3px rgb(20 43 80 / 0.18));
+}
+.rb-cell {
+  fill: none;
+  stroke: var(--encre-pale);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.rb-frame {
+  fill: none;
+  stroke: var(--encre);
+  stroke-width: 3;
+}
+.rb-wall rect {
+  fill: var(--encre);
+}
+.rb-wall path {
+  stroke: var(--papier-clair);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+.rb-goal circle {
+  fill: var(--dore);
+  opacity: 0.28;
+}
+.rb-goal path {
+  fill: var(--dore);
+  stroke: var(--encre);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.rb-trail {
+  fill: none;
+  stroke: var(--jeu);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 7;
+  opacity: 0.8;
+}
+.rb-bump circle {
+  fill: var(--ruban);
+  stroke: var(--encre);
+  stroke-width: 2;
+}
+.rb-bump path {
+  fill: none;
+  stroke: var(--papier-clair);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.rb-robot {
+  transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.rb-turn {
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.rb-body {
+  fill: var(--jeu);
+  stroke: var(--encre);
+  stroke-width: 2.6;
+}
+.rb-eye {
+  fill: var(--papier-clair);
+}
+.rb-nose {
+  fill: var(--dore);
+  stroke: var(--encre);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.rb-mouth {
+  stroke: var(--papier-clair);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  fill: none;
+}
+.rb-hand {
+  fill: var(--papier-clair);
+  stroke: var(--encre);
+  stroke-width: 2;
+}
+.rb-hand-t {
+  fill: var(--encre);
+  font-family: var(--font-display);
+  font-size: 9px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* le programme : des cartes qui passent à la ligne, les boucles sont des blocs */
+.rb-ctl {
+  display: grid;
+  gap: 6px;
+}
+.rb-progwrap {
+  min-height: 62px;
+  max-height: max(104px, 26vh);
+  overflow-y: auto;
+  padding: 6px 8px;
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-controle);
+  background: var(--papier-voile);
+}
+.rb-progwrap[data-solution='true'] {
+  border-style: dashed;
+  border-color: var(--jeu);
+}
+.rb-solution {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--jeu-encre);
+}
+.rb-empty {
+  margin: 0;
+  padding: 10px 2px;
+  font-size: 15px;
+  color: var(--encre-douce);
+}
+.rb-prog,
+.rb-loop-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rb-li {
+  display: block;
+}
+.rb-card {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-controle);
+  background: var(--papier-clair);
+  color: var(--jeu-encre);
+  box-shadow: 0 2px 0 var(--encre);
+  cursor: pointer;
+  transition: transform 0.12s, background-color 0.12s;
+}
+.rb-card[data-op='F'] {
+  background: var(--jeu-voile);
+}
+.rb-card:disabled {
+  cursor: default;
+}
+.rb-card[data-state='now'] {
+  background: var(--dore);
+  color: var(--encre);
+  transform: translateY(-3px) scale(1.08);
+}
+.rb-li-loop {
+  flex: 1 1 100%;
+}
+.rb-loop {
+  display: grid;
+  gap: 6px;
+  padding: 6px 8px 8px;
+  border: 2px dashed var(--jeu);
+  border-radius: var(--rayon-controle);
+  background: var(--papier-clair);
+}
+.rb-loop[data-open='true'] {
+  border-style: solid;
+  border-color: var(--dore);
+  box-shadow: 0 0 0 2px var(--dore);
+}
+.rb-loop[data-state='now'] {
+  background: var(--jeu-voile);
+}
+.rb-loop-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--jeu-encre);
+  font-size: 15px;
+}
+.rb-loop-name {
+  font-weight: 700;
+}
+.rb-loop-n {
+  min-width: 1.2em;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+  text-align: center;
+  color: var(--encre);
+}
+.rb-loop-empty {
+  padding: 6px 4px;
+  font-size: 14px;
+  color: var(--encre-douce);
+}
+.rb-mini {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-controle);
+  background: var(--papier-clair);
+  color: var(--encre);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.rb-mini:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.rb-mini-txt {
+  font-size: 14px;
+}
+.rb-mini:last-child {
+  margin-left: auto;
+}
+.rb-meta {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 14px;
+  color: var(--encre-douce);
+}
+.rb-meta-full {
+  color: var(--ruban);
+  font-weight: 700;
+}
+.rb-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--jeu-encre);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* les cartes à choisir */
+.rb-palette {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.rb-op {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 6px 4px;
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-controle);
+  background: var(--jeu);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--encre);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.rb-op-loop {
+  background: var(--papier-clair);
+  color: var(--jeu-encre);
+}
+.rb-op:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--encre);
+}
+.rb-op:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.rb-op:focus-visible,
+.rb-card:focus-visible,
+.rb-mini:focus-visible,
+.rb-tool:focus-visible,
+.rb-link:focus-visible {
+  outline: 3px solid var(--dore);
+  outline-offset: 2px;
+}
+.rb-key {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  font-size: 11px;
+  font-family: inherit;
+  opacity: 0.8;
+}
+@media (pointer: coarse) {
+  .rb-key {
+    display: none;
+  }
+}
+.rb-tools {
+  display: flex;
+  gap: 8px;
+}
+.rb-tool {
+  flex: 1 1 0;
+  min-height: 40px;
+  border: 2px solid var(--encre-pale);
+  border-radius: var(--rayon-controle);
+  background: transparent;
+  color: var(--encre);
+  font-size: 14px;
+  cursor: pointer;
+}
+.rb-tool:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.rb-foot {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.rb-say {
+  min-height: 2.6em;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: center;
+}
+.rb-say[data-ok='true'] {
+  color: var(--reussite);
+}
+.rb-say[data-ok='false'] {
+  color: var(--ruban);
+}
+.rb-go {
+  min-width: 11em;
+}
+.rb-go svg,
+.rb-foot .btn svg {
+  margin-left: 6px;
+  vertical-align: -4px;
+}
+
+/* fin de partie, scores, mode d'emploi */
+.rb-review {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--dore);
+  background: var(--papier-voile);
+  border-radius: 0 var(--rayon-controle) var(--rayon-controle) 0;
+}
+.rb-review h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+.rb-review ul {
+  margin: 0;
+  padding-left: 1.1em;
+  font-size: 15px;
+}
+.rb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.rb-table th,
+.rb-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--trait);
+  text-align: left;
+  vertical-align: top;
+}
+.rb-table tbody th {
+  font-weight: 700;
+}
+.rb-table td {
+  color: var(--jeu-encre);
+  white-space: nowrap;
+}
+.rb-howto-ico {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--rayon-controle);
+  background: var(--jeu-voile);
+  color: var(--jeu-encre);
+}
+
+/* paysage bas (TBI, ordinateur portable) : le labyrinthe à gauche, le programme à droite */
+@media (min-aspect-ratio: 13/8) and (min-width: 760px) {
+  .rb {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: 20px;
+  }
+  .rb-top,
+  .rb-ask {
+    grid-column: 1 / -1;
+  }
+  .rb-zone {
+    grid-column: 1;
+    grid-row: 3 / 5;
+  }
+  .rb-ctl {
+    grid-column: 2;
+    grid-row: 3;
+    align-content: center;
+    min-height: 0;
+  }
+  .rb-progwrap {
+    max-height: 22vh;
+  }
+  .rb-foot {
+    grid-column: 2;
+    grid-row: 4;
+  }
+}
+
+@media (max-width: 640px) {
+  .rb-ask {
+    font-size: 16px;
+  }
+  .rb-card {
+    width: 42px;
+    height: 42px;
+  }
+  .rb-progwrap {
+    max-height: 112px;
+  }
+  .rb-say {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-robot,
+  .rb-turn,
+  .rb-hand-t,
+  .rb-prog-bar span {
+    transition: none;
+  }
+}
+html[data-motion='off'] .rb-robot,
+html[data-motion='off'] .rb-turn,
+html[data-motion='off'] .rb-hand-t {
+  transition: none;
+}
+
+/* extrait de la fenêtre d'aperçu (accueil) */
+.pw-view.pw-doc:has(.pw-rb) {
+  container-type: size;
+}
+.pw-rb {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 6px 10px;
+}
+.pw-rb > .rb-board {
+  width: min(64cqw, 66cqh);
+  height: min(64cqw, 66cqh);
+}
+.pw-rb .rb-prog {
+  justify-content: center;
+}
+.pw-rb-line {
+  margin: 0;
+  font-size: 15px;
+  text-align: center;
+}

@@ -10,7 +10,7 @@ export function InfoButton({ onClick, label = 'Voir un extrait du jeu', small = 
   );
 }
 
-export type PreviewGame = 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur' | 'pliage' | 'carte' | 'horloge';
+export type PreviewGame = 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur' | 'pliage' | 'carte' | 'horloge' | 'robot';
 
 export interface PreviewStep {
   /** titre court, en gras */
@@ -101,6 +101,17 @@ export const PREVIEWS: Record<PreviewGame, PreviewInfo> = {
       { title: 'Place les aiguilles', text: 'Une heure est donnée : avance les aiguilles avec les boutons + et −, puis valide.', example: '7 h 15 : la petite aiguille vers le 7, la grande sur le 3.', sound: 'select' },
       { title: 'Une erreur t’apprend', text: 'L’horloge juste s’affiche avec ce qu’il faut regarder. Tu peux reprendre juste après.', example: 'Les aiguilles sont échangées : la petite donne l’heure.', sound: 'error' },
       { title: 'Les durées', text: 'À la dernière étape, on calcule le temps écoulé entre deux heures, en trois sauts : jusqu’à l’heure pile, les heures, les minutes.', example: 'De 8 h 45 à 12 h 30 : 15 min, 3 h, 30 min : 3 h 45 min.', sound: 'ding' },
+    ],
+  },
+  robot: {
+    title: 'Le robot',
+    goal: 'Écris le programme qui mène le robot jusqu’à l’étoile, sans toucher un mur, puis regarde-le l’exécuter.',
+    steps: [
+      { title: 'Le robot et son arrivée', text: 'Le robot regarde dans une direction. Il doit s’arrêter sur l’étoile. Les murs sont des cases d’encre.', example: 'Le robot regarde vers le haut, l’étoile est deux cases plus haut.', sound: 'select' },
+      { title: 'Compose le programme', text: 'Touche les cartes : avancer d’une case, tourner à gauche, tourner à droite. Gauche et droite sont celles du robot.', example: 'Avancer, avancer, tourner à droite, avancer.', sound: 'select' },
+      { title: 'Lance et regarde', text: 'Le robot exécute les cartes une par une ; la carte en cours s’éclaire.', example: 'Il s’arrête sur l’étoile : bravo !', sound: 'correct' },
+      { title: 'Raté ? Corrige', text: 'On voit où le robot s’est arrêté. Retire ou change une carte, puis relance. Après plusieurs essais, un chemin possible est joué.', example: 'Il a heurté un mur : sa droite n’est pas celle de l’écran.', sound: 'error' },
+      { title: 'Les boucles', text: 'Aux étapes avancées, une carte « Répéter » refait plusieurs fois les mêmes ordres : moins de cartes pour le même chemin.', example: 'Répéter 3 fois : avancer, tourner à droite, avancer, tourner à gauche.', sound: 'ding' },
     ],
   },
   pliage: {

@@ -15,6 +15,7 @@ const BY_NAME: Record<string, GameKey> = {
   Pliage: 'pliage',
   'Le cartographe': 'carte',
   'L’Horloge': 'horloge',
+  'Le robot': 'robot',
 };
 
 test('Présentation des jeux : les classes annoncées sont celles de AVAILABLE', () => {

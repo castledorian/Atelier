@@ -16,6 +16,9 @@ import { WORDS } from '../game/facteur/words';
 import { Board, FoldStage } from './PliageParts';
 import { ClockFace, JumpsAid } from './HorlogeParts';
 import { digitalOf, jumpsOf, wordsOf } from '../game/horloge/time';
+import { ProgramView, RobotBoard } from './RobotParts';
+import { run as robotRun } from '../game/robot/program';
+import type { Level, Program } from '../game/robot/program';
 import type { Time } from '../game/horloge/time';
 import { CarteGame } from '../game/carte/engine';
 import { scenesFor } from '../game/carte/places';
@@ -136,13 +139,15 @@ export default function PreviewWindow({ game, grade, onClose, onPlay }: { game: 
           </button>
         </div>
 
-        <div data-game={game} className={`pw-view${game === 'spelling' || game === 'facteur' || game === 'pliage' || game === 'horloge' ? ' pw-doc' : ''}`}>
+        <div data-game={game} className={`pw-view${game === 'spelling' || game === 'facteur' || game === 'pliage' || game === 'horloge' || game === 'robot' ? ' pw-doc' : ''}`}>
           {game === 'spelling' ? (
             <SpellingScene step={step} />
           ) : game === 'facteur' ? (
             <FacteurScene step={step} />
           ) : game === 'horloge' ? (
             <HorlogeScene step={step} />
+          ) : game === 'robot' ? (
+            <RobotScene step={step} />
           ) : game === 'pliage' ? (
             <PliageScene step={step} />
           ) : (
@@ -325,6 +330,26 @@ function HorlogeScene({ step }: { step: number }) {
           )}
         </>
       )}
+    </div>
+  );
+}
+
+const R_LEVEL: Level = { w: 5, h: 5, walls: ['1,1', '3,3', '3,2', '0,2'], start: { x: 1, y: 4, dir: 0 }, goal: { x: 3, y: 1 } };
+const R_PROG: Program = ['F', 'F', 'F', 'R', 'F', 'F', 'L'];
+const R_LOOP_LEVEL: Level = { w: 5, h: 5, walls: ['1,2', '2,1', '3,0', '0,1', '4,2', '0,3', '4,4', '1,0'], start: { x: 0, y: 4, dir: 0 }, goal: { x: 3, y: 1 } };
+const R_LOOP_PROG: Program = [{ rep: 3, body: ['F', 'R', 'F', 'L'] }];
+
+/** Extrait de « Le robot » : le même plateau et les mêmes cartes que le jeu, une scène par étape ; décor seulement, rien n'est cliquable. */
+function RobotScene({ step }: { step: number }) {
+  const loop = step === 4;
+  const level = loop ? R_LOOP_LEVEL : R_LEVEL;
+  const prog = loop ? R_LOOP_PROG : step === 0 ? [] : step === 1 ? R_PROG.slice(0, 4) : R_PROG;
+  const states = robotRun(level, step === 0 ? [] : prog).states;
+  const at = step >= 2 && !loop ? states[states.length - 1] : step === 4 ? states[states.length - 1] : states[0];
+  return (
+    <div className="pw-rb" aria-hidden="true">
+      <RobotBoard level={level} robot={at} hands={step <= 1} trail={step === 3 ? [{ x: 1, y: 4 }, { x: 1, y: 3 }, { x: 1, y: 2 }] : undefined} label="" />
+      {step >= 1 && <ProgramView program={prog} open={null} now={null} readOnly />}
     </div>
   );
 }
