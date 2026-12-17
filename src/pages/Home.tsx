@@ -292,7 +292,7 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
                       </span>
                       <span className="ac-jeu__corps">
                         <span className="ac-jeu__matiere">
-                          {g.tag}
+                          <span className="ac-jeu__tag">{g.tag}</span>
                           {g.beta && <BetaBadge className="at-beta" />}
                         </span>
                         <span className="ac-jeu__nom">{g.name}</span>

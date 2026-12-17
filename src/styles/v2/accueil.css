@@ -566,17 +566,24 @@
 }
 .ac-jeu__matiere {
   align-self: flex-start;
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  padding: 2px 12px;
-  border-radius: var(--rayon-rond);
-  background: var(--jeu-voile);
+  gap: 4px 8px;
+  max-width: 100%;
   color: var(--jeu-encre);
   font: 700 14px/22px var(--font-texte);
 }
+/* la matière est la pastille ; le badge Bêta passe à la ligne s'il n'y a pas la place (carte étroite, matière longue) */
+.ac-jeu__tag {
+  padding: 2px 12px;
+  border-radius: var(--rayon-rond);
+  background: var(--jeu-voile);
+}
 .ac-jeu .at-beta {
   transform: none;
+  flex: none;
+  white-space: nowrap;
 }
 .ac-jeu__nom {
   font: 700 22px/28px var(--font-texte);
@@ -965,6 +972,8 @@ button.ac-goutte .at-goutte__nom {
   }
   .ac-jeu__matiere {
     font-size: 13px;
+  }
+  .ac-jeu__tag {
     padding: 0 10px;
   }
   .ac-jeu .info-btn {

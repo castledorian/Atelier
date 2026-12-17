@@ -38,7 +38,7 @@ export function CarteJeu({ c, onPlay, onPreview, dernier = false }: { c: Card; o
         </span>
         <span className="ac-jeu__corps">
           <span className="ac-jeu__matiere">
-            {c.tag}
+            <span className="ac-jeu__tag">{c.tag}</span>
             {c.beta && <BetaBadge className="at-beta" />}
           </span>
           <span className="ac-jeu__nom" id={`ac-n-${c.id}`}>
