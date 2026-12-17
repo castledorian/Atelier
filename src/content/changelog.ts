@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.108',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'Le robot : cartes et tours bien comptés',
+    changes: [
+      { kind: 'fix', text: 'Le robot : le nombre de cartes autorisé compte maintenant les tours, avec une vraie marge. En Expert, il faut le chemin le plus court (tours compris) plus trois cartes ; en Standard et Expert avec les boucles, le modèle plus quatre ou deux cartes.' },
+      { kind: 'better', text: 'Le robot : en Apprenti, les boucles ne sont plus limitées (la boucle est conseillée, pas imposée) ; les labyrinthes à boucles ont moins de murs.' },
+      { kind: 'better', text: 'Le robot : l’écran rappelle que chaque carte compte, tourner comme avancer.' },
+    ],
+  },
+  {
     version: '1.107',
     date: '17 décembre 2026',
     iso: '2026-12-17',

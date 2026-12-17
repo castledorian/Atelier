@@ -432,6 +432,7 @@ export default function Robot({ account, onHome }: Props) {
                 <span className={n >= lim ? 'rb-meta-full' : undefined}>
                   {limited ? `Cartes : ${n} sur ${lim}` : `${n} carte${n > 1 ? 's' : ''}`}
                 </span>
+                <span className="rb-meta-note"> · avancer et tourner comptent chacun pour une carte</span>
                 {ed.o !== null && editing && (
                   <>
                     {' · '}

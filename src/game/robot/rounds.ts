@@ -49,10 +49,15 @@ export const ROUNDS = 6;
 export const TRIES: Record<Diff, number> = { apprenti: 5, standard: 3, expert: 2 };
 /** Les mains du robot (G et D) sont dessinées sur lui : une aide pour ne pas confondre sa gauche et celle de l'écran. */
 export const HANDS: Record<Diff, boolean> = { apprenti: true, standard: false, expert: false };
-/** Cartes en plus du programme modèle, aux étapes de boucles (le nombre de cartes est alors toujours limité). */
-export const SLACK: Record<Diff, number> = { apprenti: 3, standard: 1, expert: 0 };
-/** Aux étapes sans boucle, seul Expert limite les cartes : le plus court chemin plus ce nombre. */
-export const EXPERT_SLACK = 1;
+/**
+ * Cartes en plus du programme modèle, aux étapes de boucles. Chaque carte compte, tours compris (avancer = 1, tourner = 1, une boucle = 1 + ses cartes).
+ * Apprenti n'est pas limité (la boucle est conseillée, pas imposée) ; Standard et Expert gardent une marge confortable.
+ */
+export const SLACK: Record<Diff, number | null> = { apprenti: null, standard: 4, expert: 2 };
+/** Aux étapes sans boucle, seul Expert limite les cartes : le plus court chemin (tours compris) plus ce nombre. */
+export const EXPERT_SLACK = 3;
+/** Aux étapes de boucles, un programme sans boucle doit dépasser le modèle d'au moins ce nombre de cartes (sinon la boucle ne sert à rien). */
+export const LOOP_NEED = 3;
 
 export const hBoard = (step: RStep, diff: Diff): string => `etape${step}-${diff}`;
 export const isLoopStep = (s: RStep): boolean => s >= 4;
@@ -135,7 +140,7 @@ function place(p: Program, size: number, wallP: number, rng: Rng): Level | null 
   return null;
 }
 
-const WALL_P: Record<RStep, number> = { 1: 0.15, 2: 0.2, 3: 0.5, 4: 0.7, 5: 0.7 };
+const WALL_P: Record<RStep, number> = { 1: 0.15, 2: 0.2, 3: 0.4, 4: 0.5, 5: 0.5 };
 
 /** Un labyrinthe de l'étape : toujours résoluble. Aux étapes de boucles, aucun raccourci ne dispense de la boucle. */
 export function makeRound(step: RStep, diff: Diff, rng: Rng): Round {
@@ -148,9 +153,10 @@ export function makeRound(step: RStep, diff: Diff, rng: Rng): Round {
     if (!best) continue;
     if (isLoopStep(step)) {
       const cards = cardCount(model);
-      // même avec la limite la plus large (Apprenti), le plus court chemin sans boucle ne doit pas rentrer dans la limite
-      if (best.length <= cards + SLACK.apprenti) continue;
-      return { step, level, solution: model, best: cards, budget: cards + SLACK[diff] };
+      // la boucle doit être utile : le plus court chemin sans boucle (tours compris) est nettement plus long que le modèle
+      if (best.length < cards + LOOP_NEED) continue;
+      const slack = SLACK[diff];
+      return { step, level, solution: model, best: cards, budget: slack === null ? null : cards + slack };
     }
     return { step, level, solution: best.program, best: best.length, budget: diff === 'expert' ? best.length + EXPERT_SLACK : null };
   }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cardCount, flatten, programText, run, shortest } from '../src/game/robot/program';
 import type { Level, Program } from '../src/game/robot/program';
-import { EXPERT_SLACK, FAULT_TEXT, R_STEPS, ROUNDS, RobotGame, SLACK, STEPS_BY_GRADE, TRIES, defaultStep, isLoopStep, limitOf, makeRound, stepsFor } from '../src/game/robot/rounds';
+import { EXPERT_SLACK, FAULT_TEXT, R_STEPS, ROUNDS, RobotGame, LOOP_NEED, SLACK, STEPS_BY_GRADE, TRIES, defaultStep, isLoopStep, limitOf, makeRound, stepsFor } from '../src/game/robot/rounds';
 import type { RStep } from '../src/game/robot/rounds';
 import type { Diff } from '../src/game/scoring';
 
@@ -99,15 +99,34 @@ test('Étapes 1 à 3 : pas de boucle ; seul Expert limite les cartes (le plus co
       }
 });
 
-test('Étapes 4 et 5 : la boucle est indispensable, aucun programme sans boucle ne tient dans la limite', () => {
+test('Étapes 4 et 5 : la boucle est utile (un programme sans boucle est nettement plus long) ; Apprenti n’est pas limité', () => {
   for (const step of [4, 5] as RStep[])
     for (const diff of DIFFS)
       for (let seed = 1; seed <= 50; seed++) {
         const r = makeRound(step, diff, rngOf(seed * 3));
         assert.ok(r.solution.some((i) => typeof i !== 'string'), 'le modèle contient une boucle');
-        assert.equal(r.budget, r.best + SLACK[diff]);
+        const sl = SLACK[diff];
+        assert.equal(r.budget, sl === null ? null : r.best + sl);
         const flat = shortest(r.level);
-        assert.ok(flat && flat.length > r.best + SLACK.apprenti, `étape ${step} ${diff} graine ${seed} : un raccourci sans boucle tient dans la limite`);
+        assert.ok(flat && flat.length >= r.best + LOOP_NEED, `étape ${step} ${diff} graine ${seed} : un raccourci sans boucle tient dans la limite`);
+      }
+});
+
+test('Le total de cartes compte les tours : la limite laisse toujours de la marge sur le plus court chemin, tours compris', () => {
+  for (const step of [1, 2, 3] as RStep[])
+    for (let seed = 1; seed <= 80; seed++) {
+      const r = makeRound(step, 'expert', rngOf(seed * 7));
+      const flat = shortest(r.level);
+      assert.ok(flat);
+      const turns = flat.program.filter((i) => i === 'L' || i === 'R').length;
+      assert.equal(flat.length, flat.program.length, 'chaque tour est une carte');
+      assert.ok(limitOf(r) >= flat.length + EXPERT_SLACK, `étape ${step} graine ${seed} : ${turns} tour(s) compris, limite ${limitOf(r)} pour ${flat.length}`);
+    }
+  for (const step of [4, 5] as RStep[])
+    for (const diff of ['standard', 'expert'] as const)
+      for (let seed = 1; seed <= 80; seed++) {
+        const r = makeRound(step, diff, rngOf(seed * 5));
+        assert.ok(limitOf(r) >= cardCount(r.solution) + 2, 'le modèle tient avec de la marge');
       }
 });
 
