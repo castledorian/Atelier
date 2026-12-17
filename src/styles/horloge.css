@@ -111,6 +111,23 @@
   height: min(44cqw, 88cqh);
 }
 
+/* l'arrivée : la petite horloge d'arrivée « tamponne » quand l'aiguille du départ l'a rejointe */
+.hl-fig[data-arrived] .hl-clock {
+  animation: hl-arrive 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hl-fig[data-arrived] .hl-face {
+  stroke: var(--jeu-encre, var(--encre));
+  stroke-width: 5;
+}
+@keyframes hl-arrive {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-fig[data-arrived] .hl-clock { animation: none; }
+}
+
 /* le dessin du cadran */
 .hl-clock {
   display: block;

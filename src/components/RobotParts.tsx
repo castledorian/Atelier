@@ -23,9 +23,11 @@ interface BoardProps {
   /** le chemin du dernier essai, en pointillés */
   trail?: Pos[];
   label: string;
+  /** le robot est arrivé : il saute de joie */
+  won?: boolean;
 }
 
-export function RobotBoard({ level, robot, hands, trail, label }: BoardProps) {
+export function RobotBoard({ level, robot, hands, trail, label, won }: BoardProps) {
   const angle = useUnwrapped(robot.dir * 90);
   const clip = `rb-clip-${useId().replace(/:/g, '')}`;
   const walls = new Set(level.walls);
@@ -35,7 +37,7 @@ export function RobotBoard({ level, robot, hands, trail, label }: BoardProps) {
   for (let y = 0; y < level.h; y++) for (let x = 0; x < level.w; x++) cells.push({ x, y });
   const bump = robot.bump;
   return (
-    <svg className="rb-board" style={level.w === level.h ? undefined : { width: '100%', height: 'auto', aspectRatio: `${W + 8} / ${H + 8}` }} viewBox={`-4 -4 ${W + 8} ${H + 8}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
+    <svg className="rb-board" data-won={won ? '' : undefined} style={level.w === level.h ? undefined : { width: '100%', height: 'auto', aspectRatio: `${W + 8} / ${H + 8}` }} viewBox={`-4 -4 ${W + 8} ${H + 8}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
       <defs>
         {/* les cases et les murs sont rognés aux coins arrondis du cadre : plus de coin carré qui dépasse */}
         <clipPath id={clip}>
@@ -72,6 +74,7 @@ export function RobotBoard({ level, robot, hands, trail, label }: BoardProps) {
       )}
 
       <g className="rb-robot" style={{ transform: `translate(${center(robot.x)}px, ${center(robot.y)}px)` }}>
+        <g className="rb-joy">
         <g className="rb-turn" style={{ transform: `rotate(${angle}deg)` }}>
           <rect className="rb-body" x="-13" y="-13" width="26" height="26" rx="8" />
           <circle className="rb-eye" cx="-5" cy="-6" r="2.6" />
@@ -90,6 +93,7 @@ export function RobotBoard({ level, robot, hands, trail, label }: BoardProps) {
               </text>
             </>
           )}
+        </g>
         </g>
       </g>
     </svg>

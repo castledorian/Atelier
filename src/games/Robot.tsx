@@ -94,6 +94,7 @@ export default function Robot({ account, onHome }: Props) {
   const [ed, setEd] = useState<Editor>(EMPTY);
   /** étape « Tout droit » : le nombre de pas écrit par l'élève */
   const [count, setCount] = useState(0);
+  const [won, setWon] = useState(false);
   const [anim, setAnim] = useState<Anim | null>(null);
   const [trail, setTrail] = useState<Pos[] | null>(null);
   const [said, setSaid] = useState<{ text: string; ok: boolean | null }>({ text: '', ok: null });
@@ -123,6 +124,7 @@ export default function Robot({ account, onHome }: Props) {
   const startRound = (g: RobotGame) => {
     window.clearTimeout(timer.current);
     setEd(EMPTY);
+    setWon(false);
     setCount(0);
     setAnim(null);
     setTrail(null);
@@ -268,6 +270,7 @@ export default function Robot({ account, onHome }: Props) {
       inkBurstOn(stageRef.current, stageRef.current?.querySelector('.rb-goal') ?? null, { red: o.first, mult: g.mult });
       shakeEl(stageRef.current, false, g.mult);
       setSaid({ text: `${o.first ? 'Bravo !' : 'Réussi !'} +${fmt(o.points)}${o.short ? ' Programme le plus court !' : ''}`, ok: true });
+      setWon(true);
       setStep('verdict');
       later(o.short ? 2100 : 1800, advance);
     } else {
@@ -391,7 +394,7 @@ export default function Robot({ account, onHome }: Props) {
               Mène le robot jusqu’à l’<strong>étoile</strong>.<span className="rb-tries"> Essai {Math.min(g.tries + 1, TRIES[diff])} sur {TRIES[diff]}</span>
             </p>
             <div className="rb-zone">
-              <RobotBoard level={r.level} robot={pose} hands={HANDS[diff]} trail={trail ?? undefined} label={levelText(r.level, pose)} />
+              <RobotBoard level={r.level} robot={pose} hands={HANDS[diff]} trail={trail ?? undefined} won={won} label={levelText(r.level, pose)} />
             </div>
             <div className="rb-ctl">
               {line ? (

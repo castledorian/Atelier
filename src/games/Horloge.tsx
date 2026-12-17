@@ -12,13 +12,14 @@ import { Sfx } from '../game/audio';
 import { feedBoss } from '../game/boss/state';
 import { inkBurstOn, shakeEl } from '../game/fx';
 import { juiceFor } from '../game/feedback';
+import { motionReduced } from '../game/motion';
 import { say as speak, stopSaying } from '../game/facteur/voice';
 import { effectiveGrade, gradeLabel, levelOf } from '../game/grade';
 import { newRunId } from '../game/history';
 import { FACE, FAULT_TEXT, HorlogeGame, H_DIFFS, H_STEPS, LIVES, MIN_STEP, ROUNDS, defaultStep, hBoard, stepsFor } from '../game/horloge/rounds';
 import type { HResult, HStep, Outcome } from '../game/horloge/rounds';
 import { clearHScores, loadHBest, loadHPrefs, saveHPrefs, saveHResult } from '../game/horloge/scores';
-import { digitalOf, durationOf, durationWords, handsText, jumpsOf, wordsOf } from '../game/horloge/time';
+import { addMinutes, digitalOf, durationOf, durationWords, handsText, jumpsOf, wordsOf } from '../game/horloge/time';
 import type { Time } from '../game/horloge/time';
 import { addLog } from '../game/progress';
 import type { Diff } from '../game/scoring';
@@ -73,7 +74,10 @@ export default function Horloge({ account, onHome }: Props) {
   const [sfx] = useState(() => new Sfx());
   const gameRef = useRef<HorlogeGame | null>(null);
   const timer = useRef(0);
-  const [, setTick] = useState(0);
+  const [tick, setTick] = useState(0);
+  /** Les durées : la progression (0 à 1) de l'aiguille du départ qui rejoint l'arrivée, après la réponse */
+  const [sweepP, setSweepP] = useState(0);
+  const sweep = useRef({ key: '', raf: 0 });
 
   const [step, setStep] = useState<Step>('answer');
   const [paused, setPaused] = useState(false);
@@ -180,6 +184,35 @@ export default function Horloge({ account, onHome }: Props) {
     else startRound(g);
   };
 
+  // après la réponse à une durée, l'horloge de départ tourne jusqu'à l'arrivée : on voit le temps qui passe
+  useEffect(() => {
+    const g = gameRef.current;
+    if (!g || phase !== 'play') return;
+    if (step === 'answer') {
+      window.cancelAnimationFrame(sweep.current.raf);
+      sweep.current.key = '';
+      setSweepP(0);
+      return;
+    }
+    const r = g.round;
+    const key = String(g.index);
+    if (r.kind !== 'duree' || sweep.current.key === key) return;
+    sweep.current.key = key;
+    if (motionReduced()) {
+      setSweepP(1);
+      return;
+    }
+    const D = Math.min(2300, 1000 + r.minutes * 9);
+    const t0 = performance.now();
+    const loop = (now: number) => {
+      const p = Math.min(1, (now - t0) / D);
+      setSweepP(1 - (1 - p) * (1 - p));
+      if (p < 1) sweep.current.raf = window.requestAnimationFrame(loop);
+    };
+    sweep.current.raf = window.requestAnimationFrame(loop);
+  }, [step, tick, phase]);
+  useEffect(() => () => window.cancelAnimationFrame(sweep.current.raf), []);
+
   /** Le résultat d'une réponse : bravo (et on enchaîne), nouvel essai (Apprenti), ou correction. */
   const settle = (o: Outcome, picked?: number) => {
     const g = gameRef.current;
@@ -192,7 +225,7 @@ export default function Horloge({ account, onHome }: Props) {
       setSaid({ text: o.first ? `Bravo ! +${fmt(o.points)}` : `Réussi ! +${fmt(o.points)}`, ok: true });
       setStep('verdict');
       if (r.kind !== 'duree' && live.current.settings.sound) later(250, () => speak(wordsOf(r.time)));
-      later(r.kind === 'duree' ? 1900 : 1500, advance);
+      later(r.kind === 'duree' ? Math.min(2300, 1000 + r.minutes * 9) + 1100 : 1500, advance);
     } else {
       sfx.play('error');
       shakeEl(stageRef.current);
@@ -359,14 +392,25 @@ export default function Horloge({ account, onHome }: Props) {
         </div>
       );
     } else {
+      const sweeping = step === 'verdict';
       ask = <>Combien de temps s’est écoulé ?</>;
       clocks = (
         <div className="hl-two">
           <figure className="hl-fig">
-            <ClockFace small time={r.start} face={face === 'all' ? 'hours' : face} label={`Départ. ${handsText(r.start)}`} />
-            <figcaption>Départ : <strong>{digitalOf(r.start)}</strong></figcaption>
+            <ClockFace small time={sweeping ? addMinutes(r.start, Math.round(sweepP * r.minutes)) : r.start} face={face === 'all' ? 'hours' : face} label={`Départ. ${handsText(r.start)}`} />
+            <figcaption>
+              {sweeping ? (
+                <>
+                  Écoulé : <strong>{durationOf(Math.round(sweepP * r.minutes))}</strong>
+                </>
+              ) : (
+                <>
+                  Départ : <strong>{digitalOf(r.start)}</strong>
+                </>
+              )}
+            </figcaption>
           </figure>
-          <figure className="hl-fig">
+          <figure className="hl-fig" data-arrived={sweeping && sweepP >= 1 ? '' : undefined}>
             <ClockFace small time={r.end} face={face === 'all' ? 'hours' : face} label={`Arrivée. ${handsText(r.end)}`} />
             <figcaption>Arrivée : <strong>{digitalOf(r.end)}</strong></figcaption>
           </figure>
