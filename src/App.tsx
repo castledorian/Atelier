@@ -1,3 +1,4 @@
+import { PauseButton } from './components/GamePanels';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Progress } from './components/Extras';
 import { Keyboard } from './components/Keyboard';
@@ -334,7 +335,7 @@ export default function App({ account, onHome, onSessionLost, install, session, 
       }
 
       const target = e.target as HTMLElement | null;
-      const interactive = !!target?.closest?.('button, input, a, select, textarea');
+      const interactive = !!target?.closest?.('button, input, a, select, textarea, summary');
       if (s === 'pause') {
         if (e.key === 'Escape' || (e.key === 'Enter' && !interactive)) {
           e.preventDefault();
@@ -470,10 +471,7 @@ export default function App({ account, onHome, onSessionLost, install, session, 
             aria-label="Zone de jeu : des taches d’encre portant des mots descendent vers la marge."
           />
           {screen === 'play' && (
-            <button type="button" className="pause-btn" tabIndex={-1} aria-label="Pause" onClick={pause}>
-              <span />
-              <span />
-            </button>
+            <PauseButton onPause={pause} />
           )}
         </div>
 

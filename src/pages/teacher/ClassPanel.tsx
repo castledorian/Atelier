@@ -71,6 +71,10 @@ const withDetail = (rows: readonly T.ClassItem[], extra: readonly T.ClassItem[])
   return [...rows, ...extra.filter((r) => !have.has(key(r)))];
 };
 
+function searchName(value: string) {
+  return value.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
 export function ClassPanel({
   cls,
   schoolName,
@@ -106,6 +110,9 @@ export function ClassPanel({
   const classActive = useMemo(() => classIsActive((rows ?? []).map((r) => r.last_played), NOW()), [rows]);
   const sortValue = useCallback((r: Row, k: OverKey) => overValue(r, k, classActive), [classActive]);
   const shown = useSorted<Row, OverKey>(rows, sort, sortValue);
+  const [query, setQuery] = useState('');
+  const needle = searchName(query);
+  const matches = (shown ?? []).filter((row) => searchName(row.name).includes(needle));
   const [names, setNames] = useState('');
   const [fresh, setFresh] = useState<NewStudent[] | null>(null);
   /** Codes connus uniquement dans cette page (jamais conservés ailleurs) : le serveur ne garde que leur empreinte. */
@@ -368,6 +375,15 @@ export function ClassPanel({
                 Clique sur un prénom pour ouvrir sa fiche.
                 <Tip label="Lire le tableau">« À revoir » : la réussite récente à un jeu est basse (moyenne des 5 dernières parties à ce jeu, 3 au minimum). « Réussite » : les jeux assez joués se passent bien. « Jeu à travailler » : le jeu où l’élève réussit le moins, avec le type d’exercice qu’il rate le plus. Frappe ! n’est pas compté : sa précision de frappe n’est pas une réussite. L’export CSV contient tous les chiffres.</Tip>
               </p>
+              <div className="stu-find">
+                <label htmlFor="stu-find">Rechercher un élève</label>
+                <input id="stu-find" className="field" type="search" autoComplete="off" placeholder="Prénom" value={query} onChange={(e) => setQuery(e.target.value)} />
+                <span role="status">{needle && (matches.length ? `${matches.length} sur ${rows.length}` : 'Aucun prénom trouvé')}</span>
+                {query && <button type="button" className="link" onClick={() => {
+                  setQuery('');
+                  document.getElementById('stu-find')?.focus();
+                }}>Effacer</button>}
+              </div>
               <div className="tbl-wrap stu-wrap">
                 <div className="stu-sort">
                   <label htmlFor="stu-sort">Trier par</label>
@@ -408,7 +424,7 @@ export function ClassPanel({
                     </tr>
                   </thead>
                   <tbody>
-                    {(shown ?? []).map((r) => {
+                    {matches.map((r) => {
                       const st = rowStatus(r, classActive);
                       const hard = hardestOf(r.ins?.games, r.ins?.weak);
                       return (

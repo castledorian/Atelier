@@ -256,7 +256,7 @@ export default function Carte({ account, onHome }: Props) {
       if (!game || e.ctrlKey || e.metaKey || e.altKey) return;
       const p = live.current.phase;
       const target = e.target as HTMLElement | null;
-      const interactive = !!target?.closest?.('button, input, a, select, textarea');
+      const interactive = !!target?.closest?.('button, input, a, select, textarea, summary');
       if (p === 'play') {
         if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
           e.preventDefault();

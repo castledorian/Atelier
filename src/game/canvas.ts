@@ -167,3 +167,15 @@ if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event('resize'));
   });
 }
+
+/** Retour dans les marges, sans voile sur le texte. Les pointillés distinguent
+ * une erreur même lorsque les deux couleurs se ressemblent. */
+export function drawMarginCue(c: CanvasRenderingContext2D, width: number, height: number, color: string, strength: number, error: boolean) {
+  c.save();
+  c.globalAlpha = Math.min(1, strength * 2);
+  c.strokeStyle = color;
+  c.lineWidth = 5;
+  c.setLineDash(error ? [12, 7] : []);
+  c.strokeRect(2.5, 2.5, width - 5, height - 5);
+  c.restore();
+}

@@ -175,6 +175,7 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
   const toGames = () => {
     const el = document.getElementById('ac-jeux');
     const calm = !motionReduced();
+    el?.querySelector<HTMLElement>('#ac-h2')?.focus({ preventScroll: true });
     el?.scrollIntoView({ behavior: calm ? 'smooth' : 'auto', block: 'start' });
   };
   const toTop = () => window.scrollTo({ top: 0, behavior: motionReduced() ? 'auto' : 'smooth' });
@@ -240,21 +241,31 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
           <section className="ac-hero" aria-labelledby="ac-h1">
             <div className="ac-hero__txt">
               <h1 className="ac-titre" id="ac-h1">
-                Les jeux de l’Atelier
+                Les jeux de <span>l’Atelier</span>
               </h1>
               <p className="ac-accroche">Apprends en t’amusant et bats les vilains d’encre&nbsp;!</p>
+              {asking && (
+                <div className="ac-choix-niveau">
+                  <p>Choisis ta classe</p>
+                  <GradePicker grade={grade} homes={classGrades} ask onPick={(g) => {
+                    pick(g);
+                    requestAnimationFrame(toGames);
+                  }} />
+                  {!student && !teacher && !online && <p className="ac-note">Tes scores restent sur cet appareil.</p>}
+                </div>
+              )}
               {resume ? (
                 <Reprise r={resume} name={nameOf(resume.game)} onOpen={() => (resume.kind === 'session' ? onSessions() : onPlay(resume.game))} />
-              ) : (
+              ) : !asking && (
                 <button
                   type="button"
                   className="at-btn at-btn--principal at-btn--large ac-jouer"
-                  onClick={() => (shelf.length > 0 ? onPlay(shelf[0].id) : toGames())}
+                  onClick={toGames}
                 >
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
                     <path d="M8 5v14l11-7Z" />
                   </svg>
-                  Jouer maintenant
+                  Choisir un jeu
                 </button>
               )}
             </div>
@@ -269,17 +280,11 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
 
           <section className="ac-section" id="ac-jeux" aria-labelledby="ac-h2">
             <div className="ac-haut">
-              <h2 className="ac-sous-titre" id="ac-h2">
-                {asking ? 'Quel est ton niveau ?' : teacher ? 'Les jeux' : 'Mes jeux'}
+              <h2 className="ac-sous-titre" id="ac-h2" tabIndex={-1}>
+                {asking ? 'Tous les jeux' : teacher ? 'Les jeux' : 'Mes jeux'}
               </h2>
               <div className="ac-outils">{!asking && <GradePicker grade={grade} homes={classGrades} ask={false} onPick={pick} />}</div>
             </div>
-            {asking && (
-              <div className="ac-choix-niveau">
-                <GradePicker grade={grade} homes={classGrades} ask onPick={pick} />
-                {!student && !teacher && !online && <p className="ac-note">Tes scores restent sur cet appareil.</p>}
-              </div>
-            )}
             {grade === null ? (
               <ul className="ac-apercu" aria-label="Les jeux d’Atelier">
                 {GAMES.map((g) => (

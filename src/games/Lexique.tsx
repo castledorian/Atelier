@@ -1,3 +1,4 @@
+import { PauseButton } from '../components/GamePanels';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackButton } from '../components/BackButton';
 import { Dialog } from '../components/Dialog';
@@ -231,7 +232,7 @@ export default function Lexique({ account, onHome, onSessionLost, session, onSes
       if (!game || e.ctrlKey || e.metaKey || e.altKey) return;
       const p = live.current.phase;
       const target = e.target as HTMLElement | null;
-      const interactive = !!target?.closest?.('button, input, a, select, textarea');
+      const interactive = !!target?.closest?.('button, input, a, select, textarea, summary');
       if (p === 'play') {
         if (e.key === 'Escape') {
           e.preventDefault();
@@ -337,10 +338,7 @@ export default function Lexique({ account, onHome, onSessionLost, session, onSes
             onPointerUp={onUp}
           />
           {phase === 'play' && (
-            <button type="button" className="pause-btn" tabIndex={-1} aria-label="Pause" onClick={pause}>
-              <span />
-              <span />
-            </button>
+            <PauseButton onPause={pause} />
           )}
         </div>
 

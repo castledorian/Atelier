@@ -149,3 +149,22 @@ export function GameEndActions({ replayRef, armed, onReplay, onMenu }: { replayR
     </div>
   );
 }
+
+/** Ne pas envoyer la touche d’activation au moteur qui écoute sur window. */
+export function PauseButton({ onPause }: { onPause: () => void }) {
+  return (
+    <button
+      type="button"
+      className="pause-btn"
+      aria-keyshortcuts="Escape"
+      aria-label="Pause"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+      }}
+      onClick={onPause}
+    >
+      <span />
+      <span />
+    </button>
+  );
+}

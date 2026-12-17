@@ -1,3 +1,4 @@
+import { PauseButton } from '../components/GamePanels';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Chevron } from '../components/StarRow';
 import { Dialog } from '../components/Dialog';
@@ -294,7 +295,7 @@ export default function Course({ account, onHome, onSessionLost, session, onSess
       if (!game || e.ctrlKey || e.metaKey || e.altKey) return;
       const p = live.current.phase;
       const target = e.target as HTMLElement | null;
-      const interactive = !!target?.closest?.('button, input, a, select, textarea');
+      const interactive = !!target?.closest?.('button, input, a, select, textarea, summary');
       if (p === 'play') {
         const k = e.key.toLowerCase();
         if (k === 'escape' || k === 'p') {
@@ -430,10 +431,7 @@ export default function Course({ account, onHome, onSessionLost, session, onSess
             </div>
           )}
           {phase === 'play' && (
-            <button type="button" className="pause-btn" tabIndex={-1} aria-label="Pause" onClick={pause}>
-              <span />
-              <span />
-            </button>
+            <PauseButton onPause={pause} />
           )}
         </div>
 

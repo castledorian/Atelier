@@ -39,6 +39,7 @@
 @import "./styles/v2/relief.css" layer(pages);
 @import "./styles/v2/admin-pro.css" layer(pages); /* Nuances, dégradés et ombres */
 @import "./styles/v2/accueil.css" layer(pages); /* Accueil élève (phase B) */
+@import "./styles/v2/cahier.css" layer(pages);
 
 
 @theme {
@@ -49,6 +50,3 @@
   --font-display: Andika, "Segoe UI", system-ui, sans-serif;
   --font-body: Andika, "Segoe UI", system-ui, sans-serif;
 }
-
-html,
-body,

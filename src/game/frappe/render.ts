@@ -1,4 +1,4 @@
-import { inkA, alpha, clamp, INK, PAPER, PAPER_HI, rr, TAU } from '../canvas';
+import { drawMarginCue, inkA, alpha, clamp, INK, PAPER, PAPER_HI, rr, TAU } from '../canvas';
 import { backOut, byY, fmt } from './parts';
 import type { Enemy } from './parts';
 import { GameBase } from './base';
@@ -66,12 +66,7 @@ export abstract class GameRender extends GameBase {
 
     if (this.flash > 0) {
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // erreur bienveillante : un voile brique, jamais le rouge du ruban
-      c.fillStyle = alpha(this.th.attention, this.flash * 0.16);
-      c.fillRect(0, 0, W, H);
-      c.strokeStyle = alpha(this.th.attention, this.flash * 0.7);
-      c.lineWidth = 8;
-      c.strokeRect(0, 0, W, H);
+      drawMarginCue(c, W, H, this.th.attention, this.flash, true);
     }
   }
 
