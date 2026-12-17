@@ -24,6 +24,18 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.109',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'Menu pause et options de jeu : même style que les Réglages',
+    changes: [
+      { kind: 'better', text: 'Le menu pause de tous les jeux reprend le panneau des Réglages : en-tête marine à filet doré, « Reprendre » en grand, puis des interrupteurs à goutte pour le son, les secousses, la lecture confortable et les animations.' },
+      { kind: 'better', text: 'Les anciennes cases à « x » et les boutons qui changeaient de valeur à chaque clic (thème, taille du texte) laissent place à de vrais interrupteurs ; « Tous les réglages » ouvre le panneau complet (volumes, thème, taille du texte).' },
+      { kind: 'better', text: 'Les réglages des menus de jeu utilisent les mêmes interrupteurs, et la disposition des touches (AZERTY ou QWERTY) se choisit avec deux pastilles.' },
+      { kind: 'better', text: 'Les cases à cocher du site (espace enseignant, contact) sont redessinées : carré arrondi, coche dorée, focus bien visible.' },
+    ],
+  },
+  {
     version: '1.108',
     date: '17 décembre 2026',
     iso: '2026-12-17',

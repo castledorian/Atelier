@@ -1,13 +1,10 @@
 import { Fragment, useState } from 'react';
 import SoundPanel from './SoundPanel';
 import { Check } from './Screens';
-import type { Settings, TextSize } from '../game/storage';
-import { NEXT_THEME, THEME_LABEL } from '../game/theme';
+import type { Settings } from '../game/storage';
 
 /** Éléments communs aux menus des jeux. */
 
-const TEXT_LABEL: Record<TextSize, string> = { normal: 'normal', large: 'grand', xlarge: 'très grand' };
-const NEXT_SIZE: Record<TextSize, TextSize> = { normal: 'large', large: 'xlarge', xlarge: 'normal' };
 
 /**
  * Prénom affiché dans les meilleurs scores de cet appareil (sans compte élève seulement).
@@ -42,19 +39,16 @@ export function PlayerName({ settings, onChange }: { settings: Settings; onChang
   );
 }
 
-/** Rubrique « Réglages » : son, lecture confortable, taille du texte (et secousses quand le jeu en a) ; `askName` : prénom des scores (sans compte). */
+/** Rubrique « Réglages » des menus : les interrupteurs utiles en jeu, et « Tous les réglages » (son, lecture, thème, taille du texte) ; `askName` : prénom des scores (sans compte). */
 export function SettingsRow({ settings, onChange, shake = false, askName = false }: { settings: Settings; onChange: (p: Partial<Settings>) => void; shake?: boolean; askName?: boolean }) {
-  const [soundOpen, setSoundOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   return (
     <>
-    {soundOpen && <SoundPanel onClose={() => setSoundOpen(false)} />}
-    <div className="flex flex-wrap gap-x-2 gap-y-1" role="group" aria-label="Options">
+    {open && <SoundPanel reading onClose={() => setOpen(false)} />}
+    <div className="mj-options" role="group" aria-label="Options">
       <Check on={settings.sound} onClick={() => onChange({ sound: !settings.sound })}>
         Son
       </Check>
-      <button type="button" className="opt" onClick={() => setSoundOpen(true)}>
-        Volume…
-      </button>
       {shake && (
         <Check on={settings.shake} onClick={() => onChange({ shake: !settings.shake })}>
           Secousses
@@ -66,21 +60,8 @@ export function SettingsRow({ settings, onChange, shake = false, askName = false
       <Check on={settings.motion} onClick={() => onChange({ motion: !settings.motion })}>
         Animations
       </Check>
-      <button
-        type="button"
-        className="opt"
-        aria-label={`Thème : ${THEME_LABEL[settings.theme]}. Changer.`}
-        onClick={() => onChange({ theme: NEXT_THEME[settings.theme] })}
-      >
-        Thème&nbsp;: <strong className="text-ribbon">{THEME_LABEL[settings.theme]}</strong>
-      </button>
-      <button
-        type="button"
-        className="opt"
-        aria-label={`Taille du texte : ${TEXT_LABEL[settings.textSize]}. Changer.`}
-        onClick={() => onChange({ textSize: NEXT_SIZE[settings.textSize] })}
-      >
-        Texte&nbsp;: <strong className="text-ribbon">{TEXT_LABEL[settings.textSize]}</strong>
+      <button type="button" className="mj-tous" onClick={() => setOpen(true)}>
+        Tous les réglages…
       </button>
     </div>
     {askName && <PlayerName settings={settings} onChange={onChange} />}

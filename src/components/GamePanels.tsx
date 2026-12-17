@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from 'react';
 import { Dialog } from './Dialog';
+import { PausePanel } from './PauseDialog';
 import { JEU_THEME } from '../content/games';
 import type { GameId } from '../game/goutte/rules';
 
@@ -49,9 +50,8 @@ export function GamePanel({
   );
 }
 
-/** La pause : « Reprendre » d'abord, puis Recommencer et Menu du jeu ; les réglages du jeu en bas. */
+/** La pause : le même panneau que celui des autres jeux (voir PauseDialog) ; `settings` = les interrupteurs propres au jeu. */
 export function GamePause({
-  game,
   focus = true,
   onResume,
   onRestart,
@@ -59,7 +59,7 @@ export function GamePause({
   onHome,
   settings,
 }: {
-  game: GameId;
+  game?: GameId;
   /** focus sur « Reprendre » (non quand le clavier tactile du jeu est affiché) */
   focus?: boolean;
   onResume: () => void;
@@ -69,25 +69,9 @@ export function GamePause({
   settings?: ReactNode;
 }) {
   return (
-    <GamePanel game={game} titleId="pause-title" onHome={onHome}>
-      <h2 id="pause-title" className="gp-titre">
-        Pause
-      </h2>
-      <div className="gp-actions gp-actions--pile">
-        <button type="button" className="at-btn at-btn--principal at-btn--large" autoFocus={focus} onClick={onResume}>
-          Reprendre
-        </button>
-        <div className="gp-actions">
-          <button type="button" className="at-btn at-btn--secondaire" onClick={onRestart}>
-            Recommencer
-          </button>
-          <button type="button" className="at-btn at-btn--secondaire" onClick={onMenu}>
-            Menu du jeu
-          </button>
-        </div>
-      </div>
-      {settings && <div className="gp-reglages">{settings}</div>}
-    </GamePanel>
+    <PausePanel focus={focus} onResume={onResume} onRestart={onRestart} onMenu={onMenu} onHome={onHome}>
+      {settings}
+    </PausePanel>
   );
 }
 

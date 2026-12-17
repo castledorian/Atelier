@@ -6,13 +6,14 @@ import type { Content, CustomConfig, Difficulty, Penalty } from '../game/difficu
 import type { RunStats } from '../game/engine';
 import { fingerLabel } from '../game/layouts';
 import { scoresFor } from '../game/storage';
-import type { Layout, ScoreEntry, Settings, TextSize } from '../game/storage';
-import { NEXT_THEME, THEME_LABEL } from '../game/theme';
+import type { Layout, ScoreEntry, Settings } from '../game/storage';
 import type { StudentAccount } from '../server/types';
 import { useFitRows } from './BackButton';
 import { ScoresPanel } from './Extras';
 import { GameMenu, GameSub } from './GameMenu';
 import { GameEndActions, GamePanel, GamePause, GameResult } from './GamePanels';
+import { Choix, Groupe, Switch } from './Controls';
+import SoundPanel from './SoundPanel';
 import { PlayerName } from './MenuParts';
 
 /** milliers séparés par une espace fine insécable (typographie française) */
@@ -39,54 +40,44 @@ interface OptionsProps {
 
 export function Options({ settings, kbOn, onChange }: OptionsProps) {
   return (
-    <div className="flex flex-wrap gap-x-2 gap-y-1" role="group" aria-label="Options">
-      <Check on={settings.sound} onClick={() => onChange({ sound: !settings.sound })}>
-        Son
-      </Check>
-      <Check on={settings.shake} onClick={() => onChange({ shake: !settings.shake })}>
-        Secousses
-      </Check>
-      <Check on={kbOn} onClick={() => onChange({ keyboard: !kbOn })}>
-        Clavier à l’écran
-      </Check>
+    <>
+      <Switch checked={settings.sound} onChange={(v) => onChange({ sound: v })} label="Son" hint="Bruitages et voix du jeu." />
+      <Switch checked={settings.shake} onChange={(v) => onChange({ shake: v })} label="Secousses" hint="L'écran tremble quand on se trompe." />
+      <Switch checked={kbOn} onChange={(v) => onChange({ keyboard: v })} label="Clavier à l’écran" hint="Pour jouer au doigt, sans clavier." />
       {kbOn && (
-        <button
-          type="button"
-          className="opt"
-          onClick={() => onChange({ layout: settings.layout === 'azerty' ? 'qwerty' : 'azerty' })}
-        >
-          Touches&nbsp;: <strong className="text-ribbon">{settings.layout.toUpperCase()}</strong>
-        </button>
+        <Choix
+          label="Disposition des touches"
+          value={settings.layout}
+          options={[
+            { id: 'azerty', label: 'AZERTY' },
+            { id: 'qwerty', label: 'QWERTY' },
+          ]}
+          onChange={(v) => onChange({ layout: v })}
+        />
       )}
-      <Check on={settings.comfort} onClick={() => onChange({ comfort: !settings.comfort })}>
-        Lecture confortable
-      </Check>
-      <Check on={settings.motion} onClick={() => onChange({ motion: !settings.motion })}>
-        Animations
-      </Check>
-      <button
-        type="button"
-        className="opt"
-        aria-label={`Thème : ${THEME_LABEL[settings.theme]}. Changer.`}
-        onClick={() => onChange({ theme: NEXT_THEME[settings.theme] })}
-      >
-        Thème&nbsp;: <strong className="text-ribbon">{THEME_LABEL[settings.theme]}</strong>
-      </button>
-      <button
-        type="button"
-        className="opt"
-        aria-label={`Taille du texte : ${TEXT_LABEL[settings.textSize]}. Changer.`}
-        onClick={() => onChange({ textSize: NEXT_SIZE[settings.textSize] })}
-      >
-        Texte&nbsp;: <strong className="text-ribbon">{TEXT_LABEL[settings.textSize]}</strong>
-      </button>
-    </div>
+      <Switch checked={settings.comfort} onChange={(v) => onChange({ comfort: v })} label="Lecture confortable" hint="Lettres plus espacées, lignes plus aérées." />
+      <Switch checked={settings.motion} onChange={(v) => onChange({ motion: v })} label="Animations" hint="Pages et jeux plus vivants." />
+    </>
   );
 }
 
-const TEXT_LABEL: Record<TextSize, string> = { normal: 'normal', large: 'grand', xlarge: 'très grand' };
-const NEXT_SIZE: Record<TextSize, TextSize> = { normal: 'large', large: 'xlarge', xlarge: 'normal' };
-
+/** Ligne « Tous les réglages » : ouvre le panneau complet (volumes, thème, taille du texte). */
+function AllSettingsRow() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      {open && <SoundPanel reading onClose={() => setOpen(false)} />}
+      <div className="rg-ligne rg-action">
+        <span className="rg-texte">
+          <span className="rg-nom">Volumes, thème, taille du texte</span>
+        </span>
+        <button type="button" className="at-btn at-btn--secondaire rg-essai" onClick={() => setOpen(true)}>
+          Tous les réglages
+        </button>
+      </div>
+    </>
+  );
+}
 
 // ───────────────────────── Séance personnalisée (enseignant) ─────────────────────────
 
@@ -365,7 +356,10 @@ export function Menu({ scores, settings, kbOn, install, onStart, onChange, onCle
     return sub(
       'Réglages',
       <>
-        <Options settings={settings} kbOn={kbOn} onChange={onChange} />
+        <Groupe titre="Options">
+          <Options settings={settings} kbOn={kbOn} onChange={onChange} />
+          <AllSettingsRow />
+        </Groupe>
         {!account && <PlayerName settings={settings} onChange={onChange} />}
         {install.mode === 'prompt' && (
           <button type="button" className="btn btn-ghost mt-[var(--sp)]" onClick={install.onInstall}>

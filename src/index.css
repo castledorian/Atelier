@@ -39,7 +39,8 @@
 @import "./styles/v2/partie.css" layer(composants); /* Pendant la partie : pause, fin de partie, bouton pause (phase D) */
 @import "./styles/v2/pages-pleines.css" layer(pages); /* Pages hors jeu à pleine largeur */
 @import "./styles/v2/relief.css" layer(pages);
-@import "./styles/v2/admin-pro.css" layer(pages); /* Nuances, dégradés et ombres */
+@import "./styles/v2/admin-pro.css" layer(pages);
+@import "./styles/v2/pause.css" layer(pages); /* Nuances, dégradés et ombres */
 @import "./styles/v2/accueil.css" layer(pages); /* Accueil élève (phase B) */
 
 

@@ -1,0 +1,37 @@
+/* Pause et options des menus de jeu : même langage que les Réglages (panneau marine à filet doré, interrupteurs à goutte, pastilles).
+   Les anciennes « cases à x » (.opt) deviennent de vrais interrupteurs ; les cases à cocher natives sont redessinées. */
+
+.overlay--pause { background: var(--voile-fenetre); backdrop-filter: none; }
+.pz { width: min(520px, 100%); }
+.pz-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-3); }
+.pz-reprendre { grid-column: 1 / -1; min-height: 60px; font-size: 1.25rem; }
+.pz-actions .at-btn { min-height: 52px; }
+.pz .rg-pied { flex-wrap: wrap; }
+.pz .rg-pied .rg-note { flex: 1 1 160px; }
+.pz .rg-action { grid-template-columns: 1fr auto; align-items: center; }
+
+/* Options des menus de jeu */
+.mj-options { display: flex; flex-wrap: wrap; gap: var(--esp-2); align-items: center; }
+.mj-tous { appearance: none; min-height: 44px; padding: 0 var(--esp-4); border: 2px solid var(--trait); border-radius: 999px; background: transparent; color: var(--encre); font: inherit; font-weight: 700; cursor: pointer; }
+.mj-tous:hover { background: var(--papier-voile); }
+.mj-tous:focus-visible { outline: 3px solid var(--dore); outline-offset: 2px; }
+
+/* Ancienne « case à x » = interrupteur */
+.opt { min-height: 44px; padding: 0 14px 0 8px; gap: 10px; border: 2px solid var(--trait); border-radius: 999px; background: var(--papier-clair); color: var(--encre); font-family: inherit; font-weight: 700; }
+.opt:hover { background: var(--papier-voile); }
+.opt:focus-visible { outline: 3px solid var(--dore); outline-offset: 2px; }
+.opt-box { position: relative; width: 40px; height: 24px; flex: none; border: 2px solid var(--trait); border-radius: 999px; background: var(--papier-voile); font-size: 0; color: transparent; transition: background .18s ease, border-color .18s ease; }
+.opt-box::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--encre-douce); transition: transform .18s ease, background .18s ease; }
+.opt[aria-checked="true"] .opt-box { background: var(--dore); border-color: var(--dore-fonce, var(--dore)); }
+.opt[aria-checked="true"] .opt-box::after { transform: translateX(16px); background: var(--sur-dore); }
+html[data-motion="off"] .opt-box, html[data-motion="off"] .opt-box::after { transition: none; }
+
+/* Cases à cocher natives : carré arrondi, coche dorée sur marine, vraie case pour le clavier et les lecteurs d'écran */
+input[type="checkbox"] { appearance: none; -webkit-appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--encre); border-radius: 7px; background: var(--papier-clair); display: inline-grid; place-content: center; cursor: pointer; vertical-align: middle; }
+input[type="checkbox"]::after { content: ""; width: 12px; height: 7px; margin-top: -3px; border-left: 3.5px solid var(--dore); border-bottom: 3.5px solid var(--dore); border-radius: 1px; transform: rotate(-45deg) scale(0); transition: transform .12s ease; }
+input[type="checkbox"]:checked { background: var(--encre); }
+input[type="checkbox"]:checked::after { transform: rotate(-45deg) scale(1); }
+input[type="checkbox"]:hover:not(:disabled) { border-color: var(--dore-fonce, var(--dore)); }
+input[type="checkbox"]:focus-visible { outline: 3px solid var(--dore); outline-offset: 2px; }
+input[type="checkbox"]:disabled { opacity: .5; cursor: default; }
+html[data-motion="off"] input[type="checkbox"]::after { transition: none; }
