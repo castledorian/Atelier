@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.97',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'Administration réorganisée, vague sans grain',
+    changes: [
+      { kind: 'better', text: "Administration : en-tête clair, menu des sections à gauche (avec une ligne d'explication), contenu en cartes. Les chiffres clés sont regroupés (le site, l'activité, à surveiller), les parties par jour et les écoles ont chacune leur carte." },
+      { kind: 'better', text: "Administration : fini les gros cadres noirs sur les conseils d'équilibrage ; chaque conseil a un liseré doré (orange brique si urgent). Sur tablette et téléphone, le menu devient une rangée défilante." },
+      { kind: 'fix', text: "La vague à gauche avance maintenant par pas d'un pixel entier : plus de grain ni de scintillement sur son bord." },
+    ],
+  },
+  {
     version: '1.96',
     date: '17 décembre 2026',
     iso: '2026-12-17',

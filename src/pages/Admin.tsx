@@ -135,79 +135,71 @@ export default function Admin({ email, onHome, onSignOut }: Props) {
   if (watch?.kind === 'class') return <Cave onBack={() => setWatch(null)} observe={{ source: { kind: 'class', classId: watch.classId }, label: watch.label, onQuit: () => setWatch(null) }} />;
   if (watch?.kind === 'student' && watch.account) return <ObserveStudent account={watch.account} label={watch.label} onQuit={() => setWatch(watch.back ?? null)} />;
 
+  const refresh = () => (tab === 'logs' ? void loadLogs() : tab === 'balance' ? void loadBalance() : tab === 'school' && sch ? void openSchool(sch.school.id) : void loadOverview());
+  const sections: [Tab, string, string][] = [
+    ['overview', 'Vue d’ensemble', 'Chiffres clés et écoles'],
+    ['school', 'École', 'Classes et élèves'],
+    ['balance', 'Équilibrage', 'Réglage des jeux'],
+    ['logs', 'Journal', 'Dernières parties'],
+    ['invites', 'Invitations', 'Inviter un enseignant'],
+  ];
+  const wait = (v: unknown, msg = '') => (v ? null : <p className="ad-wait">{busy ? 'Chargement…' : msg}</p>);
+
   return (
     <Frame wide fill tool>
-      <div className="card-top">
+      <header className="ad-head">
         <BackButton onClick={onHome} />
-      </div>
-      <div className="dash-head">
-        <div>
+        <div className="ad-titre">
           <p className="eyebrow">
             Administration du site
             <Tip label="Confidentialité de cet espace">Les codes des élèves ne sont jamais affichés. Chaque consultation et chaque invitation sont enregistrées (qui, quand, quoi).</Tip>
           </p>
           <h1 className="title-sm">Suivre et inviter</h1>
         </div>
-        <div className="dash-who">
-          <span className="text-[14px] text-ink/70">{email}</span>
-          <div className="who-actions">
-            <button
-              type="button"
-              className="link"
-              onClick={() => (tab === 'logs' ? void loadLogs() : tab === 'balance' ? void loadBalance() : tab === 'school' && sch ? void openSchool(sch.school.id) : void loadOverview())}
-              disabled={busy}
-            >
-              Actualiser
+        <div className="ad-qui">
+          <span className="ad-mail">{email}</span>
+          <button type="button" className="ad-refresh" onClick={refresh} disabled={busy}>
+            {busy ? 'Chargement…' : 'Actualiser'}
+          </button>
+        </div>
+      </header>
+
+      <div className="ad-corps">
+        <nav className="ad-rail" role="tablist" aria-orientation="vertical" aria-label="Sections">
+          {sections.map(([id, label, hint]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} className="ad-rail__b" onClick={() => setTab(id)} disabled={id === 'school' && !sch && tab !== 'school'}>
+              <span className="ad-rail__t">{label}</span>
+              <span className="ad-rail__h">{hint}</span>
             </button>
-          </div>
+          ))}
+        </nav>
+
+        <div className="ad-main" role="tabpanel">
+          {err && <Notice kind="error">{err}</Notice>}
+          <ServerNotice mode="admin" />
+
+          {tab === 'invites' && <AdminInvitations onSignOut={onSignOut} />}
+          {tab === 'overview' && (ov ? <OverviewPanel ov={ov} query={q} onQuery={setQ} onOpenSchool={(id) => void openSchool(id)} /> : wait(ov))}
+          {tab === 'school' && (sch ? <SchoolPanel sch={sch} busy={busy} onObserve={(w) => void observe(w)} /> : wait(sch, 'Choisis une école dans la vue d’ensemble.'))}
+          {tab === 'balance' &&
+            (bal ? (
+              <AdminBalance
+                levels={bal.levels}
+                stats={bal.stats}
+                detail={bal.detail}
+                spread={bal.spread}
+                days={days}
+                onDays={(d) => {
+                  setDays(d);
+                  setBal(null);
+                }}
+              />
+            ) : (
+              wait(bal)
+            ))}
+          {tab === 'logs' && (logs ? <LogsPanel logs={logs} onExport={exportRuns} /> : wait(logs))}
         </div>
       </div>
-      <div className="rule" aria-hidden="true" />
-
-      <div className="seg seg-wide mt-2" role="tablist" aria-label="Sections">
-        {(
-          [
-            ['overview', 'Vue d’ensemble'],
-            ['school', 'École'],
-            ['balance', 'Équilibrage'],
-            ['logs', 'Journal'],
-            ['invites', 'Invitations'],
-          ] as [Tab, string][]
-        ).map(([id, label]) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} className="seg-b" onClick={() => setTab(id)} disabled={id === 'school' && !sch && tab !== 'school'}>
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {err && <Notice kind="error">{err}</Notice>}
-      <ServerNotice mode="admin" />
-
-      {tab === 'invites' && <AdminInvitations onSignOut={onSignOut} />}
-
-      {tab === 'overview' && (!ov ? <p className="mt-4 text-[15px]">{busy ? 'Chargement…' : ''}</p> : <OverviewPanel ov={ov} query={q} onQuery={setQ} onOpenSchool={(id) => void openSchool(id)} />)}
-
-      {tab === 'school' &&
-        (!sch ? <p className="mt-4 text-[15px]">{busy ? 'Chargement…' : 'Choisis une école dans la vue d’ensemble.'}</p> : <SchoolPanel sch={sch} busy={busy} onObserve={(w) => void observe(w)} />)}
-
-      {tab === 'balance' &&
-        (!bal ? (
-          <p className="mt-4 text-[15px]">{busy ? 'Chargement…' : ''}</p>
-        ) : (
-          <AdminBalance
-            levels={bal.levels}
-            stats={bal.stats}
-            detail={bal.detail}
-            spread={bal.spread}
-            days={days}
-            onDays={(d) => {
-              setDays(d);
-              setBal(null);
-            }}
-          />
-        ))}
-
-      {tab === 'logs' && (!logs ? <p className="mt-4 text-[15px]">{busy ? 'Chargement…' : ''}</p> : <LogsPanel logs={logs} onExport={exportRuns} />)}
     </Frame>
   );
 }

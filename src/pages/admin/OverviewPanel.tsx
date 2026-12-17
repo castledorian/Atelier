@@ -8,43 +8,59 @@ export function OverviewPanel({ ov, query, onQuery, onOpenSchool }: { ov: AdminO
   const schools = ov.schools.filter((s) => !t || s.name.toLowerCase().includes(t) || s.teachers.some((e) => e.toLowerCase().includes(t)));
   return (
     <>
-      <ul className="adm-kpis" aria-label="Chiffres clés">
+      <section className="ad-groupes" aria-label="Chiffres clés">
         {(
           [
-            ['Écoles', ov.totals.schools],
-            ['Enseignants', ov.totals.teachers],
-            ['Classes', ov.totals.classes],
-            ['Élèves', ov.totals.students],
-            ['Parties (total)', ov.totals.runs],
-            ['Parties (7 jours)', ov.totals.runs_7d],
-            ['Élèves actifs (7 jours)', ov.totals.active_students_7d],
-            ['Inscriptions (7 jours)', ov.totals.signups_7d],
-            ['Parties refusées (7 jours)', ov.totals.flags_7d],
-          ] as [string, number][]
-        ).map(([k, v]) => (
-          <li key={k}>
-            <strong>{fmt(v)}</strong>
-            <span>{k}</span>
-          </li>
-        ))}
-      </ul>
-
-      <h2 className="subhead mt-4">Parties par jour (14 derniers jours)</h2>
-      <div className="adm-bars" role="img" aria-label={`Parties par jour : ${ov.daily.map((d) => `${d.day} ${d.runs}`).join(', ')}`}>
-        {ov.daily.map((d) => (
-          <div key={d.day} className="adm-bar" title={`${d.day} : ${d.runs}`}>
-            <i style={{ height: `${Math.max(2, (d.runs / max) * 100)}%` }} />
-            <span>{d.day.slice(8)}</span>
+            ['Le site', [['Écoles', ov.totals.schools], ['Enseignants', ov.totals.teachers], ['Classes', ov.totals.classes], ['Élèves', ov.totals.students]]],
+            ['Activité', [['Parties (total)', ov.totals.runs], ['Parties (7 jours)', ov.totals.runs_7d], ['Élèves actifs (7 jours)', ov.totals.active_students_7d], ['Inscriptions (7 jours)', ov.totals.signups_7d]]],
+            ['À surveiller', [['Parties refusées (7 jours)', ov.totals.flags_7d]]],
+          ] as [string, [string, number][]][]
+        ).map(([titre, items]) => (
+          <div key={titre} className="ad-groupe" data-alerte={titre === 'À surveiller' && ov.totals.flags_7d > 0 ? '' : undefined}>
+            <h2 className="ad-groupe__t">{titre}</h2>
+            <ul className="ad-kpis">
+              {items.map(([k, v]) => (
+                <li key={k}>
+                  <strong>{fmt(v)}</strong>
+                  <span>{k}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
-      </div>
-      <p className="adm-games">{ov.games.length === 0 ? 'Aucune partie enregistrée.' : ov.games.map((g) => `${game(g.game)} : ${fmt(g.runs)}`).join(' · ')}</p>
+      </section>
 
-      <h2 className="subhead mt-4">Écoles</h2>
-      <label className="sr-only" htmlFor="adm-q">
-        Chercher une école ou un enseignant
-      </label>
-      <input id="adm-q" className="adm-search" type="search" placeholder="Chercher une école ou un e-mail…" value={query} onChange={(e) => onQuery(e.target.value)} />
+      <section className="ad-carte">
+        <h2 className="ad-carte__t">Parties par jour <small>14 derniers jours</small></h2>
+        <div className="adm-bars" role="img" aria-label={`Parties par jour : ${ov.daily.map((d) => `${d.day} ${d.runs}`).join(', ')}`}>
+          {ov.daily.map((d) => (
+            <div key={d.day} className="adm-bar" title={`${d.day} : ${d.runs}`}>
+              <i style={{ height: `${Math.max(2, (d.runs / max) * 100)}%` }} />
+              <span>{d.day.slice(8)}</span>
+            </div>
+          ))}
+        </div>
+        {ov.games.length === 0 ? (
+          <p className="adm-games">Aucune partie enregistrée.</p>
+        ) : (
+          <ul className="ad-jeux" aria-label="Parties par jeu">
+            {ov.games.map((g) => (
+              <li key={g.game}>
+                {game(g.game)} <b>{fmt(g.runs)}</b>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="ad-carte">
+        <div className="ad-carte__tete">
+          <h2 className="ad-carte__t">Écoles <small>{schools.length}</small></h2>
+          <label className="sr-only" htmlFor="adm-q">
+            Chercher une école ou un enseignant
+          </label>
+          <input id="adm-q" className="adm-search" type="search" placeholder="Chercher une école ou un e-mail…" value={query} onChange={(e) => onQuery(e.target.value)} />
+        </div>
       <div className="adm-wrap">
         <table className="adm-table">
           <thead>
@@ -82,6 +98,7 @@ export function OverviewPanel({ ov, query, onQuery, onOpenSchool }: { ov: AdminO
           </tbody>
         </table>
       </div>
+      </section>
     </>
   );
 }
