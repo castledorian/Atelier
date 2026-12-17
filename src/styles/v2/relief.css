@@ -30,11 +30,11 @@
 .at-btn[disabled] { background-image: none; box-shadow: none; }
 
 /* Cartes et blocs de données */
-.at-fiche, .ac-jeu, .rg-groupe__corps,
+.at-fiche, .ac-jeu__bouton, .rg-groupe__corps,
 .desk[data-theme='pro'] .u-card, .desk[data-theme='pro'] .u-stat, .desk[data-theme='pro'] .adm-kpis li, .desk[data-theme='pro'] .facts li,
 .desk[data-theme='pro'] .card, .desk[data-theme='pro'] .sp-card, .desk[data-theme='pro'] .notice { background-image: var(--degrade-carte); box-shadow: var(--ombre-1); }
 .desk[data-theme='pro'] .tbl-wrap, .desk[data-theme='pro'] .adm-wrap { box-shadow: var(--ombre-1); }
-.ac-jeu:hover, .desk[data-theme='pro'] .u-card:hover { box-shadow: var(--ombre-2); }
+.ac-jeu__bouton:hover, .desk[data-theme='pro'] .u-card:hover { box-shadow: var(--ombre-2); }
 
 /* Fenêtres, menus et info-bulles : au-dessus de la page, donc une ombre plus profonde ; derrière, un voile dégradé */
 .sn { box-shadow: var(--ombre-4); }

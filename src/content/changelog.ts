@@ -24,6 +24,16 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.102',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'Accueil sur téléphone : cartes nettes et pied de page lisible',
+    changes: [
+      { kind: 'fix', text: "Accueil sur téléphone et tablette : les cartes des jeux n'ont plus de cadre rectangulaire derrière leurs coins arrondis (une ombre carrée dépassait autour de chaque carte)." },
+      { kind: 'fix', text: "Accueil sur téléphone : en bas de page, les liens (Nouveautés, À propos, Accessibilité…) et le numéro de version ne passent plus sous la barre de navigation, y compris sur les téléphones avec une barre de geste en bas. Sur les anciens navigateurs, la page suit maintenant le bord visible de l'écran." },
+    ],
+  },
+  {
     version: '1.101',
     date: '17 décembre 2026',
     iso: '2026-12-17',

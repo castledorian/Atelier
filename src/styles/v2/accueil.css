@@ -822,7 +822,7 @@ button.ac-goutte .at-goutte__nom {
 @media (max-width: 819px) {
   .ac-app {
     grid-template-columns: minmax(0, 1fr);
-    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); /* la barre du bas fait 78 px (plus avec un texte agrandi) : le pied de page reste lisible au-dessus */
   }
   .ac-nav {
     position: fixed;
@@ -1068,5 +1068,16 @@ button.ac-goutte .at-goutte__nom {
   .ac-jeux,
   .ac-apercu {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Navigateurs sans l'unité dvh (anciens téléphones et tablettes d'école) : 100vh dépasse l'écran visible, le bas de la page passe sous la barre du navigateur.
+   On colle alors la page au bord visible de l'écran. */
+@supports not (height: 100dvh) {
+  .ac-app,
+  .desk {
+    position: fixed;
+    inset: 0;
+    height: auto;
   }
 }
