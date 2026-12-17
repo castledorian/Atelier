@@ -62,8 +62,9 @@ export const LOOP_NEED = 3;
 export const hBoard = (step: RStep, diff: Diff): string => `etape${step}-${diff}`;
 export const isLoopStep = (s: RStep): boolean => s >= 4;
 /** Étape « Tout droit » : une ligne droite (pas de quadrillage) ; on compte les pas puis on écrit le nombre (de 1 à LINE_LEN). */
-export const LINE_LEN = 12;
-export const gridSize = (s: RStep): number => (isLoopStep(s) ? 7 : 6);
+export const LINE_LEN = 9;
+/** Taille de la grille : 1 × 10 (tout droit), 3 × 3 (tourner), 5 × 5 (labyrinthe), 6 × 6 puis 7 × 7 (boucles). */
+export const gridSize = (s: RStep): number => ({ 1: 6, 2: 3, 3: 5, 4: 6, 5: 7 })[s];
 
 export type Fault = 'mur' | 'depasse' | 'ailleurs';
 export const FAULT_TEXT: Record<Fault, string> = {
@@ -103,12 +104,14 @@ const BODIES: Simple[][] = [
 function modelFor(step: RStep, rng: Rng): Program {
   if (step === 1) return times(between(2, 5, rng), 'F');
   const side = (): Simple => (rng() < 0.5 ? 'L' : 'R');
-  if (step === 2) return [...(rng() < 0.3 ? [side()] : []), ...times(between(1, 3, rng), 'F'), side(), ...times(between(1, 3, rng), 'F')];
+  // Tourner : 1 ou 2 virages au plus, quelques pas (grille 3 × 3)
+  if (step === 2) return [...(rng() < 0.25 ? [side()] : []), ...times(between(1, 2, rng), 'F'), side(), ...times(between(1, 2, rng), 'F')];
   if (step === 3) {
-    const p: Program = rng() < 0.25 ? [side()] : [];
+    // Labyrinthe : 2 ou 3 virages (grille 5 × 5)
+    const p: Program = [];
     const segs = between(3, 4, rng);
     for (let k = 0; k < segs; k++) {
-      p.push(...times(between(1, 3, rng), 'F'));
+      p.push(...times(between(1, 2, rng), 'F'));
       if (k < segs - 1) p.push(side());
     }
     return p;
@@ -142,7 +145,7 @@ function place(p: Program, size: number, wallP: number, rng: Rng): Level | null 
   return null;
 }
 
-const WALL_P: Record<RStep, number> = { 1: 0.15, 2: 0.2, 3: 0.4, 4: 0.5, 5: 0.5 };
+const WALL_P: Record<RStep, number> = { 1: 0, 2: 0.3, 3: 0.4, 4: 0.5, 5: 0.5 };
 
 /** Un labyrinthe de l'étape : toujours résoluble. Aux étapes de boucles, aucun raccourci ne dispense de la boucle. */
 export function makeRound(step: RStep, _diff: Diff, rng: Rng): Round {
@@ -167,6 +170,8 @@ export function makeRound(step: RStep, _diff: Diff, rng: Rng): Round {
     // un vrai labyrinthe a des virages : au moins deux à l'étape 3, au moins un à l'étape 2
     const turns = best.program.filter((i) => i !== 'F').length;
     if (turns < (step === 3 ? 2 : step === 2 ? 1 : 0)) continue;
+    if (step === 2 && (turns > 2 || best.length > 6)) continue;
+    if (step === 3 && turns > 3) continue;
     return { step, level, solution: best.program, best: best.length, budget: null };
   }
   throw new Error(`Aucun labyrinthe pour l’étape ${step}`);
@@ -309,7 +314,7 @@ export class RobotGame {
 
 /** La grille décrite en mots : où est le robot, où est l'arrivée, combien de murs. Sans donner le chemin. */
 export function levelText(l: Level, pos: Pos & { dir: Dir } = l.start): string {
-  if (l.h === 1) return `Une ligne droite : le robot est au début et regarde vers la droite. Compte les pas jusqu’à l’étoile.`;
+  if (l.h === 1) return `Une bande de ${l.w} cases : le robot est sur la première et regarde vers la droite. Compte les cases jusqu’à l’étoile.`;
   const col = (p: Pos) => `colonne ${p.x + 1}, ligne ${p.y + 1}`;
   return `Labyrinthe de ${l.w} colonnes sur ${l.h} lignes, ${l.walls.length} mur${l.walls.length > 1 ? 's' : ''}. Le robot est en ${col(pos)} et regarde ${DIR_TEXT[pos.dir]}. L’arrivée est en ${col(l.goal)}.`;
 }

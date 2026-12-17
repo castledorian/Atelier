@@ -6,7 +6,7 @@ import { GameProgress } from '../components/GameProgress';
 import { GameMenu, GameSub } from '../components/GameMenu';
 import { SettingsRow } from '../components/MenuParts';
 import { PauseDialog, useAutoPause } from '../components/PauseDialog';
-import { LoopIcon, OrderIcon, RobotBoard, RobotLine, ProgramView, trailOf } from '../components/RobotParts';
+import { LoopIcon, OrderIcon, RobotBoard, ProgramView, trailOf } from '../components/RobotParts';
 import { Check, StarRow } from '../components/StarRow';
 import { Sfx } from '../game/audio';
 import { feedBoss } from '../game/boss/state';
@@ -439,11 +439,7 @@ export default function Robot({ account, onHome }: Props) {
               Mène le robot jusqu’à l’<strong>étoile</strong>.<span className="rb-tries"> Essai {Math.min(g.tries + 1, TRIES[diff])} sur {TRIES[diff]}</span>
             </p>
             <div className="rb-zone">
-              {line ? (
-                <RobotLine goal={r.level.goal.x} pos={pose.x} len={LINE_LEN} label={levelText(r.level, pose)} />
-              ) : (
-                <RobotBoard level={r.level} robot={pose} hands={HANDS[diff]} trail={trail ?? undefined} label={levelText(r.level, pose)} />
-              )}
+              <RobotBoard level={r.level} robot={pose} hands={HANDS[diff]} trail={trail ?? undefined} label={levelText(r.level, pose)} />
             </div>
             <div className="rb-ctl">
               {line ? (

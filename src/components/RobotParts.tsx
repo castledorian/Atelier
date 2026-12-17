@@ -34,7 +34,7 @@ export function RobotBoard({ level, robot, hands, trail, label }: BoardProps) {
   for (let y = 0; y < level.h; y++) for (let x = 0; x < level.w; x++) cells.push({ x, y });
   const bump = robot.bump;
   return (
-    <svg className="rb-board" viewBox={`-4 -4 ${W + 8} ${H + 8}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
+    <svg className="rb-board" style={level.w === level.h ? undefined : { width: '100%', height: 'auto', aspectRatio: `${W + 8} / ${H + 8}` }} viewBox={`-4 -4 ${W + 8} ${H + 8}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
       <rect className="rb-paper" x="0" y="0" width={W} height={H} rx="6" />
       {cells.map(({ x, y }) =>
         walls.has(keyOf(x, y)) ? (
@@ -81,34 +81,6 @@ export function RobotBoard({ level, robot, hands, trail, label }: BoardProps) {
               </text>
             </>
           )}
-        </g>
-      </g>
-    </svg>
-  );
-}
-
-/** L'étape « Tout droit » : une ligne droite de points (aucun quadrillage, aucun numéro) ; l'élève compte les pas jusqu'à l'étoile. */
-const STEP_W = 30;
-export function RobotLine({ goal, pos, len, label }: { goal: number; pos: number; len: number; label: string }) {
-  const W = len * STEP_W + 40;
-  const cx = (i: number) => 20 + i * STEP_W;
-  return (
-    <svg className="rb-line" viewBox={`0 0 ${W} 80`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
-      <line className="rb-line-track" x1={cx(0)} y1="40" x2={cx(len)} y2="40" />
-      {Array.from({ length: len + 1 }, (_, i) => (
-        <circle key={i} className="rb-line-dot" cx={cx(i)} cy="40" r="3.5" />
-      ))}
-      <g className="rb-goal" transform={`translate(${cx(goal)} 40)`}>
-        <circle r="15" />
-        <path d="M0 -11l3.2 6.9 7.5.9-5.5 5.2 1.4 7.5L0 5.6l-6.6 3.9 1.4-7.5-5.5-5.2 7.5-.9z" />
-      </g>
-      <g className="rb-robot" style={{ transform: `translate(${cx(pos)}px, 40px)` }}>
-        <g className="rb-turn" style={{ transform: 'rotate(90deg)' }}>
-          <rect className="rb-body" x="-13" y="-13" width="26" height="26" rx="8" />
-          <circle className="rb-eye" cx="-5" cy="-6" r="2.6" />
-          <circle className="rb-eye" cx="5" cy="-6" r="2.6" />
-          <path className="rb-nose" d="M-5 -13l5 -7l5 7z" />
-          <path className="rb-mouth" d="M-5 5h10" />
         </g>
       </g>
     </svg>

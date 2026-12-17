@@ -29,8 +29,9 @@ export const RELEASES: Release[] = [
     iso: '2026-12-17',
     title: 'Le robot : toujours jouable, « Tout droit » sur une ligne',
     changes: [
+      { kind: 'better', text: 'Le robot : grilles adaptées à chaque étape (bande de 1 × 10 pour « Tout droit », 3 × 3 pour « Tourner » avec 1 ou 2 virages, 5 × 5 pour le labyrinthe, 6 × 6 et 7 × 7 pour les boucles). L’image d’accueil ne traverse plus de bloc.' },
       { kind: 'fix', text: 'Le robot : plus aucun objectif ni limite de cartes (c’était un mauvais indice). On écrit son programme librement ; un programme court rapporte seulement un petit bonus.' },
-      { kind: 'better', text: 'Le robot, étape « Tout droit » : le robot avance sur une ligne droite (plus de quadrillage) ; on compte les pas, on écrit le nombre avec − et +, puis on lance.' },
+      { kind: 'better', text: 'Le robot, étape « Tout droit » : le robot avance sur une bande de cases ; on compte les pas, on écrit le nombre avec − et +, puis on lance.' },
       { kind: 'fix', text: 'Le robot : le nombre de cartes autorisé compte maintenant les tours, avec une vraie marge. En Expert, il faut le chemin le plus court (tours compris) plus trois cartes ; en Standard et Expert avec les boucles, le modèle plus quatre ou deux cartes.' },
       { kind: 'better', text: 'Le robot : en Apprenti, les boucles ne sont plus limitées (la boucle est conseillée, pas imposée) ; les labyrinthes à boucles ont moins de murs.' },
       { kind: 'better', text: 'Le robot : quand toutes les cartes sont posées sans boucle, l’écran suggère la carte « Répéter ».' },

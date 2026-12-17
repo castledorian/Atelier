@@ -116,9 +116,10 @@ const SCENES: Record<GameId, ReactNode> = {
     <>
       <rect x="44" y="20" width="152" height="108" rx="8" fill={PAPER} stroke={INK} strokeWidth={W} />
       <path d="M82 20v108M120 20v108M158 20v108M44 56h152M44 92h152" stroke={INK} strokeWidth="1.6" opacity=".28" />
-      <rect x="122" y="22" width="34" height="32" rx="5" fill={INK} />
+      <rect x="84" y="22" width="34" height="32" rx="5" fill={INK} />
       <rect x="84" y="94" width="34" height="32" rx="5" fill={INK} />
-      <path d="M63 108V74h57V38h38" stroke={GAME} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1 9" fill="none" />
+      <rect x="160" y="94" width="34" height="32" rx="5" fill={INK} />
+      <path d="M63 110V74h76V38h38" stroke={GAME} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1 9" fill="none" />
       <path d="M177 30l4 9 10 1-7.5 6.5 2.5 9.5-9-5.5-9 5.5 2.5-9.5-7.5-6.5 10-1Z" fill={GOLD} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
       <rect x="49" y="97" width="28" height="26" rx="7" fill={GAME} stroke={INK} strokeWidth="3.5" />
       <circle cx="58" cy="106" r="3" fill={PAPER} />

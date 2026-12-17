@@ -566,22 +566,7 @@ html[data-motion='off'] .rb-hand-t {
   text-align: center;
 }
 
-/* Étape « Tout droit » : une ligne droite et un nombre à écrire */
-.rb-line {
-  display: block;
-  width: 100%;
-  max-height: 100%;
-  overflow: visible;
-}
-.rb-line-track {
-  stroke: var(--encre-douce);
-  stroke-width: 3;
-  stroke-linecap: round;
-  opacity: 0.45;
-}
-.rb-line-dot {
-  fill: var(--encre);
-}
+/* Étape « Tout droit » : une bande de cases (1 × 10) et un nombre à écrire */
 .rb-stepper {
   display: flex;
   align-items: center;

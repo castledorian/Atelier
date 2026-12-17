@@ -148,7 +148,9 @@ test('Les niveaux de difficulté croissante : la taille de la grille et la compl
   };
   assert.ok(avg(1) < avg(3), 'tout droit plus court que le labyrinthe');
   assert.equal(makeRound(1, 'standard', rngOf(1)).level.h, 1);
-  assert.equal(makeRound(3, 'standard', rngOf(1)).level.w, 6);
+  assert.equal(makeRound(2, 'standard', rngOf(1)).level.w, 3);
+  assert.equal(makeRound(3, 'standard', rngOf(1)).level.w, 5);
+  assert.equal(makeRound(4, 'standard', rngOf(1)).level.w, 6);
   assert.equal(makeRound(5, 'standard', rngOf(1)).level.w, 7);
 });
 
@@ -208,6 +210,16 @@ test('Étapes 2 et 3 : le plus court chemin contient des virages (un seul au moi
     const t = (st: RStep) => shortest(makeRound(st, 'standard', rngOf(seed)).level)!.program.filter((i) => i !== 'F').length;
     assert.ok(t(2) >= 1);
     assert.ok(t(3) >= 2);
+  }
+});
+
+test('Difficulté par étape : peu de virages et de pas aux premières étapes', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const a = shortest(makeRound(2, 'standard', rngOf(seed)).level)!;
+    assert.ok(a.program.filter((i) => i !== 'F').length <= 2 && a.length <= 6, 'Tourner : au plus 2 virages, 6 cartes');
+    const b = shortest(makeRound(3, 'standard', rngOf(seed)).level)!;
+    const t = b.program.filter((i) => i !== 'F').length;
+    assert.ok(t >= 2 && t <= 3, 'Labyrinthe : 2 ou 3 virages');
   }
 });
 
