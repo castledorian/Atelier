@@ -580,21 +580,21 @@
   border-radius: var(--rayon-rond);
   background: var(--jeu-voile);
 }
-/* « Bêta » : un ruban en diagonale dans le coin de l'illustration (le texte reste lu par les lecteurs d'écran, dans la ligne de matière) */
+/* « Bêta » : un poinçon incliné en haut à gauche de l'image, en miroir du bouton « i » (le texte reste lu par les lecteurs d'écran, dans la ligne de matière) */
 .ac-jeu__beta {
   position: absolute;
   top: 16px;
-  left: -34px;
-  width: 124px;
-  padding: 1px 0;
-  transform: rotate(-45deg);
-  background: var(--attention);
-  color: var(--papier, #fff);
-  text-align: center;
-  font: 700 12px/18px var(--font-machine, var(--font-texte));
-  letter-spacing: 0.14em;
+  left: 10px;
+  padding: 2px 7px;
+  transform: rotate(-12deg);
+  border: 2px solid var(--attention);
+  border-radius: 4px;
+  background: var(--papier);
+  color: var(--attention);
+  font: 700 13px/16px var(--font-machine, var(--font-texte));
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.12);
   pointer-events: none;
 }
 .ac-jeu__sr {
