@@ -256,9 +256,13 @@ export function allPlaces(scene: SceneId): Place[] {
   return ROWS[scene].map(([fid, name, kind, , feats]) => ({ id: `${scene}:${fid}`, scene, feats: feats ?? [fid], name, kind }));
 }
 
-/** Cartes proposées à une classe : l'Europe à partir du CE2. */
+/**
+ * Cartes proposées à une classe. Au CP, le programme demande le planisphère (continents, océans, la France) : seule la carte du monde est proposée ;
+ * la carte de France (villes, fleuves, massifs) arrive au CE1 et se travaille surtout au CE2 ; l'Europe vient à partir du CE2.
+ */
 export function scenesFor(grade: Grade): SceneId[] {
-  return grade === 'cp' || grade === 'ce1' ? ['france', 'monde'] : ['france', 'europe', 'monde'];
+  if (grade === 'cp') return ['monde'];
+  return grade === 'ce1' ? ['france', 'monde'] : ['france', 'europe', 'monde'];
 }
 
 export const SCENE_INFO: Record<SceneId, { label: string; hint: string }> = {

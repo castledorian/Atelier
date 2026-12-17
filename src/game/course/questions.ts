@@ -533,14 +533,16 @@ const dblR =
     return q(`${n} + ${n} = ?`, 2 * n, [2 * n + 2, 2 * n - 2, n, 2 * n + 10], true);
   };
 
+/** Dizaines entières + dizaines entières (CP) : la somme reste sous 100 (30 + 40, pas 30 + 70), pour rester dans le champ numérique du début d'année. */
 const addTens: Gen = (r) => {
   const a = ri(r, 1, 8);
-  const b = ri(r, 1, 9 - a + 1);
+  const b = ri(r, 1, 9 - a);
   return q(`${10 * a} + ${10 * b} = ?`, 10 * (a + b), [10 * (a + b) + 10, 10 * (a + b) - 10, a + b], true);
 };
 
+/** Dizaines entières − dizaines entières (CP) : on part de 90 au plus. */
 const subTens: Gen = (r) => {
-  const a = ri(r, 3, 10);
+  const a = ri(r, 3, 9);
   const b = ri(r, 1, a - 1);
   return q(`${10 * a} − ${10 * b} = ?`, 10 * (a - b), [10 * (a - b) + 10, 10 * (a - b) - 10, a - b], true);
 };

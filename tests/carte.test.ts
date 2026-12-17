@@ -264,3 +264,10 @@ test('Toutes les cartes de toutes les classes se jouent jusqu’au bout en visan
         assert.ok(r.wavesDone >= 3);
       }
 });
+
+test('CP : seule la carte du monde (continents, océans, la France) ; la carte de France vient au CE1', () => {
+  assert.deepEqual(scenesFor('cp'), ['monde']);
+  assert.equal(scenesFor('ce1').includes('france'), true);
+  const names = placesFor('monde', 'cp').map((p) => p.name);
+  assert.ok(names.includes('l’Afrique') && names.includes('la France'));
+});

@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.104',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'Chaque classe a les jeux de son niveau',
+    changes: [
+      { kind: 'better', text: 'Le cartographe au CP : seule la carte du monde est proposée (continents, océans, la France), comme le demande le programme ; la carte de France (villes, fleuves, massifs) arrive au CE1.' },
+      { kind: 'better', text: 'Course à l’encre au CP : les dizaines entières s’additionnent sans dépasser 90 (30 + 40, plus de 30 + 70) et les soustractions partent de 90 au plus.' },
+      { kind: 'fix', text: 'L’extrait du Cartographe sur l’accueil montre la première carte de la classe choisie.' },
+    ],
+  },
+  {
     version: '1.103',
     date: '17 décembre 2026',
     iso: '2026-12-17',

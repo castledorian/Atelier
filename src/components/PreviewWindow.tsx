@@ -18,6 +18,7 @@ import { ClockFace, JumpsAid } from './HorlogeParts';
 import { digitalOf, jumpsOf, wordsOf } from '../game/horloge/time';
 import type { Time } from '../game/horloge/time';
 import { CarteGame } from '../game/carte/engine';
+import { scenesFor } from '../game/carte/places';
 import { blank, foldAll, preimage } from '../game/pliage/fold';
 import type { Step } from '../game/pliage/fold';
 
@@ -71,7 +72,7 @@ export default function PreviewWindow({ game, grade, onClose, onPlay }: { game: 
       const g = new CarteGame(canvas, sfx, { onOver: () => {}, onAnnounce: () => {} });
       g.setOptions({ shake: false, demoSound: true });
       g.setBare(true);
-      g.startDemo('france', levelOf(grade));
+      g.startDemo(scenesFor(levelOf(grade))[0], levelOf(grade));
       return () => g.destroy();
     }
     if (game === 'memory') {

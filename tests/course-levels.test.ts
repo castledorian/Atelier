@@ -130,3 +130,16 @@ test('règles à revoir : les additions et tables du cycle 2 sont reconnues', ()
   assert.equal(ruleOfCalc('7 × 8 = ?'), 'table-fantome');
   assert.equal(ruleOfCalc('3 + 4 = ?'), null);
 });
+
+test('CP : les dizaines entières restent sous 100 (30 + 40, jamais 30 + 70) et ne partent pas de 100', () => {
+  const rng = seeded(77);
+  for (let i = 0; i < 600; i++) {
+    const q = makeQuestion('cp', 2 * PER_PAGE, rng);
+    const m = /^(\d+) ([+−]) (\d+) = \?$/.exec(q.text);
+    if (!m) continue;
+    const [a, op, b] = [Number(m[1]), m[2], Number(m[3])];
+    if (a % 10 === 0 && b % 10 === 0 && a >= 20 && b >= 20 && b !== 10) {
+      assert.ok(op === '+' ? a + b <= 90 : a <= 90, q.text);
+    }
+  }
+});
