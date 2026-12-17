@@ -41,6 +41,8 @@ export const RELEASES: Release[] = [
     iso: '2026-12-17',
     title: 'Le robot : toujours jouable, « Tout droit » sur une ligne',
     changes: [
+      { kind: 'fix', text: 'Le robot : la carte « Répéter » et les boucles disparaissent. Les étapes 4 et 5 deviennent « Grand labyrinthe » (6 × 6) et « Grand défi » (7 × 7), avec plus de murs et de virages.' },
+      { kind: 'fix', text: 'Le robot : le plateau est rogné aux coins arrondis du cadre, plus de coin carré qui dépasse derrière.' },
       { kind: 'better', text: 'Accueil : « Bêta » devient un poinçon incliné en haut à gauche de l’image du jeu, en face du bouton « i », au lieu de se mêler à la matière (Lecture, Géométrie…).' },
       { kind: 'better', text: 'Le robot : grilles adaptées à chaque étape (bande de 1 × 10 pour « Tout droit », 3 × 3 pour « Tourner » avec 1 ou 2 virages, 5 × 5 pour le labyrinthe, 6 × 6 et 7 × 7 pour les boucles). L’image d’accueil ne traverse plus de bloc.' },
       { kind: 'fix', text: 'Le robot : plus aucun objectif ni limite de cartes (c’était un mauvais indice). On écrit son programme librement ; un programme court rapporte seulement un petit bonus.' },

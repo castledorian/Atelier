@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import { isLoop, keyOf } from '../game/robot/program';
 import type { Level, Pos, Program, Simple, State } from '../game/robot/program';
 
@@ -27,6 +27,7 @@ interface BoardProps {
 
 export function RobotBoard({ level, robot, hands, trail, label }: BoardProps) {
   const angle = useUnwrapped(robot.dir * 90);
+  const clip = `rb-clip-${useId().replace(/:/g, '')}`;
   const walls = new Set(level.walls);
   const W = level.w * CELL;
   const H = level.h * CELL;
@@ -35,17 +36,25 @@ export function RobotBoard({ level, robot, hands, trail, label }: BoardProps) {
   const bump = robot.bump;
   return (
     <svg className="rb-board" style={level.w === level.h ? undefined : { width: '100%', height: 'auto', aspectRatio: `${W + 8} / ${H + 8}` }} viewBox={`-4 -4 ${W + 8} ${H + 8}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
+      <defs>
+        {/* les cases et les murs sont rognés aux coins arrondis du cadre : plus de coin carré qui dépasse */}
+        <clipPath id={clip}>
+          <rect x="0" y="0" width={W} height={H} rx="6" />
+        </clipPath>
+      </defs>
       <rect className="rb-paper" x="0" y="0" width={W} height={H} rx="6" />
-      {cells.map(({ x, y }) =>
-        walls.has(keyOf(x, y)) ? (
-          <g key={`${x},${y}`} className="rb-wall">
-            <rect x={x * CELL + 3} y={y * CELL + 3} width={CELL - 6} height={CELL - 6} rx="7" />
-            <path d={`M${x * CELL + 10} ${y * CELL + 13}h9`} />
-          </g>
-        ) : (
-          <rect key={`${x},${y}`} className="rb-cell" x={x * CELL} y={y * CELL} width={CELL} height={CELL} />
-        ),
-      )}
+      <g clipPath={`url(#${clip})`}>
+        {cells.map(({ x, y }) =>
+          walls.has(keyOf(x, y)) ? (
+            <g key={`${x},${y}`} className="rb-wall">
+              <rect x={x * CELL + 3} y={y * CELL + 3} width={CELL - 6} height={CELL - 6} rx="7" />
+              <path d={`M${x * CELL + 10} ${y * CELL + 13}h9`} />
+            </g>
+          ) : (
+            <rect key={`${x},${y}`} className="rb-cell" x={x * CELL} y={y * CELL} width={CELL} height={CELL} />
+          ),
+        )}
+      </g>
       <rect className="rb-frame" x="0" y="0" width={W} height={H} rx="6" />
 
       {trail && trail.length > 1 && <polyline className="rb-trail" points={trail.map((p) => `${center(p.x)},${center(p.y)}`).join(' ')} />}

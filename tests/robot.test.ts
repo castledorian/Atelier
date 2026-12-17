@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cardCount, flatten, programText, run, shortest } from '../src/game/robot/program';
 import type { Level, Program } from '../src/game/robot/program';
-import { LINE_LEN, FAULT_TEXT, R_STEPS, ROUNDS, RobotGame, LOOP_NEED, STEPS_BY_GRADE, TRIES, defaultStep, isLoopStep, limitOf, makeRound, stepsFor } from '../src/game/robot/rounds';
+import { LINE_LEN, FAULT_TEXT, R_STEPS, ROUNDS, RobotGame, STEPS_BY_GRADE, TRIES, defaultStep, limitOf, makeRound, stepsFor } from '../src/game/robot/rounds';
 import type { RStep } from '../src/game/robot/rounds';
 import type { Diff } from '../src/game/scoring';
 
@@ -65,14 +65,13 @@ test('Un programme se dit en phrase', () => {
   assert.equal(programText([]), 'Aucun ordre.');
 });
 
-test('Les classes : CP tout droit et tourner, cycle 3 les boucles ; l’étape par défaut existe', () => {
+test('Les classes : CP tout droit et tourner, cycle 3 les grands labyrinthes ; l’étape par défaut existe', () => {
   assert.deepEqual(stepsFor('cp'), [1, 2]);
   assert.deepEqual(stepsFor('ce1'), [2, 3]);
   assert.deepEqual(stepsFor('ce2'), [3, 4]);
   assert.deepEqual(stepsFor('cm1'), [4, 5]);
   for (const g of Object.keys(STEPS_BY_GRADE) as Array<keyof typeof STEPS_BY_GRADE>) assert.ok(stepsFor(g).includes(defaultStep(g)), g);
   assert.equal(R_STEPS.length, 5);
-  assert.equal(stepsFor('cp').some(isLoopStep), false);
 });
 
 test('Chaque labyrinthe est résoluble : la solution annoncée réussit, dans la limite de cartes', () => {
@@ -98,8 +97,8 @@ test('Étape 1 : une ligne droite sans mur ; le nombre de pas est entre 2 et 9 e
   }
 });
 
-test('Étapes 2 et 3 : pas de boucle ; seul Expert a un objectif de cartes (le plus court plus la marge)', () => {
-  for (const step of [2, 3] as RStep[])
+test('Étapes 2 à 5 : aucune boucle, aucun objectif de cartes ; la solution est le plus court chemin', () => {
+  for (const step of [2, 3, 4, 5] as RStep[])
     for (const diff of DIFFS)
       for (let seed = 1; seed <= 40; seed++) {
         const r = makeRound(step, diff, rngOf(seed));
@@ -110,20 +109,20 @@ test('Étapes 2 et 3 : pas de boucle ; seul Expert a un objectif de cartes (le p
       }
 });
 
-test('Étapes 4 et 5 : la boucle est utile (un programme sans boucle est nettement plus long) ; Apprenti n’est pas limité', () => {
-  for (const step of [4, 5] as RStep[])
-    for (const diff of DIFFS)
-      for (let seed = 1; seed <= 50; seed++) {
-        const r = makeRound(step, diff, rngOf(seed * 3));
-        assert.ok(r.solution.some((i) => typeof i !== 'string'), 'le modèle contient une boucle');
-        assert.equal(r.budget, null);
-        const flat = shortest(r.level);
-        assert.ok(flat && flat.length >= r.best + LOOP_NEED, `étape ${step} ${diff} graine ${seed} : un raccourci sans boucle tient dans la limite`);
-      }
+test('Étapes 4 et 5 : de grands labyrinthes avec de nombreux virages, toujours sans boucle', () => {
+  for (let seed = 1; seed <= 80; seed++) {
+    const a = shortest(makeRound(4, 'standard', rngOf(seed)).level)!;
+    const b = shortest(makeRound(5, 'standard', rngOf(seed)).level)!;
+    const ta = a.program.filter((i) => i !== 'F').length;
+    const tb = b.program.filter((i) => i !== 'F').length;
+    assert.ok(ta >= 3 && ta <= 5, 'grand labyrinthe : 3 à 5 virages');
+    assert.ok(tb >= 4 && tb <= 6, 'grand défi : 4 à 6 virages');
+    assert.ok(a.length <= 20 && b.length <= 26, 'chemins de longueur raisonnable');
+  }
 });
 
 test('Le total de cartes compte les tours : la limite laisse toujours de la marge sur le plus court chemin, tours compris', () => {
-  for (const step of [2, 3] as RStep[])
+  for (const step of [2, 3, 4, 5] as RStep[])
     for (let seed = 1; seed <= 80; seed++) {
       const r = makeRound(step, 'expert', rngOf(seed * 7));
       const flat = shortest(r.level);
@@ -132,12 +131,6 @@ test('Le total de cartes compte les tours : la limite laisse toujours de la marg
       assert.equal(flat.length, flat.program.length, 'chaque tour est une carte');
       assert.ok(limitOf(r) >= flat.length, `étape ${step} graine ${seed} : ${turns} tour(s) compris, limite ${limitOf(r)} pour ${flat.length}`);
     }
-  for (const step of [4, 5] as RStep[])
-    for (const diff of ['standard', 'expert'] as const)
-      for (let seed = 1; seed <= 80; seed++) {
-        const r = makeRound(step, diff, rngOf(seed * 5));
-        assert.ok(limitOf(r) >= cardCount(r.solution) + 2, 'le modèle tient avec de la marge');
-      }
 });
 
 test('Les niveaux de difficulté croissante : la taille de la grille et la complexité suivent l’étape', () => {

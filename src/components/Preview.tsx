@@ -111,7 +111,6 @@ export const PREVIEWS: Record<PreviewGame, PreviewInfo> = {
       { title: 'Compose le programme', text: 'Touche les cartes : avancer d’une case, tourner à gauche, tourner à droite. Gauche et droite sont celles du robot.', example: 'Avancer, avancer, tourner à droite, avancer.', sound: 'select' },
       { title: 'Lance et regarde', text: 'Le robot exécute les cartes une par une ; la carte en cours s’éclaire.', example: 'Il s’arrête sur l’étoile : bravo !', sound: 'correct' },
       { title: 'Raté ? Corrige', text: 'On voit où le robot s’est arrêté. Retire ou change une carte, puis relance. Après plusieurs essais, un chemin possible est joué.', example: 'Il a heurté un mur : sa droite n’est pas celle de l’écran.', sound: 'error' },
-      { title: 'Les boucles', text: 'Aux étapes avancées, une carte « Répéter » refait plusieurs fois les mêmes ordres : moins de cartes pour le même chemin.', example: 'Répéter 3 fois : avancer, tourner à droite, avancer, tourner à gauche.', sound: 'ding' },
     ],
   },
   pliage: {

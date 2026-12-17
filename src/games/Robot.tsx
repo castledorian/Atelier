@@ -6,7 +6,7 @@ import { GameProgress } from '../components/GameProgress';
 import { GameMenu, GameSub } from '../components/GameMenu';
 import { SettingsRow } from '../components/MenuParts';
 import { PauseDialog, useAutoPause } from '../components/PauseDialog';
-import { LoopIcon, OrderIcon, RobotBoard, ProgramView, trailOf } from '../components/RobotParts';
+import { OrderIcon, RobotBoard, ProgramView, trailOf } from '../components/RobotParts';
 import { Check, StarRow } from '../components/StarRow';
 import { Sfx } from '../game/audio';
 import { feedBoss } from '../game/boss/state';
@@ -16,9 +16,9 @@ import { effectiveGrade, gradeLabel, levelOf } from '../game/grade';
 import { newRunId } from '../game/history';
 import { motionReduced } from '../game/motion';
 import { addLog } from '../game/progress';
-import { LOOP_BODY_MAX, cardCount, isLoop, run } from '../game/robot/program';
+import { cardCount, run } from '../game/robot/program';
 import type { Pos, Program, State } from '../game/robot/program';
-import { FAULT_TEXT, R_DIFFS, R_STEPS, HANDS, ROUNDS, RobotGame, TRIES, defaultStep, hBoard, isLoopStep, levelText, LINE_LEN, limitOf, stepsFor } from '../game/robot/rounds';
+import { FAULT_TEXT, R_DIFFS, R_STEPS, HANDS, ROUNDS, RobotGame, TRIES, defaultStep, hBoard, levelText, LINE_LEN, limitOf, stepsFor } from '../game/robot/rounds';
 import type { Outcome, RResult, RStep } from '../game/robot/rounds';
 import { clearRScores, loadRBest, loadRPrefs, saveRPrefs, saveRResult } from '../game/robot/scores';
 import type { Diff } from '../game/scoring';
@@ -209,58 +209,24 @@ export default function Robot({ account, onHome }: Props) {
     if (!canEdit()) return;
     sfx.unlock();
     if (full()) return refuse();
-    const { p, o } = live.current.ed;
+    const { p } = live.current.ed;
     sfx.play('select');
     setSaid({ text: '', ok: null });
-    if (o !== null && p[o] && isLoop(p[o])) {
-      const loop = p[o];
-      if (isLoop(loop) && loop.body.length < LOOP_BODY_MAX) {
-        const next = p.map((x, i) => (i === o && isLoop(x) ? { ...x, body: [...x.body, op] } : x));
-        setEd({ p: next, o: loop.body.length + 1 >= LOOP_BODY_MAX ? null : o });
-        return;
-      }
-    }
     setEd({ p: [...p, op], o: null });
   };
 
-  const addLoop = () => {
-    if (!canEdit() || !isLoopStep(gameRef.current?.step ?? 1)) return;
-    sfx.unlock();
-    const { p, o } = live.current.ed;
-    if (o !== null) return;
-    if (cardCount(p) + 1 >= limit()) return refuse();
-    sfx.play('select');
-    setSaid({ text: '', ok: null });
-    setEd({ p: [...p, { rep: 3, body: [] }], o: p.length });
-  };
-
-  const closeLoop = () => {
-    if (!canEdit()) return;
-    sfx.play('select');
-    setEd((e) => ({ ...e, o: null }));
-  };
-
-  const removeAt = (i: number, j: number | null) => {
+  const removeAt = (i: number, _j?: number | null) => {
     if (!canEdit()) return;
     sfx.play('select');
     setSaid({ text: '', ok: null });
-    const { p, o } = live.current.ed;
-    if (j === null) {
-      setEd({ p: p.filter((_, k) => k !== i), o: o === null ? null : o === i ? null : o > i ? o - 1 : o });
-    } else {
-      setEd({ p: p.map((x, k) => (k === i && isLoop(x) ? { ...x, body: x.body.filter((_, m) => m !== j) } : x)), o });
-    }
+    const { p } = live.current.ed;
+    setEd({ p: p.filter((_, k) => k !== i), o: null });
   };
 
   const undo = () => {
     if (!canEdit()) return;
-    const { p, o } = live.current.ed;
-    if (p.length === 0) return;
-    const last = p[p.length - 1];
-    if (isLoop(last) && last.body.length > 0) {
-      sfx.play('select');
-      setEd({ p: p.map((x, k) => (k === p.length - 1 && isLoop(x) ? { ...x, body: x.body.slice(0, -1) } : x)), o });
-    } else removeAt(p.length - 1, null);
+    const { p } = live.current.ed;
+    if (p.length > 0) removeAt(p.length - 1, null);
   };
 
   const clearAll = () => {
@@ -270,19 +236,7 @@ export default function Robot({ account, onHome }: Props) {
     setEd(EMPTY);
   };
 
-  const setRep = (i: number, d: 1 | -1) => {
-    if (!canEdit()) return;
-    sfx.play('select');
-    setEd((e) => ({ ...e, p: e.p.map((x, k) => (k === i && isLoop(x) ? { ...x, rep: Math.max(2, Math.min(5, x.rep + d)) } : x)) }));
-  };
-
-  const openLoop = (i: number) => {
-    if (!canEdit()) return;
-    sfx.play('select');
-    setEd((e) => ({ ...e, o: i }));
-  };
-
-  const valid = (p: Program) => p.length > 0 && p.every((x) => !isLoop(x) || x.body.length > 0);
+  const valid = (p: Program) => p.length > 0;
 
   const launch = () => {
     const g = gameRef.current;
@@ -290,7 +244,7 @@ export default function Robot({ account, onHome }: Props) {
     const p: Program = g.step === 1 ? Array.from({ length: live.current.count }, () => 'F' as const) : live.current.ed.p;
     if (g.step === 1 ? p.length === 0 : !valid(p)) {
       sfx.play('error');
-      setSaid({ text: p.length === 0 ? (g.step === 1 ? 'Écris le nombre de pas.' : 'Pose au moins une carte.') : 'Une boucle est vide : ajoute-lui des cartes ou retire-la.', ok: false });
+      setSaid({ text: p.length === 0 ? (g.step === 1 ? 'Écris le nombre de pas.' : 'Pose au moins une carte.') : '', ok: false });
       return;
     }
     sfx.unlock();
@@ -359,7 +313,7 @@ export default function Robot({ account, onHome }: Props) {
 
   const skip = () => setAnim((x) => (x ? { ...x, i: x.states.length - 1 } : x));
 
-  // clavier : Échap ou P = pause ; ↑ avancer, ← gauche, → droite, R répéter, Retour arrière = annuler, Entrée = lancer ; en fin de partie, R = rejouer
+  // clavier : Échap ou P = pause ; ↑ avancer, ← gauche, → droite, Retour arrière = annuler, Entrée = lancer ; en fin de partie, R = rejouer
   useEffect(() => {
     if (phase !== 'play' && phase !== 'over') return;
     const onKey = (e: KeyboardEvent) => {
@@ -397,7 +351,6 @@ export default function Robot({ account, onHome }: Props) {
       if (e.key === 'ArrowUp') (e.preventDefault(), addOrder('F'));
       else if (e.key === 'ArrowLeft') (e.preventDefault(), addOrder('L'));
       else if (e.key === 'ArrowRight') (e.preventDefault(), addOrder('R'));
-      else if (e.key === 'r' || e.key === 'R') (e.preventDefault(), addLoop());
       else if (e.key === 'Backspace') (e.preventDefault(), undo());
       else if (e.key === 'Enter' && !onButton) (e.preventDefault(), launch());
     };
@@ -415,7 +368,6 @@ export default function Robot({ account, onHome }: Props) {
     const pose: State = anim ? anim.states[anim.i] : { ...r.level.start, at: null };
     const shown = solution ? r.solution : ed.p;
     const editing = step === 'edit' && !paused;
-    const showLoop = isLoopStep(g.step);
     const line = g.step === 1;
     const running = step === 'run' && anim !== null && anim.i < anim.states.length - 1;
 
@@ -461,20 +413,11 @@ export default function Robot({ account, onHome }: Props) {
                 <>
                   <div className="rb-progwrap" data-solution={solution ? 'true' : undefined}>
                     {solution && <p className="rb-solution">Un chemin possible</p>}
-                    <ProgramView program={shown} open={solution ? null : ed.o} now={anim && anim.i > 0 ? anim.states[anim.i].at : null} readOnly={!editing} onRemove={removeAt} onRep={setRep} onOpen={openLoop} />
+                    <ProgramView program={shown} open={solution ? null : ed.o} now={anim && anim.i > 0 ? anim.states[anim.i].at : null} readOnly={!editing} onRemove={removeAt} />
                   </div>
                   <p className="rb-meta" aria-live="polite">
                     <span>{`${n} carte${n > 1 ? 's' : ''}`}</span>
-                <span className="rb-meta-note"> · tourner compte aussi</span>
-                {ed.o !== null && editing && (
-                      <>
-                        {' · '}
-                        <span>Les cartes entrent dans la boucle.</span>{' '}
-                        <button type="button" className="rb-link" onClick={closeLoop}>
-                          Fermer la boucle
-                        </button>
-                      </>
-                    )}
+                    <span className="rb-meta-note"> · tourner compte aussi</span>
                   </p>
                   <div className="rb-palette" role="group" aria-label="Cartes d’ordres">
                     {(['F', 'L', 'R'] as const).map((op) => (
@@ -486,15 +429,6 @@ export default function Robot({ account, onHome }: Props) {
                         </kbd>
                       </button>
                     ))}
-                    {showLoop && (
-                      <button type="button" className="rb-op rb-op-loop" disabled={!editing || ed.o !== null} onClick={addLoop}>
-                        <LoopIcon />
-                        <span>Répéter</span>
-                        <kbd className="rb-key" aria-hidden="true">
-                          R
-                        </kbd>
-                      </button>
-                    )}
                   </div>
                   <div className="rb-tools">
                     <button type="button" className="rb-tool" disabled={!editing || ed.p.length === 0} onClick={undo}>
@@ -622,17 +556,9 @@ export default function Robot({ account, onHome }: Props) {
               <strong>Lance le robot</strong>&nbsp;: il joue les cartes une par une. Raté ? On voit où il s’est arrêté : corrige et relance. Après tous les essais, un chemin possible est joué.
             </span>
           </li>
-          <li className="howto">
-            <span className="rb-howto-ico">
-              <LoopIcon />
-            </span>
-            <span>
-              <strong>Répéter</strong> (à partir de l’étape « Répéter »)&nbsp;: une boucle refait plusieurs fois les mêmes cartes. Pose-la, règle le nombre de fois avec + et −, puis ajoute les cartes dedans.
-            </span>
-          </li>
           <li className="howto howto-opt">
             <kbd className="kbd">↑ ← →</kbd>
-            <span>Au clavier&nbsp;: ↑ avancer, ← à gauche, → à droite, R répéter, Retour arrière retire la dernière carte, Entrée lance le robot.</span>
+            <span>Au clavier&nbsp;: ↑ avancer, ← à gauche, → à droite, Retour arrière retire la dernière carte, Entrée lance le robot.</span>
           </li>
         </ul>
       ) : view === 'scores' ? (

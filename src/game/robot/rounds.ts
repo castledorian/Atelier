@@ -7,9 +7,9 @@ import type { Dir, Level, Pos, Program, Run, Simple } from './program';
 /**
  * « Le robot » — étapes, génération des labyrinthes, essais et barème.
  *
- * Compétence : coder le déplacement d'un robot (avancer, tourner à gauche ou à droite, répéter) pour l'amener à l'arrivée (cycle 2 : coder des
- * déplacements ; cycle 3 : programmer les déplacements d'un robot). Cinq étapes, une seule difficulté nouvelle à chaque fois :
- * tout droit · tourner · labyrinthe · répéter · défi avec des boucles.
+ * Compétence : coder le déplacement d'un robot (avancer, tourner à gauche ou à droite) pour l'amener à l'arrivée (cycle 2 : coder des
+ * déplacements ; cycle 3 : programmer les déplacements d'un robot). Cinq étapes, des labyrinthes de plus en plus grands :
+ * tout droit · tourner · labyrinthe · grand labyrinthe · grand défi.
  * Chaque labyrinthe est fabriqué à partir de sa solution : il a toujours une réponse connue, que l'on montre quand l'élève n'y arrive pas.
  */
 
@@ -19,8 +19,8 @@ export const R_STEPS: Array<{ id: RStep; label: string; hint: string }> = [
   { id: 1, label: 'Tout droit', hint: 'Compte les pas jusqu’à l’étoile, puis écris le nombre.' },
   { id: 2, label: 'Tourner', hint: 'Avancer et tourner. Gauche et droite sont celles du robot.' },
   { id: 3, label: 'Labyrinthe', hint: 'Plusieurs virages : contourne les murs.' },
-  { id: 4, label: 'Répéter', hint: 'Un bloc répète des ordres : moins de cartes pour le même chemin.' },
-  { id: 5, label: 'Défi des boucles', hint: 'Des chemins plus longs, avec très peu de cartes.' },
+  { id: 4, label: 'Grand labyrinthe', hint: 'Une grille plus grande, plus de murs et de virages.' },
+  { id: 5, label: 'Grand défi', hint: 'Un long chemin avec beaucoup de virages.' },
 ];
 
 export const R_DIFFS: Array<{ id: Diff; label: string; hint: string }> = [
@@ -29,7 +29,7 @@ export const R_DIFFS: Array<{ id: Diff; label: string; hint: string }> = [
   { id: 'expert', label: 'Expert', hint: 'Le robot n’a plus ses mains dessinées. 2 essais par labyrinthe.' },
 ];
 
-/** Les étapes proposées selon la classe : repérer et coder des déplacements (CP, CE1), algorithmes simples (CE2), boucles (cycle 3). */
+/** Les étapes proposées selon la classe : repérer et coder des déplacements (CP, CE1), algorithmes simples (CE2), grands labyrinthes (cycle 3). */
 export const STEPS_BY_GRADE: Record<Grade, RStep[]> = {
   cp: [1, 2],
   ce1: [2, 3],
@@ -49,21 +49,10 @@ export const ROUNDS = 6;
 export const TRIES: Record<Diff, number> = { apprenti: 5, standard: 3, expert: 2 };
 /** Les mains du robot (G et D) sont dessinées sur lui : une aide pour ne pas confondre sa gauche et celle de l'écran. */
 export const HANDS: Record<Diff, boolean> = { apprenti: true, standard: false, expert: false };
-/**
- * Cartes en plus du programme modèle, aux étapes de boucles. Chaque carte compte, tours compris (avancer = 1, tourner = 1, une boucle = 1 + ses cartes).
- * Apprenti n'est pas limité (la boucle est conseillée, pas imposée) ; Standard et Expert gardent une marge confortable.
- */
-export const SLACK: Record<Diff, number | null> = { apprenti: null, standard: 4, expert: 2 };
-/** Aux étapes sans boucle, seul Expert limite les cartes : le plus court chemin (tours compris) plus ce nombre. */
-export const EXPERT_SLACK = 3;
-/** Aux étapes de boucles, un programme sans boucle doit dépasser le modèle d'au moins ce nombre de cartes (sinon la boucle ne sert à rien). */
-export const LOOP_NEED = 3;
-
 export const hBoard = (step: RStep, diff: Diff): string => `etape${step}-${diff}`;
-export const isLoopStep = (s: RStep): boolean => s >= 4;
 /** Étape « Tout droit » : une ligne droite (pas de quadrillage) ; on compte les pas puis on écrit le nombre (de 1 à LINE_LEN). */
 export const LINE_LEN = 9;
-/** Taille de la grille : 1 × 10 (tout droit), 3 × 3 (tourner), 5 × 5 (labyrinthe), 6 × 6 puis 7 × 7 (boucles). */
+/** Taille de la grille : 1 × 10 (tout droit), 3 × 3 (tourner), 5 × 5 (labyrinthe), 6 × 6 puis 7 × 7 (grands labyrinthes). */
 export const gridSize = (s: RStep): number => ({ 1: 6, 2: 3, 3: 5, 4: 6, 5: 7 })[s];
 
 export type Fault = 'mur' | 'depasse' | 'ailleurs';
@@ -74,7 +63,6 @@ export const FAULT_TEXT: Record<Fault, string> = {
 };
 
 type Rng = () => number;
-const pick = <T,>(list: readonly T[], rng: Rng): T => list[Math.floor(rng() * list.length)];
 const between = (a: number, b: number, rng: Rng): number => a + Math.floor(rng() * (b - a + 1));
 const times = (n: number, op: Simple): Simple[] => Array.from({ length: n }, () => op);
 
@@ -91,35 +79,22 @@ export interface Round {
 
 // ───────────── Fabriquer un labyrinthe à partir de sa solution ─────────────
 
-/** Des corps de boucle qui, répétés, font avancer le robot en escalier (il garde sa direction). */
-const BODIES: Simple[][] = [
-  ['F', 'R', 'F', 'L'],
-  ['F', 'L', 'F', 'R'],
-  ['F', 'F', 'R', 'F', 'L'],
-  ['F', 'F', 'L', 'F', 'R'],
-  ['F', 'R', 'F', 'F', 'L'],
-  ['F', 'L', 'F', 'F', 'R'],
-];
-
 function modelFor(step: RStep, rng: Rng): Program {
   if (step === 1) return times(between(2, 5, rng), 'F');
   const side = (): Simple => (rng() < 0.5 ? 'L' : 'R');
   // Tourner : 1 ou 2 virages au plus, quelques pas (grille 3 × 3)
   if (step === 2) return [...(rng() < 0.25 ? [side()] : []), ...times(between(1, 2, rng), 'F'), side(), ...times(between(1, 2, rng), 'F')];
-  if (step === 3) {
-    // Labyrinthe : 2 ou 3 virages (grille 5 × 5)
+  // Labyrinthe : 2 ou 3 virages (5 × 5) ; grand labyrinthe : 3 à 5 (6 × 6) ; grand défi : 4 à 6 (7 × 7)
+  {
+    const [lo, hi, fmax] = ({ 3: [3, 4, 2], 4: [4, 6, 3], 5: [5, 7, 3] } as Record<number, [number, number, number]>)[step];
     const p: Program = [];
-    const segs = between(3, 4, rng);
+    const segs = between(lo, hi, rng);
     for (let k = 0; k < segs; k++) {
-      p.push(...times(between(1, 2, rng), 'F'));
+      p.push(...times(between(1, fmax, rng), 'F'));
       if (k < segs - 1) p.push(side());
     }
     return p;
   }
-  const body = pick(BODIES, rng);
-  const loop = { rep: between(3, 4, rng), body };
-  if (step === 4) return [...(rng() < 0.4 ? (['F'] as Simple[]) : []), loop, ...(rng() < 0.4 ? (['F'] as Simple[]) : [])];
-  return [...times(between(1, 2, rng), 'F'), loop, side(), ...times(between(1, 3, rng), 'F')];
 }
 
 /** Pose le programme sur une grille au hasard (départ, direction) sans sortie ni croisement ; les cases hors chemin deviennent des murs avec la probabilité `wallP`. */
@@ -147,7 +122,7 @@ function place(p: Program, size: number, wallP: number, rng: Rng): Level | null 
 
 const WALL_P: Record<RStep, number> = { 1: 0, 2: 0.3, 3: 0.4, 4: 0.5, 5: 0.5 };
 
-/** Un labyrinthe de l'étape : toujours résoluble. Aux étapes de boucles, aucun raccourci ne dispense de la boucle. */
+/** Un labyrinthe de l'étape : toujours résoluble. */
 export function makeRound(step: RStep, _diff: Diff, rng: Rng): Round {
   if (step === 1) {
     const n = between(2, 9, rng);
@@ -161,17 +136,13 @@ export function makeRound(step: RStep, _diff: Diff, rng: Rng): Round {
     if (!level) continue;
     const best = shortest(level);
     if (!best) continue;
-    if (isLoopStep(step)) {
-      const cards = cardCount(model);
-      // la boucle doit être utile : le plus court chemin sans boucle (tours compris) est nettement plus long que le modèle
-      if (best.length < cards + LOOP_NEED) continue;
-      return { step, level, solution: model, best: cards, budget: null };
-    }
     // un vrai labyrinthe a des virages : au moins deux à l'étape 3, au moins un à l'étape 2
     const turns = best.program.filter((i) => i !== 'F').length;
-    if (turns < (step === 3 ? 2 : step === 2 ? 1 : 0)) continue;
+    if (turns < ({ 2: 1, 3: 2, 4: 3, 5: 4 } as Record<number, number>)[step]) continue;
     if (step === 2 && (turns > 2 || best.length > 6)) continue;
     if (step === 3 && turns > 3) continue;
+    if (step === 4 && (turns < 3 || turns > 5)) continue;
+    if (step === 5 && (turns < 4 || turns > 6)) continue;
     return { step, level, solution: best.program, best: best.length, budget: null };
   }
   throw new Error(`Aucun labyrinthe pour l’étape ${step}`);
@@ -179,8 +150,6 @@ export function makeRound(step: RStep, _diff: Diff, rng: Rng): Round {
 
 /** Le nombre maximal de cartes posables (assez large pour qu'un programme juste ne soit jamais refusé). */
 export const limitOf = (_r?: Round): number => MAX_CARDS;
-/** L'objectif de cartes (Expert, boucles) : le dépasser fait gagner moins de points, mais ne bloque jamais. */
-export const goalOf = (r: Round): number | null => r.budget;
 
 // ───────────── La partie ─────────────
 

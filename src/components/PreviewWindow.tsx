@@ -336,16 +336,13 @@ function HorlogeScene({ step }: { step: number }) {
 
 const R_LEVEL: Level = { w: 5, h: 5, walls: ['1,1', '3,3', '3,2', '0,2'], start: { x: 1, y: 4, dir: 0 }, goal: { x: 3, y: 1 } };
 const R_PROG: Program = ['F', 'F', 'F', 'R', 'F', 'F', 'L'];
-const R_LOOP_LEVEL: Level = { w: 5, h: 5, walls: ['1,2', '2,1', '3,0', '0,1', '4,2', '0,3', '4,4', '1,0'], start: { x: 0, y: 4, dir: 0 }, goal: { x: 3, y: 1 } };
-const R_LOOP_PROG: Program = [{ rep: 3, body: ['F', 'R', 'F', 'L'] }];
 
 /** Extrait de « Le robot » : le même plateau et les mêmes cartes que le jeu, une scène par étape ; décor seulement, rien n'est cliquable. */
 function RobotScene({ step }: { step: number }) {
-  const loop = step === 4;
-  const level = loop ? R_LOOP_LEVEL : R_LEVEL;
-  const prog = loop ? R_LOOP_PROG : step === 0 ? [] : step === 1 ? R_PROG.slice(0, 4) : R_PROG;
+  const level = R_LEVEL;
+  const prog = step === 0 ? [] : step === 1 ? R_PROG.slice(0, 4) : R_PROG;
   const states = robotRun(level, step === 0 ? [] : prog).states;
-  const at = step >= 2 && !loop ? states[states.length - 1] : step === 4 ? states[states.length - 1] : states[0];
+  const at = step >= 2 ? states[states.length - 1] : states[0];
   return (
     <div className="pw-rb" aria-hidden="true">
       <RobotBoard level={level} robot={at} hands={step <= 1} trail={step === 3 ? [{ x: 1, y: 4 }, { x: 1, y: 3 }, { x: 1, y: 2 }] : undefined} label="" />

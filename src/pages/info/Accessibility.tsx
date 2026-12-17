@@ -51,7 +51,7 @@ export function Accessibility({ onBack, onNav }: PageProps) {
             position de ses aiguilles, sans donner la réponse ; mais lire un cadran reste une tâche visuelle, et l’heure juste est lue à voix haute après une bonne réponse seulement si le son est activé.
           </li>
           <li>
-            Le robot se joue entièrement au clavier (↑ avancer, ← à gauche, → à droite, R pour une boucle, Retour arrière pour retirer la dernière carte, Entrée pour lancer) ou avec des cartes de 60 px. Le labyrinthe est décrit aux lecteurs
+            Le robot se joue entièrement au clavier (↑ avancer, ← à gauche, → à droite, Retour arrière pour retirer la dernière carte, Entrée pour lancer) ou avec des cartes de 60 px. Le labyrinthe est décrit aux lecteurs
             d’écran (position du robot, direction, arrivée) sans donner le chemin ; mais suivre un trajet sur la grille reste une tâche visuelle.
           </li>
           <li>Pas de réglage de police (dyslexie) ni de contraste maximal ; la taille du texte se règle dans chaque jeu.</li>
