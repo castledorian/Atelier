@@ -62,12 +62,12 @@ const MONDE: Row[] = [
   ['arctique', 'l’océan Arctique', 'ocean', [0, 3, 2, 1, 1]],
   ['austral', 'l’océan Austral', 'ocean', [0, 3, 2, 2, 1]],
   ['france', 'la France', 'pays', [2, 3, 2, 2, 1]],
-  ['bresil', 'le Brésil', 'pays', [0, 0, 3, 2, 2]],
-  ['etats-unis', 'les États-Unis', 'pays', [0, 0, 3, 2, 2]],
-  ['chine', 'la Chine', 'pays', [0, 0, 3, 2, 2]],
-  ['australie', 'l’Australie', 'pays', [0, 0, 3, 2, 2]],
-  ['russie', 'la Russie', 'pays', [0, 0, 3, 2, 2]],
-  ['groenland', 'le Groenland', 'ile', [0, 0, 3, 3, 3]],
+  ['bresil', 'le Brésil', 'pays', [0, 0, 0, 2, 2]],
+  ['etats-unis', 'les États-Unis', 'pays', [0, 0, 0, 2, 2]],
+  ['chine', 'la Chine', 'pays', [0, 0, 0, 2, 2]],
+  ['australie', 'l’Australie', 'pays', [0, 0, 0, 2, 2]],
+  ['russie', 'la Russie', 'pays', [0, 0, 0, 2, 2]],
+  ['groenland', 'le Groenland', 'ile', [0, 0, 0, 3, 3]],
   ['sahara', 'le Sahara', 'desert', [0, 0, 3, 3, 2]],
   ['inde', 'l’Inde', 'pays', [0, 0, 0, 2, 2]],
   ['canada', 'le Canada', 'pays', [0, 0, 0, 3, 2]],
@@ -97,43 +97,43 @@ const MONDE: Row[] = [
 ];
 
 const FRANCE: Row[] = [
-  ['paris', 'Paris', 'ville', [1, 1, 1, 1, 1]],
-  ['mediterranee', 'la mer Méditerranée', 'mer', [1, 1, 1, 1, 1]],
-  ['atlantique', 'l’océan Atlantique', 'ocean', [1, 1, 1, 1, 1]],
-  ['manche', 'la Manche', 'mer', [1, 1, 1, 1, 1]],
-  ['corse', 'la Corse', 'ile', [1, 1, 1, 1, 1]],
-  ['mer-du-nord', 'la mer du Nord', 'mer', [0, 2, 1, 1, 1]],
-  ['marseille', 'Marseille', 'ville', [2, 1, 1, 1, 1]],
-  ['lyon', 'Lyon', 'ville', [2, 2, 1, 1, 1]],
-  ['lille', 'Lille', 'ville', [2, 2, 1, 1, 1]],
-  ['bordeaux', 'Bordeaux', 'ville', [0, 2, 2, 1, 1]],
-  ['toulouse', 'Toulouse', 'ville', [0, 2, 2, 1, 1]],
-  ['strasbourg', 'Strasbourg', 'ville', [0, 2, 2, 1, 1]],
-  ['nantes', 'Nantes', 'ville', [0, 2, 2, 1, 1]],
-  ['nice', 'Nice', 'ville', [0, 3, 2, 1, 1]],
-  ['brest', 'Brest', 'ville', [0, 3, 2, 2, 1]],
-  ['alpes', 'les Alpes', 'massif', [0, 3, 2, 1, 1]],
-  ['pyrenees', 'les Pyrénées', 'massif', [0, 3, 2, 1, 1]],
-  ['seine', 'la Seine', 'fleuve', [0, 3, 2, 1, 1]],
-  ['loire', 'la Loire', 'fleuve', [0, 3, 2, 1, 1]],
-  ['espagne', 'l’Espagne', 'pays', [0, 2, 2, 1, 1]],
-  ['italie', 'l’Italie', 'pays', [0, 2, 2, 1, 1]],
-  ['allemagne', 'l’Allemagne', 'pays', [0, 3, 2, 2, 1]],
-  ['royaume-uni', 'le Royaume-Uni', 'pays', [0, 3, 3, 2, 2]],
-  ['belgique', 'la Belgique', 'pays', [0, 0, 2, 2, 1]],
+  ['paris', 'Paris', 'ville', [0, 0, 1, 1, 1]],
+  ['mediterranee', 'la mer Méditerranée', 'mer', [0, 0, 1, 1, 1]],
+  ['atlantique', 'l’océan Atlantique', 'ocean', [0, 0, 1, 1, 1]],
+  ['manche', 'la Manche', 'mer', [0, 0, 1, 1, 1]],
+  ['corse', 'la Corse', 'ile', [0, 0, 1, 1, 1]],
+  ['mer-du-nord', 'la mer du Nord', 'mer', [0, 0, 1, 1, 1]],
+  ['marseille', 'Marseille', 'ville', [0, 0, 1, 1, 1]],
+  ['lyon', 'Lyon', 'ville', [0, 0, 1, 1, 1]],
+  ['lille', 'Lille', 'ville', [0, 0, 1, 1, 1]],
+  ['bordeaux', 'Bordeaux', 'ville', [0, 0, 0, 1, 1]],
+  ['toulouse', 'Toulouse', 'ville', [0, 0, 2, 1, 1]],
+  ['strasbourg', 'Strasbourg', 'ville', [0, 0, 0, 1, 1]],
+  ['nantes', 'Nantes', 'ville', [0, 0, 0, 1, 1]],
+  ['nice', 'Nice', 'ville', [0, 0, 0, 1, 1]],
+  ['brest', 'Brest', 'ville', [0, 0, 0, 2, 1]],
+  ['alpes', 'les Alpes', 'massif', [0, 0, 2, 1, 1]],
+  ['pyrenees', 'les Pyrénées', 'massif', [0, 0, 2, 1, 1]],
+  ['seine', 'la Seine', 'fleuve', [0, 0, 2, 1, 1]],
+  ['loire', 'la Loire', 'fleuve', [0, 0, 2, 1, 1]],
+  ['espagne', 'l’Espagne', 'pays', [0, 0, 0, 1, 1]],
+  ['italie', 'l’Italie', 'pays', [0, 0, 0, 1, 1]],
+  ['allemagne', 'l’Allemagne', 'pays', [0, 0, 0, 2, 1]],
+  ['royaume-uni', 'le Royaume-Uni', 'pays', [0, 0, 0, 2, 2]],
+  ['belgique', 'la Belgique', 'pays', [0, 0, 0, 2, 1]],
   ['rhone', 'le Rhône', 'fleuve', [0, 0, 2, 1, 1]],
   ['garonne', 'la Garonne', 'fleuve', [0, 0, 3, 1, 1]],
-  ['rhin', 'le Rhin', 'fleuve', [0, 0, 3, 2, 1]],
+  ['rhin', 'le Rhin', 'fleuve', [0, 0, 0, 2, 1]],
   ['massif-central', 'le Massif central', 'massif', [0, 0, 3, 2, 1]],
   ['jura', 'le Jura', 'massif', [0, 0, 3, 2, 2]],
   ['vosges', 'les Vosges', 'massif', [0, 0, 3, 2, 2]],
-  ['suisse', 'la Suisse', 'pays', [0, 0, 3, 2, 1]],
-  ['luxembourg', 'le Luxembourg', 'pays', [0, 0, 3, 3, 2]],
-  ['calais', 'Calais', 'ville', [0, 0, 3, 3, 3]],
-  ['montpellier', 'Montpellier', 'ville', [0, 0, 3, 2, 2]],
-  ['rennes', 'Rennes', 'ville', [0, 0, 3, 2, 2]],
-  ['grenoble', 'Grenoble', 'ville', [0, 0, 3, 2, 2]],
-  ['le-havre', 'Le Havre', 'ville', [0, 0, 3, 2, 2]],
+  ['suisse', 'la Suisse', 'pays', [0, 0, 0, 2, 1]],
+  ['luxembourg', 'le Luxembourg', 'pays', [0, 0, 0, 3, 2]],
+  ['calais', 'Calais', 'ville', [0, 0, 0, 3, 3]],
+  ['montpellier', 'Montpellier', 'ville', [0, 0, 0, 2, 2]],
+  ['rennes', 'Rennes', 'ville', [0, 0, 0, 2, 2]],
+  ['grenoble', 'Grenoble', 'ville', [0, 0, 0, 2, 2]],
+  ['le-havre', 'Le Havre', 'ville', [0, 0, 0, 2, 2]],
   ['idf', 'l’Île-de-France', 'region', [0, 0, 0, 2, 2]],
   ['bretagne', 'la Bretagne', 'region', [0, 0, 0, 2, 2]],
   ['normandie', 'la Normandie', 'region', [0, 0, 0, 3, 2]],
@@ -257,12 +257,12 @@ export function allPlaces(scene: SceneId): Place[] {
 }
 
 /**
- * Cartes proposées à une classe. Au CP, le programme demande le planisphère (continents, océans, la France) : seule la carte du monde est proposée ;
- * la carte de France (villes, fleuves, massifs) arrive au CE1 et se travaille surtout au CE2 ; l'Europe vient à partir du CE2.
+ * Cartes proposées à une classe (repères cartographiques Éduscol, cycle 2 et 3) : CP et CE1, le planisphère (continents, océans, la France) ;
+ * CE2, la carte de France (cinq premières agglomérations, grands fleuves, principaux massifs) et le planisphère ; l'Europe et les pays du monde dès le CM1.
  */
 export function scenesFor(grade: Grade): SceneId[] {
-  if (grade === 'cp') return ['monde'];
-  return grade === 'ce1' ? ['france', 'monde'] : ['france', 'europe', 'monde'];
+  if (grade === 'cp' || grade === 'ce1') return ['monde'];
+  return grade === 'ce2' ? ['france', 'monde'] : ['france', 'europe', 'monde'];
 }
 
 export const SCENE_INFO: Record<SceneId, { label: string; hint: string }> = {

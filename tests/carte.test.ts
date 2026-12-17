@@ -137,9 +137,9 @@ test('Chaque classe a au moins 6 lieux sur chaque carte proposée, dont au moins
     }
 });
 
-test('Pas d’Europe avant le CE2 ; le CM2 a plus de lieux que le CP', () => {
-  assert.equal(scenesFor('cp').includes('europe'), false);
-  assert.equal(scenesFor('ce2').includes('europe'), true);
+test('Pas d’Europe avant le CM1 ; le CM2 a plus de lieux que le CP', () => {
+  assert.equal(scenesFor('ce2').includes('europe'), false);
+  assert.equal(scenesFor('cm1').includes('europe'), true);
   for (const s of ['france', 'monde'] as SceneId[]) assert.ok(placesFor(s, 'cm2').length > placesFor(s, 'cp').length * 2);
 });
 
@@ -265,9 +265,13 @@ test('Toutes les cartes de toutes les classes se jouent jusqu’au bout en visan
       }
 });
 
-test('CP : seule la carte du monde (continents, océans, la France) ; la carte de France vient au CE1', () => {
+test('CP et CE1 : seule la carte du monde ; la carte de France vient au CE2, avec les repères du programme', () => {
   assert.deepEqual(scenesFor('cp'), ['monde']);
-  assert.equal(scenesFor('ce1').includes('france'), true);
+  assert.deepEqual(scenesFor('ce1'), ['monde']);
+  assert.equal(scenesFor('ce2').includes('france'), true);
+  const fr = placesFor('france', 'ce2').map((p) => p.name);
+  for (const n of ['Paris', 'Lyon', 'Marseille', 'Lille', 'Toulouse', 'la Seine', 'la Loire', 'les Alpes', 'le Massif central']) assert.ok(fr.includes(n), n);
+  for (const n of ['Nantes', 'l’Espagne', 'Calais']) assert.equal(fr.includes(n), false, n);
   const names = placesFor('monde', 'cp').map((p) => p.name);
   assert.ok(names.includes('l’Afrique') && names.includes('la France'));
 });

@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.105',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'Le Cartographe suit le programme',
+    changes: [
+      { kind: 'better', text: 'La carte de France n’est proposée qu’au CE2, comme le programme ; au CP et au CE1, le Cartographe montre le planisphère (continents, océans, la France).' },
+      { kind: 'better', text: 'Au CE2, la France est allégée : les cinq premières agglomérations (Paris, Lyon, Marseille, Lille, Toulouse), les grands fleuves, les principaux massifs et les mers. Les autres villes et les pays voisins viennent au CM1 et au CM2.' },
+      { kind: 'better', text: 'L’Europe arrive au CM1 (au lieu du CE2), et le planisphère du CE2 se limite aux continents, aux océans et à la France.' },
+    ],
+  },
+  {
     version: '1.104',
     date: '17 décembre 2026',
     iso: '2026-12-17',
