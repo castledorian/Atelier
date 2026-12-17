@@ -179,3 +179,29 @@ export function drawMarginCue(c: CanvasRenderingContext2D, width: number, height
   c.strokeRect(2.5, 2.5, width - 5, height - 5);
   c.restore();
 }
+
+/** Étiquette de cahier sous les annonces, dessinée avant les cibles interactives
+ * ou pendant l'interlude. Le texte garde son propre rythme d'apparition. */
+export function drawPaperLabel(c: CanvasRenderingContext2D, width: number, y: number, size: number, accent: string) {
+  const w = Math.min(width - 16, Math.max(260, size * 9));
+  const x = (width - w) / 2;
+  const h = Math.max(68, size * 2.25);
+  const top = y - h / 2;
+  c.save();
+  c.fillStyle = PAPER_HI;
+  c.strokeStyle = accent;
+  c.lineWidth = 2;
+  rr(c, x, top, w, h, 9);
+  c.fill();
+  c.stroke();
+  c.setLineDash([4, 4]);
+  c.lineWidth = 1;
+  rr(c, x + 5, top + 5, w - 10, h - 10, 5);
+  c.stroke();
+  c.translate(width / 2, top);
+  c.rotate(-0.06);
+  c.globalAlpha *= 0.8;
+  c.fillStyle = '#f5b536';
+  c.fillRect(-w * 0.1, -6, w * 0.2, 12);
+  c.restore();
+}

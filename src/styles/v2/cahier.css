@@ -163,3 +163,22 @@
   .ac-jeux .ac-jeu__visuel .ga { height: auto; aspect-ratio: 240 / 140; }
   .ac-jeux .ac-jeu__ruban { top: 10px; padding-inline: 5px; font-size: 12px; }
 }
+
+/* Le courrier et la feuille de correction gardent leurs propres repères. */
+.fct .fct-top {
+  background: var(--papier-clair);
+  border-bottom: 4px solid transparent;
+  border-image: repeating-linear-gradient(120deg, var(--encre-bleue) 0 12px, transparent 12px 20px, var(--ruban) 20px 32px, transparent 32px 40px) 4;
+}
+.fct .fct-count { font-weight: 700; color: var(--encre); }
+.fct .fct-prog { height: 14px; }
+.fct .fct-prog span { background: var(--jeu-encre); }
+.sp-card .hx-sheet {
+  border-radius: 4px 14px 14px 4px;
+  box-shadow: 0 3px var(--papier-clair), 0 4px var(--trait-fort), 0 8px 12px rgb(var(--noir-rgb) / .12);
+}
+.sp-card .hx-line button.hx-w:focus-visible {
+  outline: 3px solid var(--jeu-encre);
+  outline-offset: 2px;
+  background: var(--jeu-voile);
+}
