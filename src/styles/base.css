@@ -913,3 +913,49 @@ html[data-motion='off'] *::after {
   transition-delay: 0s !important;
   scroll-behavior: auto !important;
 }
+
+/* petites récompenses des jeux sans canevas (voir popEl dans game/fx.ts) : transformations seulement */
+.fx-boxok {
+  animation: fx-boxok 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes fx-boxok {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.12) translateY(-6px) rotate(-3deg); }
+  55% { transform: scale(0.97) translateY(2px) rotate(2deg); }
+  100% { transform: scale(1); }
+}
+.fx-bloom {
+  animation: fx-bloom 0.9s ease-out;
+}
+@keyframes fx-bloom {
+  0% { transform: scale(1); filter: brightness(1); }
+  35% { transform: scale(1.035); filter: brightness(1.08); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+.fx-clockwin {
+  animation: fx-clockwin 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes fx-clockwin {
+  0% { transform: rotate(0) scale(1); }
+  20% { transform: rotate(-5deg) scale(1.06); }
+  45% { transform: rotate(4deg) scale(1.04); }
+  70% { transform: rotate(-2deg) scale(1.02); }
+  100% { transform: rotate(0) scale(1); }
+}
+/* l'ambiance du facteur : les boîtes se balancent à peine, chacune à son rythme */
+.fct-box-art {
+  animation: fx-sway 5.5s ease-in-out infinite;
+}
+.fct-box:nth-child(2n) .fct-box-art { animation-delay: -1.8s; }
+.fct-box:nth-child(3n) .fct-box-art { animation-delay: -3.4s; }
+@keyframes fx-sway {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-2px) rotate(0.8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-boxok, .fx-bloom, .fx-clockwin, .fct-box-art { animation: none; }
+}
+html[data-motion='off'] .fx-boxok,
+html[data-motion='off'] .fx-bloom,
+html[data-motion='off'] .fx-clockwin,
+html[data-motion='off'] .fct-box-art { animation: none; }

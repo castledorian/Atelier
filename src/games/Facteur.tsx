@@ -19,7 +19,7 @@ import { hasPicture } from '../game/facteur/pictures';
 import { FctIcon, Mailbox, Mark, PictureView } from '../components/FacteurParts';
 import { StarRow } from '../components/StarRow';
 import { PauseDialog, useAutoPause } from '../components/PauseDialog';
-import { inkBurstOn, shakeEl } from '../game/fx';
+import { inkBurstOn, popEl, shakeEl } from '../game/fx';
 import { juiceFor } from '../game/feedback';
 import { FacteurGame, TRAVEL_SECONDS, newSession } from '../game/facteur/rounds';
 import type { FResult, Parcel } from '../game/facteur/rounds';
@@ -265,6 +265,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
         sfx.play('correct', juiceFor(g.mult).pitch);
         inkBurstOn(stageRef.current, stageRef.current?.querySelectorAll('.fct-box')[i] ?? null, { red: r.first, mult: g.mult });
         shakeEl(stageRef.current, false, g.mult);
+        window.setTimeout(() => popEl(stageRef.current?.querySelectorAll('.fct-box')[i] ?? null, 'fx-boxok', 800), 380);
         if (live.current.settings.sound) window.setTimeout(() => readAloud(p.word.mark), 250);
         // le colis part de l'endroit exact où il se trouve sur le tapis, et vole jusqu'à la boîte touchée
         const pr = stageRef.current?.querySelector('.fct-parcel')?.getBoundingClientRect();

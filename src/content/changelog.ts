@@ -41,6 +41,7 @@ export const RELEASES: Release[] = [
     iso: '2026-12-17',
     title: 'Le robot : toujours jouable, « Tout droit » sur une ligne',
     changes: [
+      { kind: 'better', text: 'Le facteur : la boîte qui reçoit le colis rebondit, et les boîtes se balancent à peine au repos. Pliage : le plateau s’illumine à la réussite. L’Horloge : l’horloge se balance comme un tic-tac à chaque bonne réponse.' },
       { kind: 'better', text: 'L’Horloge, durées : après la réponse, l’aiguille de l’horloge de départ tourne jusqu’à l’arrivée et un compteur « Écoulé » suit ; l’horloge d’arrivée « tamponne » quand elle est rejointe.' },
       { kind: 'better', text: 'Le robot : l’étoile respire doucement et le robot saute de joie quand il arrive.' },
       { kind: 'fix', text: 'Le robot : la carte « Répéter » et les boucles disparaissent. Les étapes 4 et 5 deviennent « Grand labyrinthe » (6 × 6) et « Grand défi » (7 × 7), avec plus de murs et de virages.' },

@@ -23,6 +23,15 @@ export function shakeEl(el: Element | null, strong = true, mult = 1) {
   window.setTimeout(() => el.classList.remove('fx-shake', 'fx-thump'), 420);
 }
 
+/** Joue une courte animation CSS (classe) sur un élément, puis la retire ; rien si les animations sont réduites. */
+export function popEl(el: Element | null, cls: string, ms = 700) {
+  if (!el || reduced()) return;
+  el.classList.remove(cls);
+  void (el as HTMLElement).offsetWidth;
+  el.classList.add(cls);
+  window.setTimeout(() => el.classList.remove(cls), ms);
+}
+
 /** Éclaboussure d'encre autour d'un point (coordonnées de la fenêtre), dessinée dans `host`. */
 /** `mult` : palier de série ; l'éclaboussure grossit avec lui (sans effet à ×1). */
 export function inkBurst(host: Element | null, x: number, y: number, opts: { n?: number; red?: boolean; mult?: number } = {}) {

@@ -10,7 +10,7 @@ import { PauseDialog, useAutoPause } from '../components/PauseDialog';
 import { Check, StarRow } from '../components/StarRow';
 import { Sfx } from '../game/audio';
 import { feedBoss } from '../game/boss/state';
-import { inkBurstOn, shakeEl } from '../game/fx';
+import { inkBurstOn, shakeEl, popEl } from '../game/fx';
 import { juiceFor } from '../game/feedback';
 import { motionReduced } from '../game/motion';
 import { say as speak, stopSaying } from '../game/facteur/voice';
@@ -222,6 +222,7 @@ export default function Horloge({ account, onHome }: Props) {
       sfx.play('correct', juiceFor(g.mult).pitch);
       inkBurstOn(stageRef.current, stageRef.current?.querySelector('.hl-clocks') ?? null, { red: o.first, mult: g.mult });
       shakeEl(stageRef.current, false, g.mult);
+      popEl(stageRef.current?.querySelector('.hl-clocks, .hl-two') ?? null, 'fx-clockwin', 900);
       setSaid({ text: o.first ? `Bravo ! +${fmt(o.points)}` : `Réussi ! +${fmt(o.points)}`, ok: true });
       setStep('verdict');
       if (r.kind !== 'duree' && live.current.settings.sound) later(250, () => speak(wordsOf(r.time)));

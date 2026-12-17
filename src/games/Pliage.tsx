@@ -10,7 +10,7 @@ import { GameMenu, GameSub } from '../components/GameMenu';
 import { Board, FoldStage, lastShape } from '../components/PliageParts';
 import { Sfx } from '../game/audio';
 import { feedBoss } from '../game/boss/state';
-import { inkBurstOn, shakeEl } from '../game/fx';
+import { inkBurstOn, popEl, shakeEl } from '../game/fx';
 import { juiceFor } from '../game/feedback';
 import { effectiveGrade, gradeLabel, levelOf } from '../game/grade';
 import { newRunId } from '../game/history';
@@ -217,6 +217,7 @@ export default function Pliage({ account, onHome }: Props) {
       sfx.play('correct', juiceFor(g.mult).pitch);
       inkBurstOn(stageRef.current, stageRef.current?.querySelector('.plg-board') ?? null, { red: o.first, mult: g.mult });
       shakeEl(stageRef.current, false, g.mult);
+      popEl(stageRef.current?.querySelector('.plg-board') ?? null, 'fx-bloom', 900);
       setSay({ text: o.first ? `Bravo ! +${fmt(o.points)}` : `Réussi ! +${fmt(o.points)}`, ok: true });
       if (r.mode === 'miroir') {
         // la preuve : on plie la figure sur son axe, les deux moitiés se recouvrent
@@ -259,6 +260,7 @@ export default function Pliage({ account, onHome }: Props) {
       sfx.play('correct', juiceFor(g.mult).pitch);
       inkBurstOn(stageRef.current, stageRef.current?.querySelector('.plg-board') ?? null, { red: true, mult: g.mult });
       shakeEl(stageRef.current, false, g.mult);
+      popEl(stageRef.current?.querySelector('.plg-board') ?? null, 'fx-bloom', 900);
       setSay({ text: r.none ? `Bien vu : aucun pli ne marche ! +${fmt(o.points)}` : o.first ? `Les deux moitiés se recouvrent ! +${fmt(o.points)}` : `Voilà ! +${fmt(o.points)}`, ok: true });
       setStep('verdict');
       later(1400, advance);
