@@ -180,3 +180,9 @@
 /* Chiffres de l'équilibrage : cartes de même largeur, sans carte seule étirée sur la ligne */
 .ad-main .adm-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
 .ad-main .adm-kpis li { flex: none; }
+
+.ad-ecole .adm-note { margin: 2px 0 0; }
+.ad-main .adm-table td { vertical-align: middle; }
+.ad-main .adm-table .link { padding: 4px 0; }
+.ad-main .adm-wrap { margin-top: 0; }
+.ad-carte .btn { min-height: 44px; }

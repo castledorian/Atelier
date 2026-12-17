@@ -66,8 +66,8 @@ export default function AdminInvitations({ onSignOut }: { onSignOut: () => void 
 
   const now = Date.now();
   return (
-    <section className="sec mt-3" aria-labelledby="inv-h">
-      <h2 id="inv-h" className="subhead">
+    <section className="ad-carte" aria-labelledby="inv-h">
+      <h2 id="inv-h" className="ad-carte__t">
         Inviter des enseignants
       </h2>
       {err && <Notice kind="error">{err}</Notice>}

@@ -31,6 +31,7 @@ export const RELEASES: Release[] = [
     changes: [
       { kind: 'better', text: "Administration : en-tête clair, menu des sections à gauche (avec une ligne d'explication), contenu en cartes. Les chiffres clés sont regroupés (le site, l'activité, à surveiller), les parties par jour et les écoles ont chacune leur carte." },
       { kind: 'better', text: "Administration : fini les gros cadres noirs sur les conseils d'équilibrage ; chaque conseil a un liseré doré (orange brique si urgent). Sur tablette et téléphone, le menu devient une rangée défilante." },
+      { kind: 'better', text: "Administration : le détail d'une école, le journal et les invitations passent aussi en cartes, avec un en-tête d'école et des boutons alignés." },
       { kind: 'fix', text: "La vague à gauche avance maintenant par pas d'un pixel entier : plus de grain ni de scintillement sur son bord." },
     ],
   },

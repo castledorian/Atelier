@@ -7,14 +7,19 @@ import { RunsTable } from './RunsTable';
 export function SchoolPanel({ sch, busy, onObserve }: { sch: AdminSchool; busy: boolean; onObserve: (w: Watch) => void }) {
   return (
     <>
-      <h2 className="subhead mt-3">{sch.school.name}</h2>
-      <p className="adm-note">Créée le {when(sch.school.created)}</p>
-      <p className="observe-row">
-        <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => onObserve({ kind: 'teacher', schoolId: sch.school.id, schoolName: sch.school.name })}>
-          Voir l’espace enseignant (lecture seule)
-        </button>
-      </p>
-      <h3 className="font-bold mt-2">Enseignants</h3>
+      <section className="ad-carte ad-ecole">
+        <div className="ad-carte__tete">
+          <div>
+            <h2 className="ad-carte__t">{sch.school.name}</h2>
+            <p className="adm-note">Créée le {when(sch.school.created)} · {sch.classes.length} classe{sch.classes.length > 1 ? 's' : ''}</p>
+          </div>
+          <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => onObserve({ kind: 'teacher', schoolId: sch.school.id, schoolName: sch.school.name })}>
+            Voir l’espace enseignant (lecture seule)
+          </button>
+        </div>
+      </section>
+      <section className="ad-carte">
+        <h3 className="ad-carte__t">Enseignants <small>{sch.teachers.length}</small></h3>
       <div className="adm-wrap">
         <table className="adm-table">
           <thead>
@@ -37,20 +42,22 @@ export function SchoolPanel({ sch, busy, onObserve }: { sch: AdminSchool; busy: 
           </tbody>
         </table>
       </div>
-      {sch.classes.length === 0 && <p className="mt-3 text-[15px]">Aucune classe créée.</p>}
+      </section>
+      {sch.classes.length === 0 && <p className="ad-wait">Aucune classe créée.</p>}
       {sch.classes.map((c) => (
-        <section key={c.id} className="mt-3" aria-label={`Classe ${c.name}`}>
-          <h3 className="font-bold observe-row">
+        <section key={c.id} className="ad-carte" aria-label={`Classe ${c.name}`}>
+          <div className="ad-carte__tete"><h3 className="ad-carte__t">
             <span>
               {c.name} {c.grade ? <small>({c.grade.toUpperCase()})</small> : null}{' '}
               <small>
                 · {c.students.length} élève{c.students.length > 1 ? 's' : ''}
               </small>
             </span>
+          </h3>
             <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => onObserve({ kind: 'class', classId: c.id, label: `grotte de la classe ${c.name} (${sch.school.name})` })}>
               Voir la grotte de la classe
             </button>
-          </h3>
+          </div>
           <div className="adm-wrap">
             <table className="adm-table">
               <thead>
@@ -88,8 +95,10 @@ export function SchoolPanel({ sch, busy, onObserve }: { sch: AdminSchool; busy: 
           </div>
         </section>
       ))}
-      <h3 className="font-bold mt-3">Dernières parties de l’école</h3>
-      <RunsTable runs={sch.recent} showSchool={false} />
+      <section className="ad-carte">
+        <h3 className="ad-carte__t">Dernières parties de l’école</h3>
+        <RunsTable runs={sch.recent} showSchool={false} />
+      </section>
     </>
   );
 }

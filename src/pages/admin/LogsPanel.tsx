@@ -7,15 +7,18 @@ import { RunsTable } from './RunsTable';
 export function LogsPanel({ logs, onExport }: { logs: AdminLogs; onExport: (runs: AdminRun[]) => void }) {
   return (
     <>
-      <h2 className="subhead mt-3">Dernières parties (toutes écoles)</h2>
+      <section className="ad-carte">
+        <h2 className="ad-carte__t">Dernières parties (toutes écoles)</h2>
       <p className="adm-note">
         <button type="button" className="link" onClick={() => onExport(logs.runs)}>
           Exporter en CSV
         </button>
       </p>
       <RunsTable runs={logs.runs} showSchool />
+      </section>
 
-      <h2 className="subhead mt-4">Inscriptions d’enseignants</h2>
+      <section className="ad-carte">
+        <h2 className="ad-carte__t">Inscriptions d’enseignants</h2>
       <div className="adm-wrap">
         <table className="adm-table">
           <thead>
@@ -40,8 +43,10 @@ export function LogsPanel({ logs, onExport }: { logs: AdminLogs; onExport: (runs
           </tbody>
         </table>
       </div>
+      </section>
 
-      <h2 className="subhead mt-4">
+      <section className="ad-carte">
+        <h2 className="ad-carte__t">
         Parties refusées (anti-triche)
         <Tip label="Parties refusées">Parties impossibles à réaliser normalement, non enregistrées. Effacées après 90 jours.</Tip>
       </h2>
@@ -74,8 +79,10 @@ export function LogsPanel({ logs, onExport }: { logs: AdminLogs; onExport: (runs
           </tbody>
         </table>
       </div>
+      </section>
 
-      <h2 className="subhead mt-4">Consultations de cet espace</h2>
+      <section className="ad-carte">
+        <h2 className="ad-carte__t">Consultations de cet espace</h2>
       <div className="adm-wrap">
         <table className="adm-table">
           <thead>
@@ -96,6 +103,7 @@ export function LogsPanel({ logs, onExport }: { logs: AdminLogs; onExport: (runs
           </tbody>
         </table>
       </div>
+      </section>
     </>
   );
 }
