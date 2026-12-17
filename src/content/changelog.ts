@@ -29,6 +29,7 @@ export const RELEASES: Release[] = [
     iso: '2026-12-17',
     title: 'Pages d\'information sur deux colonnes',
     changes: [
+      { kind: 'fix', text: "Thème sombre : le bouton choisi (période, classe, jeu), le bouton principal et les info-bulles avaient un texte blanc sur fond clair, donc illisible. Le texte est maintenant foncé." },
       { kind: 'better', text: "Espace enseignant : même en-tête que l'Administration. Quand une fiche élève est ouverte, elle prend toute la place (plus de choix d'école et de classe au-dessus, qui se chevauchaient avec « Retour à la classe »)." },
       { kind: 'better', text: "Aide, Contact, À propos, Accessibilité, Confidentialité, Crédits et Nouveautés : le contenu est en cartes à gauche, avec à droite « Sur cette page » (accès direct aux sections) et « Autres pages ». Sur tablette et téléphone, les repères passent sous le contenu." },
     ],

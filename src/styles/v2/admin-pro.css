@@ -216,3 +216,13 @@
 }
 @media (max-width: 720px) { .ip-head { grid-template-columns: minmax(0, 1fr); } .ip-main > .sec, .ip-main > details.sec { padding: 14px; } }
 @media print { .ip-corps { display: block; } }
+
+/* Thème sombre : l'encre devient claire, donc le texte posé sur « encre » doit devenir foncé (il restait blanc sur fond clair) */
+html[data-theme='dark'] .desk[data-theme='pro'] .btn-primary,
+html[data-theme='dark'] .desk[data-theme='pro'] .seg-b[aria-checked='true'],
+html[data-theme='dark'] .desk[data-theme='pro'] .seg-b[aria-selected='true'],
+html[data-theme='dark'] .desk[data-theme='pro'] .seg-b[aria-pressed='true'],
+html[data-theme='dark'] .desk[data-theme='pro'] .class-tab[aria-selected='true'],
+html[data-theme='dark'] .desk[data-theme='pro'] .tip-box {
+  color: #142b50;
+}
