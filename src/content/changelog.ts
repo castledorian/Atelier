@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.101',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'Le facteur : les colis arrivent même sans animations',
+    changes: [
+      { kind: 'fix', text: "Le facteur : quand les animations sont coupées (réglage « Animations » ou demande de l'appareil), le colis restait figé au milieu du tapis. Il glisse maintenant une seule fois depuis la gauche à chaque nouveau colis, puis attend. Le tapis ne défile en boucle que si les animations sont actives." },
+    ],
+  },
+  {
     version: '1.100',
     date: '17 décembre 2026',
     iso: '2026-12-17',

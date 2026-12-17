@@ -356,11 +356,31 @@ html[data-theme="dark"] .fct {
   .fct-box-flag {
     transition: none;
   }
-  .fct-parcel {
-    animation: none !important; /* sans mouvement : le colis reste au milieu du tapis */
-  }
   .fct-parcel.is-sent {
     opacity: 0;
+  }
+}
+/* Mouvement réduit (appareil) ou réglage « Animations » coupé : le tapis ne défile plus en boucle, mais chaque colis arrive une seule fois,
+   d'un glissement court depuis la gauche, puis attend au milieu. On voit ainsi qu'un nouveau colis vient d'arriver. */
+@media (prefers-reduced-motion: reduce) {
+  .fct-parcel:not(.is-sent) {
+    animation: fct-arrive 0.8s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+  }
+}
+html[data-motion="off"] .fct-parcel:not(.is-sent) {
+  animation: fct-arrive 0.8s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+html[data-motion="off"] .fct-parcel.is-sent {
+  opacity: 0;
+}
+@keyframes fct-arrive {
+  from {
+    transform: translateX(-34cqw);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
   }
 }
 
