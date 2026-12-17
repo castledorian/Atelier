@@ -51,3 +51,11 @@
 @media (prefers-contrast: more) {
   .ac-nav__lien, .ac-nom, .rg-tete, .rg-titre, .rg-sous { text-shadow: none; }
 }
+
+/* Netteté du texte : lissage en niveaux de gris et crénage partout (pas d'ombre sur du texte foncé posé sur fond clair : elle le brouille) */
+html { text-rendering: optimizeLegibility; -moz-osx-font-smoothing: grayscale; font-kerning: normal; }
+/* texte clair sur marine ou dégradé : ombre fine et nette pour détacher les bords */
+.ad-rail__b { text-shadow: 0 1px 2px rgba(6, 16, 36, 0.5); }
+/* texte marine sur doré : léger reflet clair dessous (effet gravé), sans flou */
+.ad-rail__b[aria-selected='true'], .ac-nav__lien[aria-current], .ad-refresh, .at-btn--principal { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4); }
+@media (prefers-contrast: more) { .ad-rail__b, .ad-rail__b[aria-selected='true'], .ad-refresh, .at-btn--principal { text-shadow: none; } }
