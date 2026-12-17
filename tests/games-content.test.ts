@@ -14,6 +14,7 @@ const BY_NAME: Record<string, GameKey> = {
   'Le facteur': 'facteur',
   Pliage: 'pliage',
   'Le cartographe': 'carte',
+  'L’Horloge': 'horloge',
 };
 
 test('Présentation des jeux : les classes annoncées sont celles de AVAILABLE', () => {

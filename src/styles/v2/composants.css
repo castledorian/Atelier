@@ -39,6 +39,7 @@
 [data-jeu="memoire"] { --jeu: var(--jeu-memoire); --jeu-encre: var(--jeu-memoire-encre); --jeu-voile: var(--jeu-memoire-voile); }
 [data-jeu="pliage"] { --jeu: var(--jeu-pliage); --jeu-encre: var(--jeu-pliage-encre); --jeu-voile: var(--jeu-pliage-voile); }
 [data-jeu="carte"] { --jeu: var(--jeu-carte); --jeu-encre: var(--jeu-carte-encre); --jeu-voile: var(--jeu-carte-voile); }
+[data-jeu="horloge"] { --jeu: var(--jeu-horloge); --jeu-encre: var(--jeu-horloge-encre); --jeu-voile: var(--jeu-horloge-voile); }
 [data-jeu="facteur"] { --jeu: var(--jeu-facteur); --jeu-encre: var(--jeu-facteur-encre); --jeu-voile: var(--jeu-facteur-voile); }
 
 /* Sélecteur segmenté (difficulté, niveau) : le seul modèle de choix exclusif */

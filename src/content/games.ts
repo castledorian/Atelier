@@ -13,6 +13,7 @@ export const JEU_THEME: Record<GameId, string> = {
   pliage: 'pliage',
   carte: 'carte',
   facteur: 'facteur',
+  horloge: 'horloge',
 };
 
 /** Présentation des jeux : utilisée par l'accueil (avant le choix de la classe) et par la page « À propos ». */
@@ -26,4 +27,5 @@ export const GAMES: Array<{ id: GameId; name: string; tag: string; grades: strin
   { id: 'pliage', name: 'Pliage', short: 'Plie la feuille dans ta tête : où sera l’encre ?', tag: 'Géométrie', beta: true, grades: 'CP à CM2', text: 'Une feuille se plie, une tache d’encre la traverse : où sera l’encre une fois dépliée ? Trois jeux : Plie, tamponne, déplie ; Le bon pli (axes de symétrie) ; Le miroir (compléter une figure).' },
   { id: 'carte', name: 'Le cartographe', short: 'Pose ta goutte d’encre au bon endroit de la carte.', tag: 'Géographie', beta: true, grades: 'CP à CM2', text: 'Un lieu est demandé (continent, mer, ville, fleuve, montagne, région, pays, capitale) : on le place sur la carte muette, le plus juste et le plus vite possible. Trois cartes : la France, l’Europe et le monde, selon la classe.' },
   { id: 'facteur', name: 'Le facteur', short: 'Range chaque colis dans la boîte qui porte son mot.', tag: 'Lecture', beta: true, grades: 'CP', text: 'Un colis avec une image avance sur le tapis : on le range dans la boîte aux lettres qui porte le bon mot. Quatre niveaux, qui suivent les sons vus en classe.' },
+  { id: 'horloge', name: 'L’Horloge', short: 'Lis l’heure, place les aiguilles, calcule des durées.', tag: 'Maths', beta: true, grades: 'CP à CE2', text: 'Une horloge à aiguilles : on lit l’heure (3 choix), puis on place les aiguilles avec les boutons + et − pour une heure donnée. Cinq étapes, des heures entières aux durées : heures, demi-heures, quarts d’heure, minutes, puis le temps écoulé entre deux heures. Quand on se trompe, l’horloge juste s’affiche avec ce qu’il faut regarder.' },
 ];

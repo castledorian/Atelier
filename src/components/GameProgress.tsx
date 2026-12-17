@@ -14,7 +14,7 @@ import type { GameLog, ProgressGame, Trend } from '../game/progress';
  * Tout vient de l'appareil de l'élève ; rien n'est envoyé.
  */
 
-type Kind = Extract<ProgressGame, 'math' | 'spelling' | 'memory' | 'lexique' | 'facteur' | 'pliage' | 'carte'>;
+type Kind = Extract<ProgressGame, 'math' | 'spelling' | 'memory' | 'lexique' | 'facteur' | 'pliage' | 'carte' | 'horloge'>;
 
 const FAMILY: Partial<Record<Kind, Family>> = { math: 'calcul', spelling: 'orthographe' };
 
@@ -39,7 +39,7 @@ const TREND_TEXT_MEMORY: Record<Trend, string> = {
   down: 'Un peu moins bien ces derniers temps. Respire, regarde toute la suite, puis refais-la dans ta tête.',
 };
 
-const GAME_NAME: Record<Kind, string> = { math: 'calculs', spelling: 'phrases', memory: 'manches', lexique: 'manches', facteur: 'colis (du premier coup)', pliage: 'feuilles', carte: 'lieux' };
+const GAME_NAME: Record<Kind, string> = { math: 'calculs', spelling: 'phrases', memory: 'manches', lexique: 'manches', facteur: 'colis (du premier coup)', pliage: 'feuilles', carte: 'lieux', horloge: 'questions' };
 const TREND_TEXT_FACTEUR: Record<Trend, string> = {
   none: TREND_TEXT.none,
   up: TREND_TEXT.up,
@@ -51,6 +51,12 @@ const TREND_TEXT_PLIAGE: Record<Trend, string> = {
   up: TREND_TEXT.up,
   flat: 'Tu es régulier. Pour aller plus vite, repère d’abord un pli ou un axe, puis suis-le case par case.',
   down: 'Un peu moins bien ces derniers temps. Prends le temps de revoir le pliage : chaque tache a son symétrique.',
+};
+const TREND_TEXT_HORLOGE: Record<Trend, string> = {
+  none: TREND_TEXT.none,
+  up: TREND_TEXT.up,
+  flat: 'Tu es régulier. Regarde d’abord la petite aiguille (l’heure), puis la grande (les minutes).',
+  down: 'Un peu moins bien ces derniers temps. La petite aiguille donne l’heure, la grande donne les minutes : chaque chiffre vaut 5 minutes.',
 };
 const TREND_TEXT_CARTE: Record<Trend, string> = {
   none: TREND_TEXT.none,
@@ -103,7 +109,7 @@ export function GameProgress({ game, onTrain, extra }: { game: Kind; onTrain?: (
         </div>
       </dl>
       <p className="prog-trend" role="status">
-        <span aria-hidden="true">{sum.trend === 'up' ? '↗' : sum.trend === 'down' ? '↘' : '→'}</span> {(game === 'memory' ? TREND_TEXT_MEMORY : game === 'lexique' ? TREND_TEXT_LEXIQUE : game === 'facteur' ? TREND_TEXT_FACTEUR : game === 'pliage' ? TREND_TEXT_PLIAGE : game === 'carte' ? TREND_TEXT_CARTE : TREND_TEXT)[sum.trend]}
+        <span aria-hidden="true">{sum.trend === 'up' ? '↗' : sum.trend === 'down' ? '↘' : '→'}</span> {(game === 'memory' ? TREND_TEXT_MEMORY : game === 'lexique' ? TREND_TEXT_LEXIQUE : game === 'facteur' ? TREND_TEXT_FACTEUR : game === 'pliage' ? TREND_TEXT_PLIAGE : game === 'carte' ? TREND_TEXT_CARTE : game === 'horloge' ? TREND_TEXT_HORLOGE : TREND_TEXT)[sum.trend]}
       </p>
 
       {last.length > 0 && (

@@ -42,6 +42,9 @@ html[data-theme='dark'] [data-ds='enseignant'] {
   --jeu-pliage-voile: #3a2f2e;
   --jeu-carte-encre: #a3c3d8;
   --jeu-carte-voile: #25394c;
+  --jeu-horloge: #5a6f96;
+  --jeu-horloge-encre: #b9c9e4;
+  --jeu-horloge-voile: #26324a;
   --jeu-facteur-encre: #f2cb7c;
   --jeu-facteur-voile: #3a3626;
   /* Sombre : l'ombre seule ne suffit pas sur un fond sombre, on ajoute un filet de lumière en haut de chaque surface (relief par clarté, pas par ombre) */

@@ -10,7 +10,7 @@ export function InfoButton({ onClick, label = 'Voir un extrait du jeu', small = 
   );
 }
 
-export type PreviewGame = 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur' | 'pliage' | 'carte';
+export type PreviewGame = 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur' | 'pliage' | 'carte' | 'horloge';
 
 export interface PreviewStep {
   /** titre court, en gras */
@@ -90,6 +90,17 @@ export const PREVIEWS: Record<PreviewGame, PreviewInfo> = {
       { title: 'Vise sur la carte', text: 'Touche la carte à cet endroit. Au clavier, les flèches déplacent le viseur et Entrée pose l’encre.', example: 'Lyon est au bord du Rhône, à l’est de la France.', sound: 'select' },
       { title: 'Dans le mille !', text: 'Plus tu es près et rapide, plus tu gagnes. Trois bonnes réponses d’affilée font monter la série.', example: 'Dans le mille ! +140', sound: 'correct' },
       { title: 'Raté ? La carte t’aide', text: 'Le bon endroit s’allume, avec la distance et la direction. Le lieu reviendra un peu plus tard.', example: 'Lyon : 180 km plus vers le sud-est', sound: 'error' },
+    ],
+  },
+  horloge: {
+    title: 'L’Horloge',
+    goal: 'Lis l’heure sur l’horloge, place les aiguilles pour une heure donnée, puis calcule le temps écoulé.',
+    steps: [
+      { title: 'Deux aiguilles', text: 'La petite aiguille montre l’heure. La grande aiguille montre les minutes : chaque chiffre vaut 5 minutes.', example: 'Petite aiguille sur le 3, grande sur le 6 : trois heures et demie.', sound: 'select' },
+      { title: 'Lis l’heure', text: 'Trois heures sont proposées, écrites en chiffres et en lettres. Touche celle que montre l’horloge.', example: '3 h 30 · trois heures et demie', sound: 'correct' },
+      { title: 'Place les aiguilles', text: 'Une heure est donnée : avance les aiguilles avec les boutons + et −, puis valide.', example: '7 h 15 : la petite aiguille vers le 7, la grande sur le 3.', sound: 'select' },
+      { title: 'Une erreur t’apprend', text: 'L’horloge juste s’affiche avec ce qu’il faut regarder. Tu peux reprendre juste après.', example: 'Les aiguilles sont échangées : la petite donne l’heure.', sound: 'error' },
+      { title: 'Les durées', text: 'À la dernière étape, on calcule le temps écoulé entre deux heures, en trois sauts : jusqu’à l’heure pile, les heures, les minutes.', example: 'De 8 h 45 à 12 h 30 : 15 min, 3 h, 30 min : 3 h 45 min.', sound: 'ding' },
     ],
   },
   pliage: {

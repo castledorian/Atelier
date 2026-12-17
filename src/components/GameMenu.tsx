@@ -6,7 +6,7 @@ import { JEU_THEME } from '../content/games';
 import type { GameId } from '../game/goutte/rules';
 
 /**
- * Le menu de lancement commun aux huit jeux (composant « MenuJeu » du système de design), toujours dans le même ordre :
+ * Le menu de lancement commun aux neuf jeux (composant « MenuJeu » du système de design), toujours dans le même ordre :
  *  1. l'identité : la couverture du cahier (couleur du jeu) et son étiquette (matière, niveau, nom, une phrase) ;
  *  2. « Difficulté » (Apprenti, Standard, Expert) quand le jeu en a ;
  *  3. le choix propre au jeu (son, consigne, jeu, carte…) : des cartes à choisir, qui ne lancent rien seules ;

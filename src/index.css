@@ -19,6 +19,7 @@
 @import "./styles/observation.css" layer(ancien); /* Mode observation (administrateur, lecture seule) */
 @import "./styles/facteur.css" layer(ancien); /* Le facteur (CP) */
 @import "./styles/pliage.css" layer(ancien); /* Pliage : feuille qui se plie, tache d'encre, figure à compléter */
+@import "./styles/horloge.css" layer(ancien); /* L'Horloge : cadran à aiguilles, lire l'heure, placer les aiguilles, durées */
 @import "./styles/creature.css" layer(ancien); /* La créature de la grotte (InkBoss) */
 @import "./styles/monster.css" layer(ancien); /* Le monstre animé et le carrousel des formes */
 @import "./styles/goutte.css" layer(ancien); /* La goutte de l’élève */

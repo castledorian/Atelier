@@ -13,6 +13,7 @@ import Lexique from './games/Lexique';
 import Memory from './games/Memory';
 import Pliage from './games/Pliage';
 import Carte from './games/Carte';
+import Horloge from './games/Horloge';
 import Spelling from './games/Spelling';
 import Admin from './pages/Admin';
 import Cave from './pages/Cave';
@@ -286,7 +287,7 @@ function Pages() {
     );
   }
 
-  if (view === 'typing' || view === 'math' || view === 'memory' || view === 'spelling' || view === 'lexique' || view === 'facteur' || view === 'pliage' || view === 'carte') {
+  if (view === 'typing' || view === 'math' || view === 'memory' || view === 'spelling' || view === 'lexique' || view === 'facteur' || view === 'pliage' || view === 'carte' || view === 'horloge') {
     const props = { key: active?.id ?? 'free', account: student, onHome: home, onSessionLost: sessionLost, session: active, onSessions: toSessions };
     const { key, ...rest } = props;
     return (
@@ -299,6 +300,7 @@ function Pages() {
         {view === 'facteur' && <Facteur key={key} {...rest} />}
         {view === 'pliage' && <Pliage key={key} {...rest} />}
         {view === 'carte' && <Carte key={key} {...rest} />}
+        {view === 'horloge' && <Horloge key={key} {...rest} />}
         {active === null && <BreakNotice key={view} />}
       </>
     );

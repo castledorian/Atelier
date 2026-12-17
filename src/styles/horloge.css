@@ -1,0 +1,517 @@
+/* ───────── « L'Horloge » : un cadran à aiguilles, trois réponses ou deux boutons par aiguille ─────────
+   Tout est sur les jetons v2 (clair et sombre). Le cadran mesure sa zone (unités de conteneur) : il s'adapte à l'écran sans défilement.
+   Les aiguilles glissent avec une transition ; « réduire les animations » la supprime. */
+.hl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 12px max(10px, env(safe-area-inset-bottom));
+  touch-action: manipulation;
+}
+.hl-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+}
+.hl-prog {
+  flex: 1 1 auto;
+  height: 12px;
+  overflow: hidden;
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-rond);
+  background: var(--papier-clair);
+}
+.hl-prog span {
+  display: block;
+  height: 100%;
+  background: var(--dore);
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hl-count {
+  min-width: 3.6em;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--encre-douce);
+  white-space: nowrap;
+}
+.hl-lives {
+  display: inline-flex;
+  gap: 3px;
+}
+.hl-life {
+  fill: var(--ruban);
+  stroke: var(--encre);
+  stroke-width: 1.6;
+}
+.hl-life.is-lost {
+  fill: none;
+  opacity: 0.45;
+}
+.hl-score {
+  min-width: 4.5em;
+  font-family: var(--font-display);
+  font-size: 20px;
+  text-align: right;
+}
+.hl-mult {
+  color: var(--ruban);
+}
+.hl-ask {
+  margin: 0;
+  min-height: 2.6em;
+  font-size: 17px;
+  line-height: 1.25;
+  text-align: center;
+}
+.hl-ask strong {
+  color: var(--jeu-encre);
+  font-family: var(--font-display);
+  font-size: 1.35em;
+  font-weight: 400;
+}
+.hl-ask-words {
+  color: var(--encre-douce);
+}
+
+/* la zone du cadran : elle mesure sa taille, le cadran s'y loge en carré */
+.hl-zone {
+  container: hlz / size;
+  flex: 1 1 0;
+  min-height: 0;
+}
+.hl-clocks {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.hl-clocks > .hl-clock {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+.hl-two {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqw;
+  width: 100%;
+  height: 100%;
+}
+.hl-fig {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin: 0;
+  font-size: 15px;
+  text-align: center;
+}
+.hl-fig .hl-clock {
+  width: min(44cqw, 88cqh);
+  height: min(44cqw, 88cqh);
+}
+
+/* le dessin du cadran */
+.hl-clock {
+  display: block;
+  overflow: visible;
+}
+.hl-face {
+  fill: var(--papier-clair);
+  stroke: var(--encre);
+  stroke-width: 4;
+  filter: drop-shadow(0 2px 3px rgb(20 43 80 / 0.18));
+}
+.hl-tick {
+  stroke: var(--encre-pale);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.hl-tick--big {
+  stroke: var(--encre);
+  stroke-width: 3;
+}
+.hl-num {
+  fill: var(--encre);
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+.hl-min {
+  fill: var(--encre-douce);
+  font-family: var(--font-body, inherit);
+  font-size: 10px;
+  font-weight: 700;
+}
+.hl-clock[data-small] .hl-num {
+  font-size: 23px;
+}
+.hl-hand {
+  transform-origin: 100px 100px;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hl-hour {
+  stroke: var(--encre);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.hl-minute {
+  stroke: var(--ruban);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.hl-pin {
+  fill: var(--dore);
+  stroke: var(--encre);
+  stroke-width: 3;
+}
+.hl-ghost line {
+  stroke: var(--reussite);
+  stroke-linecap: round;
+  stroke-dasharray: 2 7;
+  animation: hl-ghost 0.5s ease-out both;
+}
+.hl-ghost-h {
+  stroke-width: 9;
+}
+.hl-ghost-m {
+  stroke-width: 5;
+}
+@keyframes hl-ghost {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* les réponses */
+.hl-ctl {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+.hl-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, 640px);
+}
+.hl-choice {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1px;
+  min-height: 64px;
+  padding: 8px 6px;
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-controle);
+  background: var(--papier-clair);
+  color: var(--encre);
+  box-shadow: 0 3px 0 var(--encre);
+  cursor: pointer;
+  font: inherit;
+  text-align: center;
+  transition: transform 0.12s, background-color 0.12s;
+}
+@media (hover: hover) {
+  .hl-choice:not(:disabled):hover {
+    background: var(--jeu-voile);
+    transform: translateY(-1px);
+  }
+}
+.hl-choice:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--encre);
+}
+.hl-choice:focus-visible,
+.hl-step:focus-visible {
+  outline: 3px solid var(--dore);
+  outline-offset: 3px;
+}
+.hl-choice:disabled {
+  cursor: default;
+}
+.hl-choice[data-state='bad'] {
+  border-style: dashed;
+  box-shadow: none;
+  opacity: 0.5;
+}
+.hl-choice[data-state='good'] {
+  background: var(--jeu-voile);
+  border-color: var(--reussite);
+  box-shadow: 0 3px 0 var(--reussite);
+}
+.hl-choice-main {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.1;
+}
+.hl-choice-words {
+  font-size: 14px;
+  line-height: 1.15;
+  color: var(--encre-douce);
+}
+.hl-key {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 12px;
+  color: var(--encre-pale);
+}
+@media (pointer: coarse) {
+  .hl-key {
+    display: none;
+  }
+}
+
+/* placer les aiguilles */
+.hl-place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 18px;
+}
+.hl-pair {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.hl-pair-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+.hl-pair-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hl-pair-val {
+  min-width: 4.4em;
+  font-size: 14px;
+  text-align: center;
+  color: var(--encre-douce);
+}
+.hl-step {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon-rond);
+  background: var(--papier-clair);
+  color: var(--encre);
+  box-shadow: 0 3px 0 var(--encre);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.hl-step:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--encre);
+}
+.hl-step:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.hl-valid {
+  min-width: 9em;
+}
+
+/* l'aide des durées (Apprenti) */
+.hl-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.hl-jumps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--rayon-rond);
+  background: var(--jeu-voile);
+}
+.hl-jump-time {
+  font-weight: 700;
+}
+.hl-jump-arrow {
+  display: inline-flex;
+  color: var(--encre-douce);
+}
+.hl-jump-min {
+  color: var(--jeu-encre);
+  font-weight: 700;
+}
+
+.hl-foot {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-height: 3.6em;
+}
+.hl-say {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: 17px;
+  text-align: center;
+}
+.hl-say[data-ok='true'] {
+  color: var(--reussite);
+}
+.hl-say[data-ok='false'] {
+  color: var(--ruban);
+}
+.hl-foot .btn svg {
+  margin-left: 6px;
+  vertical-align: -3px;
+}
+
+/* fin de partie, scores, mode d'emploi */
+.hl-review {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--dore);
+  background: var(--papier-voile);
+  border-radius: 0 var(--rayon-controle) var(--rayon-controle) 0;
+}
+.hl-review h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+.hl-review ul {
+  margin: 0;
+  padding-left: 1.1em;
+  font-size: 15px;
+}
+.hl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.hl-table th,
+.hl-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--trait);
+  text-align: left;
+  vertical-align: top;
+}
+.hl-table tbody th {
+  font-weight: 700;
+}
+.hl-table td {
+  color: var(--jeu-encre);
+  white-space: nowrap;
+}
+.hl-howto-ico {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--rayon-controle);
+  background: var(--jeu-voile);
+  color: var(--jeu-encre);
+}
+
+/* paysage bas (TBI, ordinateur portable) : le cadran à gauche, les réponses à droite */
+@media (min-aspect-ratio: 13/8) and (min-width: 760px) {
+  .hl {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: 20px;
+  }
+  .hl-top,
+  .hl-ask {
+    grid-column: 1 / -1;
+  }
+  .hl-zone {
+    grid-column: 1;
+    grid-row: 3 / 5;
+  }
+  .hl-ctl {
+    grid-column: 2;
+    grid-row: 3;
+    align-content: center;
+  }
+  .hl-foot {
+    grid-column: 2;
+    grid-row: 4;
+  }
+  .hl-choices {
+    grid-template-columns: 1fr;
+  }
+  .hl-choice {
+    min-height: 56px;
+  }
+}
+
+/* téléphone : les textes de deux lignes gardent leur place, pour que rien ne bouge */
+@media (max-width: 640px) {
+  .hl-ask {
+    font-size: 16px;
+  }
+  .hl-say {
+    min-height: 2.6em;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .hl-choice-main {
+    font-size: 20px;
+  }
+  .hl-choice-words {
+    font-size: 12.5px;
+  }
+  .hl-step {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-hand,
+  .hl-prog span {
+    transition: none;
+  }
+}
+html[data-motion='off'] .hl-hand {
+  transition: none;
+}
+
+/* extrait de la fenêtre d'aperçu (accueil) */
+.pw-view.pw-doc:has(.pw-hl) {
+  container-type: size;
+}
+.pw-hl {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 6px 10px;
+}
+.pw-hl > .hl-clock {
+  width: min(70cqw, 78cqh);
+  height: min(70cqw, 78cqh);
+}
+.pw-hl-two {
+  display: flex;
+  gap: 6cqw;
+}
+.pw-hl-two .hl-clock {
+  width: min(36cqw, 52cqh);
+  height: min(36cqw, 52cqh);
+}
+.pw-hl-line {
+  margin: 0;
+  font-size: 15px;
+  text-align: center;
+}

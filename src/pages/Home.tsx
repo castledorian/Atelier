@@ -38,7 +38,7 @@ import { motionReduced } from '../game/motion';
 interface HomeProps {
   student: StudentAccount | null;
   teacher: TeacherSession | null;
-  onPlay: (game: 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur' | 'pliage' | 'carte') => void;
+  onPlay: (game: 'typing' | 'math' | 'memory' | 'spelling' | 'lexique' | 'facteur' | 'pliage' | 'carte' | 'horloge') => void;
   onSessions: () => void;
   onLogin: (tab: 'student' | 'teacher') => void;
   onDashboard: () => void;
@@ -64,6 +64,7 @@ const CARDS: Card[] = [
   { id: 'memory', tag: 'Mémoire', name: 'Mémoire d’encre', text: 'Retiens les taches qui s’allument, puis refais la suite.' },
   { id: 'pliage', tag: 'Géométrie', name: 'Pliage', text: 'Plie, tamponne, déplie : où sera l’encre ?', beta: true },
   { id: 'carte', tag: 'Géographie', name: 'Le cartographe', text: 'Pose ta goutte d’encre sur le bon endroit de la carte.', beta: true },
+  { id: 'horloge', tag: 'Maths', name: 'L’Horloge', text: 'Lis l’heure, place les aiguilles, calcule des durées.', beta: true },
 ];
 
 const nameOf = (g: GameId): string => CARDS.find((c) => c.id === g)?.name ?? g;

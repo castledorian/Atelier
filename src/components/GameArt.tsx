@@ -103,6 +103,15 @@ const SCENES: Record<GameId, ReactNode> = {
       <circle cx="156" cy="36" r="7" fill={INK} />
     </>
   ),
+  horloge: (
+    <>
+      <circle cx="120" cy="70" r="52" fill={PAPER} stroke={INK} strokeWidth={W} />
+      <path d="M120 24v8M120 108v8M74 70h8M158 70h8" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M120 70V46" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+      <path d="M120 70l26 14" stroke={GAME} strokeWidth="4.5" strokeLinecap="round" />
+      <circle cx="120" cy="70" r="6" fill={GOLD} stroke={INK} strokeWidth="3" />
+    </>
+  ),
   facteur: (
     <>
       <rect x="40" y="36" width="160" height="84" rx="8" fill={PAPER} stroke={INK} strokeWidth={W} />

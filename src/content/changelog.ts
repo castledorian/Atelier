@@ -24,6 +24,19 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.103',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'Nouveau jeu : L’Horloge (CP à CE2)',
+    changes: [
+      { kind: 'new', text: 'L’Horloge : lire l’heure sur un cadran à aiguilles (trois réponses, en chiffres et en lettres) et placer les aiguilles avec les boutons + et − pour une heure donnée.' },
+      { kind: 'new', text: 'Cinq étapes selon la classe : heures entières, demi-heures, quarts d’heure, minutes, puis les durées entre deux heures (en trois sauts : jusqu’à l’heure pile, les heures, les minutes).' },
+      { kind: 'new', text: 'Quand on se trompe, le jeu dit ce qu’il faut regarder (petite aiguille pour l’heure, grande aiguille pour les minutes) et montre l’heure juste en pointillés.' },
+      { kind: 'better', text: 'Trois difficultés : Apprenti (tous les chiffres, une aide pour les durées, un deuxième essai), Standard (les heures seulement, 3 vies), Expert (un cadran sans chiffres, 3 vies).' },
+      { kind: 'better', text: 'Les scores restent sur l’appareil ; « Mes progrès », l’extrait de l’accueil et le jeu au clavier sont prêts.' },
+    ],
+  },
+  {
     version: '1.102',
     date: '17 décembre 2026',
     iso: '2026-12-17',

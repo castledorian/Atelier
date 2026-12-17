@@ -16,8 +16,8 @@ test('Navigation : chaque écran a un titre d\'onglet, distinct des autres et te
   }
 });
 
-test('Navigation : les huit jeux sont reconnus comme jeux, et eux seuls', () => {
-  assert.equal(GAME_VIEWS.length, 8);
+test('Navigation : les neuf jeux sont reconnus comme jeux, et eux seuls', () => {
+  assert.equal(GAME_VIEWS.length, 9);
   for (const g of GAME_VIEWS) assert.ok(isGameView(g) && g in VIEW_TITLE, g);
   for (const v of views.filter((x) => !GAME_VIEWS.includes(x as never))) assert.equal(isGameView(v), false, v);
 });

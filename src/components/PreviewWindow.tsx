@@ -14,6 +14,9 @@ import { Mailbox, PictureView } from './FacteurParts';
 import type { MailboxState } from './FacteurParts';
 import { WORDS } from '../game/facteur/words';
 import { Board, FoldStage } from './PliageParts';
+import { ClockFace, JumpsAid } from './HorlogeParts';
+import { digitalOf, jumpsOf, wordsOf } from '../game/horloge/time';
+import type { Time } from '../game/horloge/time';
 import { CarteGame } from '../game/carte/engine';
 import { blank, foldAll, preimage } from '../game/pliage/fold';
 import type { Step } from '../game/pliage/fold';
@@ -132,11 +135,13 @@ export default function PreviewWindow({ game, grade, onClose, onPlay }: { game: 
           </button>
         </div>
 
-        <div data-game={game} className={`pw-view${game === 'spelling' || game === 'facteur' || game === 'pliage' ? ' pw-doc' : ''}`}>
+        <div data-game={game} className={`pw-view${game === 'spelling' || game === 'facteur' || game === 'pliage' || game === 'horloge' ? ' pw-doc' : ''}`}>
           {game === 'spelling' ? (
             <SpellingScene step={step} />
           ) : game === 'facteur' ? (
             <FacteurScene step={step} />
+          ) : game === 'horloge' ? (
+            <HorlogeScene step={step} />
           ) : game === 'pliage' ? (
             <PliageScene step={step} />
           ) : (
@@ -283,6 +288,42 @@ function FacteurScene({ step }: { step: number }) {
           <Mailbox key={w.mark} i={k} word={w} state={state(k)} />
         ))}
       </div>
+    </div>
+  );
+}
+
+const H_A: Time = { h: 3, m: 30 };
+const H_B: Time = { h: 7, m: 15 };
+const H_FROM: Time = { h: 8, m: 45 };
+
+/** Extrait de « L'Horloge » : le même cadran que le jeu, une scène par étape ; décor seulement, rien n'est cliquable. */
+function HorlogeScene({ step }: { step: number }) {
+  const shown: Time = step === 0 || step === 1 ? H_A : step === 2 ? { h: 7, m: 0 } : step === 3 ? { h: 7, m: 30 } : H_FROM;
+  return (
+    <div className="pw-hl" aria-hidden="true">
+      {step === 4 ? (
+        <>
+          <div className="pw-hl-two">
+            <ClockFace small time={H_FROM} face="hours" label="" />
+            <ClockFace small time={{ h: 12, m: 30 }} face="hours" label="" />
+          </div>
+          <JumpsAid jumps={jumpsOf(H_FROM, 225)} reveal />
+        </>
+      ) : (
+        <>
+          <ClockFace time={shown} face="all" ghost={step === 3 ? H_B : null} label="" />
+          {step === 1 && (
+            <p className="pw-hl-line">
+              <strong>{digitalOf(H_A)}</strong> · {wordsOf(H_A)}
+            </p>
+          )}
+          {step >= 2 && step <= 3 && (
+            <p className="pw-hl-line">
+              Place : <strong>{digitalOf(H_B)}</strong> · {wordsOf(H_B)}
+            </p>
+          )}
+        </>
+      )}
     </div>
   );
 }

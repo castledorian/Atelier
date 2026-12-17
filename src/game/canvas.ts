@@ -108,7 +108,7 @@ function token(css: CSSStyleDeclaration | null, name: string): string {
   return v || FALLBACK[name] || INK;
 }
 
-/** `jeu` : identifiant du thème (frappe, course, chasse, orbite, memoire, pliage, carte, facteur). */
+/** `jeu` : identifiant du thème (frappe, course, chasse, orbite, memoire, pliage, carte, facteur, horloge). */
 const cache = new Map<string, Theme>();
 
 export function readTheme(jeu: string): Theme {
