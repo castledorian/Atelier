@@ -29,7 +29,7 @@ export const RELEASES: Release[] = [
     iso: '2026-12-17',
     title: 'Le robot : toujours jouable, « Tout droit » sur une ligne',
     changes: [
-      { kind: 'fix', text: 'Accueil : le badge « Bêta » n’est plus coupé quand la matière est longue (Programmation) ; il passe à la ligne sous la pastille.' },
+      { kind: 'better', text: 'Accueil : « Bêta » devient un ruban en diagonale dans le coin de l’image du jeu, au lieu de se mêler à la matière (Lecture, Géométrie…).' },
       { kind: 'better', text: 'Le robot : grilles adaptées à chaque étape (bande de 1 × 10 pour « Tout droit », 3 × 3 pour « Tourner » avec 1 ou 2 virages, 5 × 5 pour le labyrinthe, 6 × 6 et 7 × 7 pour les boucles). L’image d’accueil ne traverse plus de bloc.' },
       { kind: 'fix', text: 'Le robot : plus aucun objectif ni limite de cartes (c’était un mauvais indice). On écrit son programme librement ; un programme court rapporte seulement un petit bonus.' },
       { kind: 'better', text: 'Le robot, étape « Tout droit » : le robot avance sur une bande de cases ; on compte les pas, on écrit le nombre avec − et +, puis on lance.' },

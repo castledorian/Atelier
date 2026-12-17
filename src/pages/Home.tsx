@@ -13,7 +13,6 @@ import { pickResume } from '../game/resume';
 import type { SessionInfo } from '../server/types';
 import GoutteNook from '../components/GoutteNook';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { BetaBadge } from '../components/MenuParts';
 import { SiteFooter } from './Info';
 import type { InfoView } from './Info';
 import { Tip } from '../components/Tip';
@@ -289,11 +288,12 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
                     <div className="ac-jeu__bouton">
                       <span className="ac-jeu__visuel" aria-hidden="true">
                         <GameArt id={g.id} />
+                        {g.beta && <span className="ac-jeu__beta">Bêta</span>}
                       </span>
                       <span className="ac-jeu__corps">
                         <span className="ac-jeu__matiere">
                           <span className="ac-jeu__tag">{g.tag}</span>
-                          {g.beta && <BetaBadge className="at-beta" />}
+                          {g.beta && <span className="ac-jeu__sr">Bêta</span>}
                         </span>
                         <span className="ac-jeu__nom">{g.name}</span>
                         <span className="ac-jeu__texte">{g.short}</span>

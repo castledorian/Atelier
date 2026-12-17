@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { BetaBadge } from './MenuParts';
 import { GameArt } from './GameArt';
 import { InfoButton } from './Preview';
 import type { PreviewGame } from './Preview';
@@ -34,12 +33,13 @@ export function CarteJeu({ c, onPlay, onPreview, dernier = false }: { c: Card; o
       <button type="button" className="ac-jeu__bouton" aria-labelledby={`ac-n-${c.id}`} aria-describedby={`ac-d-${c.id}`} onClick={onPlay}>
         <span className="ac-jeu__visuel" aria-hidden="true">
           <GameArt id={c.id} />
+          {c.beta && <span className="ac-jeu__beta">Bêta</span>}
           {dernier && <span className="ac-jeu__ruban">Dernier jeu</span>}
         </span>
         <span className="ac-jeu__corps">
           <span className="ac-jeu__matiere">
             <span className="ac-jeu__tag">{c.tag}</span>
-            {c.beta && <BetaBadge className="at-beta" />}
+            {c.beta && <span className="ac-jeu__sr">Bêta</span>}
           </span>
           <span className="ac-jeu__nom" id={`ac-n-${c.id}`}>
             {c.name}
