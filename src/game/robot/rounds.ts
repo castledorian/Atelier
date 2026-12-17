@@ -26,7 +26,7 @@ export const R_STEPS: Array<{ id: RStep; label: string; hint: string }> = [
 export const R_DIFFS: Array<{ id: Diff; label: string; hint: string }> = [
   { id: 'apprenti', label: 'Apprenti', hint: 'Les mains du robot sont dessinées (G et D). 5 essais par labyrinthe.' },
   { id: 'standard', label: 'Standard', hint: 'Le robot n’a plus ses mains dessinées. 3 essais par labyrinthe.' },
-  { id: 'expert', label: 'Expert', hint: 'Peu de cartes autorisées : cherche le programme le plus court. 2 essais.' },
+  { id: 'expert', label: 'Expert', hint: 'Le robot n’a plus ses mains dessinées. 2 essais par labyrinthe.' },
 ];
 
 /** Les étapes proposées selon la classe : repérer et coder des déplacements (CP, CE1), algorithmes simples (CE2), boucles (cycle 3). */
@@ -84,7 +84,7 @@ export interface Round {
   solution: Program;
   /** le nombre de cartes du modèle */
   best: number;
-  /** le nombre de cartes autorisées (null : aucune limite autre que MAX_CARDS) */
+  /** objectif de cartes : supprimé (c'était un indice trompeur) ; toujours null */
   budget: number | null;
 }
 
@@ -145,7 +145,7 @@ function place(p: Program, size: number, wallP: number, rng: Rng): Level | null 
 const WALL_P: Record<RStep, number> = { 1: 0.15, 2: 0.2, 3: 0.4, 4: 0.5, 5: 0.5 };
 
 /** Un labyrinthe de l'étape : toujours résoluble. Aux étapes de boucles, aucun raccourci ne dispense de la boucle. */
-export function makeRound(step: RStep, diff: Diff, rng: Rng): Round {
+export function makeRound(step: RStep, _diff: Diff, rng: Rng): Round {
   if (step === 1) {
     const n = between(2, 9, rng);
     const level: Level = { w: LINE_LEN + 1, h: 1, walls: [], start: { x: 0, y: 0, dir: 1 }, goal: { x: n, y: 0 } };
@@ -162,10 +162,12 @@ export function makeRound(step: RStep, diff: Diff, rng: Rng): Round {
       const cards = cardCount(model);
       // la boucle doit être utile : le plus court chemin sans boucle (tours compris) est nettement plus long que le modèle
       if (best.length < cards + LOOP_NEED) continue;
-      const slack = SLACK[diff];
-      return { step, level, solution: model, best: cards, budget: slack === null ? null : cards + slack };
+      return { step, level, solution: model, best: cards, budget: null };
     }
-    return { step, level, solution: best.program, best: best.length, budget: diff === 'expert' ? best.length + EXPERT_SLACK : null };
+    // un vrai labyrinthe a des virages : au moins deux à l'étape 3, au moins un à l'étape 2
+    const turns = best.program.filter((i) => i !== 'F').length;
+    if (turns < (step === 3 ? 2 : step === 2 ? 1 : 0)) continue;
+    return { step, level, solution: best.program, best: best.length, budget: null };
   }
   throw new Error(`Aucun labyrinthe pour l’étape ${step}`);
 }
@@ -252,8 +254,7 @@ export class RobotGame {
     const first = this.tries === 0;
     const mult = this.mult;
     const short = cards <= this.round.best;
-    const over = this.round.budget !== null && cards > this.round.budget;
-    const points = Math.round(answerPoints(ANSWER_POINTS * (first ? 1 : 0.5) * (over ? 0.5 : 1), efficiency(cards, this.round.best), mult));
+    const points = Math.round(answerPoints(ANSWER_POINTS * (first ? 1 : 0.5), efficiency(cards, this.round.best), mult));
     this.points += points;
     if (first) this.streak++;
     this.bestStreak = Math.max(this.bestStreak, this.streak);

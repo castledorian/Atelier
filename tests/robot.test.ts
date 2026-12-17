@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cardCount, flatten, programText, run, shortest } from '../src/game/robot/program';
 import type { Level, Program } from '../src/game/robot/program';
-import { EXPERT_SLACK, LINE_LEN, goalOf, FAULT_TEXT, R_STEPS, ROUNDS, RobotGame, LOOP_NEED, SLACK, STEPS_BY_GRADE, TRIES, defaultStep, isLoopStep, limitOf, makeRound, stepsFor } from '../src/game/robot/rounds';
+import { LINE_LEN, FAULT_TEXT, R_STEPS, ROUNDS, RobotGame, LOOP_NEED, STEPS_BY_GRADE, TRIES, defaultStep, isLoopStep, limitOf, makeRound, stepsFor } from '../src/game/robot/rounds';
 import type { RStep } from '../src/game/robot/rounds';
 import type { Diff } from '../src/game/scoring';
 
@@ -106,7 +106,7 @@ test('Étapes 2 et 3 : pas de boucle ; seul Expert a un objectif de cartes (le p
         assert.ok(r.solution.every((i) => typeof i === 'string'));
         const s = shortest(r.level);
         assert.equal(r.best, s?.length);
-        assert.equal(r.budget, diff === 'expert' ? r.best + EXPERT_SLACK : null);
+        assert.equal(r.budget, null);
       }
 });
 
@@ -116,8 +116,7 @@ test('Étapes 4 et 5 : la boucle est utile (un programme sans boucle est netteme
       for (let seed = 1; seed <= 50; seed++) {
         const r = makeRound(step, diff, rngOf(seed * 3));
         assert.ok(r.solution.some((i) => typeof i !== 'string'), 'le modèle contient une boucle');
-        const sl = SLACK[diff];
-        assert.equal(r.budget, sl === null ? null : r.best + sl);
+        assert.equal(r.budget, null);
         const flat = shortest(r.level);
         assert.ok(flat && flat.length >= r.best + LOOP_NEED, `étape ${step} ${diff} graine ${seed} : un raccourci sans boucle tient dans la limite`);
       }
@@ -131,13 +130,13 @@ test('Le total de cartes compte les tours : la limite laisse toujours de la marg
       assert.ok(flat);
       const turns = flat.program.filter((i) => i === 'L' || i === 'R').length;
       assert.equal(flat.length, flat.program.length, 'chaque tour est une carte');
-      assert.ok((goalOf(r) ?? 0) >= flat.length + EXPERT_SLACK, `étape ${step} graine ${seed} : ${turns} tour(s) compris, limite ${limitOf(r)} pour ${flat.length}`);
+      assert.ok(limitOf(r) >= flat.length, `étape ${step} graine ${seed} : ${turns} tour(s) compris, limite ${limitOf(r)} pour ${flat.length}`);
     }
   for (const step of [4, 5] as RStep[])
     for (const diff of ['standard', 'expert'] as const)
       for (let seed = 1; seed <= 80; seed++) {
         const r = makeRound(step, diff, rngOf(seed * 5));
-        assert.ok((goalOf(r) ?? 0) >= cardCount(r.solution) + 2, 'le modèle tient avec de la marge');
+        assert.ok(limitOf(r) >= cardCount(r.solution) + 2, 'le modèle tient avec de la marge');
       }
 });
 
@@ -204,14 +203,12 @@ test('Le genre d’erreur est dit : mur, passé l’arrivée, loin de l’arriv�
   for (const f of Object.values(FAULT_TEXT)) assert.ok(f.length > 20);
 });
 
-test('Les limites ne bloquent jamais : un programme au-delà de l’objectif gagne, avec moins de points', () => {
-  const r = makeRound(3, 'expert', rngOf(9));
-  const g = new RobotGame(3, 'expert', rngOf(9));
-  assert.equal(g.round.best, r.best);
-  const long = [...g.round.solution];
-  while (cardCount(long) <= (goalOf(g.round) ?? 0)) long.splice(long.length - 1, 0, 'L', 'R');
-  const o = g.submit(long);
-  assert.equal(o.kind, 'ok');
+test('Étapes 2 et 3 : le plus court chemin contient des virages (un seul au moins, deux au moins au labyrinthe)', () => {
+  for (let seed = 1; seed <= 100; seed++) {
+    const t = (st: RStep) => shortest(makeRound(st, 'standard', rngOf(seed)).level)!.program.filter((i) => i !== 'F').length;
+    assert.ok(t(2) >= 1);
+    assert.ok(t(3) >= 2);
+  }
 });
 
 test('Un programme vide ou trop long est refusé ; une partie fait ROUNDS labyrinthes', () => {

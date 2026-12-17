@@ -18,7 +18,7 @@ import { motionReduced } from '../game/motion';
 import { addLog } from '../game/progress';
 import { LOOP_BODY_MAX, cardCount, isLoop, run } from '../game/robot/program';
 import type { Pos, Program, State } from '../game/robot/program';
-import { FAULT_TEXT, R_DIFFS, R_STEPS, HANDS, ROUNDS, RobotGame, TRIES, defaultStep, goalOf, hBoard, isLoopStep, levelText, LINE_LEN, limitOf, stepsFor } from '../game/robot/rounds';
+import { FAULT_TEXT, R_DIFFS, R_STEPS, HANDS, ROUNDS, RobotGame, TRIES, defaultStep, hBoard, isLoopStep, levelText, LINE_LEN, limitOf, stepsFor } from '../game/robot/rounds';
 import type { Outcome, RResult, RStep } from '../game/robot/rounds';
 import { clearRScores, loadRBest, loadRPrefs, saveRPrefs, saveRResult } from '../game/robot/scores';
 import type { Diff } from '../game/scoring';
@@ -416,10 +416,7 @@ export default function Robot({ account, onHome }: Props) {
     const shown = solution ? r.solution : ed.p;
     const editing = step === 'edit' && !paused;
     const showLoop = isLoopStep(g.step);
-    const goal = goalOf(r);
     const line = g.step === 1;
-    const hasLoop = ed.p.some((i) => isLoop(i));
-    const over = goal !== null && n > goal;
     const running = step === 'run' && anim !== null && anim.i < anim.states.length - 1;
 
     return (
@@ -471,15 +468,9 @@ export default function Robot({ account, onHome }: Props) {
                     <ProgramView program={shown} open={solution ? null : ed.o} now={anim && anim.i > 0 ? anim.states[anim.i].at : null} readOnly={!editing} onRemove={removeAt} onRep={setRep} onOpen={openLoop} />
                   </div>
                   <p className="rb-meta" aria-live="polite">
-                    <span className={over ? 'rb-meta-full' : undefined}>{goal !== null ? `Cartes : ${n} · objectif ${goal}` : `${n} carte${n > 1 ? 's' : ''}`}</span>
-                    <span className="rb-meta-note">
-                      {over && isLoopStep(g.step) && !hasLoop
-                        ? ' · Les mêmes ordres reviennent ? Essaie « Répéter ».'
-                        : over
-                          ? ' · Tu peux continuer, mais tu gagneras moins de points.'
-                          : ' · tourner compte aussi'}
-                    </span>
-                    {ed.o !== null && editing && (
+                    <span>{`${n} carte${n > 1 ? 's' : ''}`}</span>
+                <span className="rb-meta-note"> · tourner compte aussi</span>
+                {ed.o !== null && editing && (
                       <>
                         {' · '}
                         <span>Les cartes entrent dans la boucle.</span>{' '}
