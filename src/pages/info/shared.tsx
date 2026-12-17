@@ -1,6 +1,7 @@
 import { BackButton } from '../../components/BackButton';
 import { APP_VERSION, hasUnreadNews } from '../../content/changelog';
 import { Frame } from '../Frame';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 /** Pages d'information du site (hors jeux) : on passe de l'une à l'autre par le pied de page. */
@@ -47,16 +48,63 @@ export function SiteFooter({ current, onNav }: { current?: InfoView; onNav: (v: 
 }
 
 export function Page({ id, eyebrow, title, intro, onBack, onNav, children }: { id: InfoView; eyebrow: string; title: string; intro?: string; onBack: () => void; onNav: (v: InfoView) => void; children: ReactNode }) {
+  const main = useRef<HTMLDivElement>(null);
+  const [plan, setPlan] = useState<Array<{ id: string; label: string }>>([]);
+  useEffect(() => {
+    const hs = Array.from(main.current?.querySelectorAll<HTMLElement>('h2[id]') ?? []);
+    setPlan(hs.map((h) => ({ id: h.id, label: h.textContent?.trim() ?? '' })).filter((x) => x.label));
+  }, [id]);
+  const go = (to: string) => {
+    const el = document.getElementById(to);
+    if (!el) return;
+    const d = el.closest('details');
+    if (d) d.open = true;
+    el.scrollIntoView({ behavior: document.documentElement.dataset.motion === 'off' ? 'auto' : 'smooth', block: 'start' });
+  };
   return (
     <Frame wide>
-      <div className="card-top no-print">
+      <header className="ad-head ip-head no-print">
         <BackButton onClick={onBack} label="Accueil" autoFocus />
+        <div className="ad-titre">
+          <p className="eyebrow">{eyebrow}</p>
+          <h1 className="title-sm">{title}</h1>
+          {intro && <p className="ip-intro">{intro}</p>}
+        </div>
+      </header>
+      <div className="ip-corps">
+        <div className="ip-main" ref={main}>
+          {children}
+        </div>
+        <aside className="ip-aside no-print" aria-label="Repères">
+          {plan.length > 1 && (
+            <nav className="ad-carte ip-plan" aria-label="Sur cette page">
+              <h2 className="ad-carte__t">Sur cette page</h2>
+              <ul>
+                {plan.map((x) => (
+                  <li key={x.id}>
+                    <button type="button" className="link" onClick={() => go(x.id)}>
+                      {x.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          <nav className="ad-carte ip-plan" aria-label="Autres pages d’information">
+            <h2 className="ad-carte__t">Autres pages</h2>
+            <ul>
+              {LINKS.filter((l) => l.id !== id).map((l) => (
+                <li key={l.id}>
+                  <button type="button" className="link" onClick={() => onNav(l.id)}>
+                    {l.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <p className="ip-note">Pas de publicité, pas de cookie, aucune donnée d’élève envoyée sans le choix de l’enseignant.</p>
+        </aside>
       </div>
-      <p className="eyebrow">{eyebrow}</p>
-      <h1 className="title-sm">{title}</h1>
-      <div className="rule" aria-hidden="true" />
-      {intro && <p className="mt-3 text-[15px] leading-snug">{intro}</p>}
-      {children}
       <SiteFooter current={id} onNav={onNav} />
     </Frame>
   );

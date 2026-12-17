@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.98',
+    date: '17 décembre 2026',
+    iso: '2026-12-17',
+    title: 'Pages d\'information sur deux colonnes',
+    changes: [
+      { kind: 'better', text: "Aide, Contact, À propos, Accessibilité, Confidentialité, Crédits et Nouveautés : le contenu est en cartes à gauche, avec à droite « Sur cette page » (accès direct aux sections) et « Autres pages ». Sur tablette et téléphone, les repères passent sous le contenu." },
+    ],
+  },
+  {
     version: '1.97',
     date: '17 décembre 2026',
     iso: '2026-12-17',
