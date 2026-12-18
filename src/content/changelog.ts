@@ -24,6 +24,19 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.110',
+    date: '18 décembre 2026',
+    iso: '2026-12-18',
+    title: 'Plus de boucles au robot ; l’horloge et les boîtes prennent vie',
+    changes: [
+      { kind: 'better', text: 'Le facteur : la boîte qui reçoit le colis rebondit, et les boîtes se balancent à peine au repos. Pliage : le plateau s’illumine à la réussite. L’Horloge : l’horloge se balance comme un tic-tac à chaque bonne réponse.' },
+      { kind: 'better', text: 'L’Horloge, durées : après la réponse, l’aiguille de l’horloge de départ tourne jusqu’à l’arrivée et un compteur « Écoulé » suit ; l’horloge d’arrivée « tamponne » quand elle est rejointe.' },
+      { kind: 'better', text: 'Le robot : l’étoile respire doucement et le robot saute de joie quand il arrive.' },
+      { kind: 'fix', text: 'Le robot : la carte « Répéter » et les boucles disparaissent. Les étapes 4 et 5 deviennent « Grand labyrinthe » (6 × 6) et « Grand défi » (7 × 7), avec plus de murs et de virages.' },
+      { kind: 'fix', text: 'Le robot : le plateau est rogné aux coins arrondis du cadre, plus de coin carré qui dépasse derrière.' },
+    ],
+  },
+  {
     version: '1.109',
     date: '17 décembre 2026',
     iso: '2026-12-17',
@@ -39,21 +52,12 @@ export const RELEASES: Release[] = [
     version: '1.108',
     date: '17 décembre 2026',
     iso: '2026-12-17',
-    title: 'Le robot : toujours jouable, « Tout droit » sur une ligne',
+    title: 'Le robot : toujours jouable, « Tout droit » sur une bande de cases',
     changes: [
-      { kind: 'better', text: 'Le facteur : la boîte qui reçoit le colis rebondit, et les boîtes se balancent à peine au repos. Pliage : le plateau s’illumine à la réussite. L’Horloge : l’horloge se balance comme un tic-tac à chaque bonne réponse.' },
-      { kind: 'better', text: 'L’Horloge, durées : après la réponse, l’aiguille de l’horloge de départ tourne jusqu’à l’arrivée et un compteur « Écoulé » suit ; l’horloge d’arrivée « tamponne » quand elle est rejointe.' },
-      { kind: 'better', text: 'Le robot : l’étoile respire doucement et le robot saute de joie quand il arrive.' },
-      { kind: 'fix', text: 'Le robot : la carte « Répéter » et les boucles disparaissent. Les étapes 4 et 5 deviennent « Grand labyrinthe » (6 × 6) et « Grand défi » (7 × 7), avec plus de murs et de virages.' },
-      { kind: 'fix', text: 'Le robot : le plateau est rogné aux coins arrondis du cadre, plus de coin carré qui dépasse derrière.' },
       { kind: 'better', text: 'Accueil : « Bêta » devient un poinçon incliné en haut à gauche de l’image du jeu, en face du bouton « i », au lieu de se mêler à la matière (Lecture, Géométrie…).' },
       { kind: 'better', text: 'Le robot : grilles adaptées à chaque étape (bande de 1 × 10 pour « Tout droit », 3 × 3 pour « Tourner » avec 1 ou 2 virages, 5 × 5 pour le labyrinthe, 6 × 6 et 7 × 7 pour les boucles). L’image d’accueil ne traverse plus de bloc.' },
       { kind: 'fix', text: 'Le robot : plus aucun objectif ni limite de cartes (c’était un mauvais indice). On écrit son programme librement ; un programme court rapporte seulement un petit bonus.' },
       { kind: 'better', text: 'Le robot, étape « Tout droit » : le robot avance sur une bande de cases ; on compte les pas, on écrit le nombre avec − et +, puis on lance.' },
-      { kind: 'fix', text: 'Le robot : le nombre de cartes autorisé compte maintenant les tours, avec une vraie marge. En Expert, il faut le chemin le plus court (tours compris) plus trois cartes ; en Standard et Expert avec les boucles, le modèle plus quatre ou deux cartes.' },
-      { kind: 'better', text: 'Le robot : en Apprenti, les boucles ne sont plus limitées (la boucle est conseillée, pas imposée) ; les labyrinthes à boucles ont moins de murs.' },
-      { kind: 'better', text: 'Le robot : quand toutes les cartes sont posées sans boucle, l’écran suggère la carte « Répéter ».' },
-      { kind: 'better', text: 'Le robot : l’écran rappelle que chaque carte compte, tourner comme avancer.' },
     ],
   },
   {
