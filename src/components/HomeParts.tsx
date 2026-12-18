@@ -30,7 +30,8 @@ export function CarteJeu({ c, onPlay, onPreview, dernier = false }: { c: Card; o
   const stamps = c.stamps?.() ?? 0;
   return (
     <li className="ac-jeu" data-jeu={JEU_THEME[c.id]} data-dernier={dernier ? 'yes' : undefined}>
-      <button type="button" className="ac-jeu__bouton" aria-labelledby={`ac-n-${c.id}`} aria-describedby={`ac-d-${c.id}`} onClick={onPlay}>
+      <h3 className="ac-jeu__h">
+        <button type="button" className="ac-jeu__bouton" aria-labelledby={`ac-n-${c.id}`} aria-describedby={`ac-d-${c.id}`} onClick={onPlay}>
         <span className="ac-jeu__visuel" aria-hidden="true">
           <GameArt id={c.id} />
           {c.beta && <span className="ac-jeu__beta">Bêta</span>}
@@ -64,7 +65,8 @@ export function CarteJeu({ c, onPlay, onPreview, dernier = false }: { c: Card; o
             </span>
           </span>
         </span>
-      </button>
+        </button>
+      </h3>
       <InfoButton small onClick={onPreview} label={`Voir un extrait : ${c.name}`} />
     </li>
   );

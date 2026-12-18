@@ -295,7 +295,7 @@ export default function Home({ student, teacher, onPlay, onSessions, onLogin, on
                           <span className="ac-jeu__tag">{g.tag}</span>
                           {g.beta && <span className="ac-jeu__sr">Bêta</span>}
                         </span>
-                        <span className="ac-jeu__nom">{g.name}</span>
+                        <h3 className="ac-jeu__nom">{g.name}</h3>
                         <span className="ac-jeu__texte">{g.short}</span>
                         <span className="ac-jeu__niveaux">{g.grades}</span>
                       </span>

@@ -1114,3 +1114,53 @@ button.ac-goutte .at-goutte__nom {
     height: auto;
   }
 }
+
+/* ─── v1.111 : repères du DSFR / GOV.UK ─── */
+/* le nom du jeu est un titre de niveau 3 qui enveloppe la carte cliquable */
+.ac-jeu__h {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+}
+.ac-jeu__nom {
+  margin: 0;
+}
+
+/* lien d'évitement : invisible, il apparaît au premier appui sur Tab */
+.lien-evitement {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #142b50;
+  color: #fff;
+  font: 700 16px/24px Andika, 'Segoe UI', system-ui, sans-serif;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.lien-evitement:focus {
+  transform: none;
+  outline: 3px solid #f5b536;
+  outline-offset: 2px;
+}
+
+/* téléphone : les jeux montent dans le premier écran (l'illustration décorative s'efface) */
+@media (max-width: 559px) {
+  .ac-hero .ac-encre {
+    display: none;
+  }
+  .ac-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: var(--esp-3);
+  }
+  .ac-compagnons--haut {
+    margin-bottom: var(--esp-4);
+  }
+  .ac-goutte--invite .at-goutte__stade {
+    display: none;
+  }
+}
