@@ -24,6 +24,18 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.111',
+    date: '18 décembre 2026',
+    iso: '2026-12-18',
+    title: 'Accueil plus accessible, jeux visibles dès l’ouverture sur téléphone',
+    changes: [
+      { kind: 'better', text: "Accueil sur téléphone : l'illustration décorative s'efface et la carte « Ma goutte » se raccourcit, si bien que les premiers jeux apparaissent dès l'ouverture, sans faire défiler." },
+      { kind: 'new', text: "Nouveau lien « Aller au contenu » : premier élément atteint avec la touche Tab, il mène directement au contenu de la page (utile au clavier et au lecteur d'écran)." },
+      { kind: 'better', text: "Accessibilité : le nom de chaque jeu est un titre de niveau 3 dans la liste de l'accueil, ce qui permet aux lecteurs d'écran de passer d'un jeu à l'autre par les titres." },
+      { kind: 'better', text: "Coulisses : échelle commune pour les coins et la taille du texte (368 réglages migrés sans changement d'apparence), points de rupture rapprochés (23 à 20) et un test qui empêche le désordre de revenir." },
+    ],
+  },
+  {
     version: '1.110',
     date: '18 décembre 2026',
     iso: '2026-12-18',
