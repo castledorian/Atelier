@@ -170,7 +170,7 @@ h1[tabindex='-1']:focus {
 }
 
 .eyebrow {
-  font-size: 14px;
+  font-size: var(--texte-detail);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-ribbon);
@@ -209,7 +209,7 @@ h1[tabindex='-1']:focus {
 
 .subhead {
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--texte-compact);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -254,7 +254,7 @@ h1[tabindex='-1']:focus {
   padding: 3px 26px 0;
   border: 2px solid var(--color-ink);
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: var(--texte-article);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
@@ -287,7 +287,7 @@ h1[tabindex='-1']:focus {
   background: var(--color-paper-hi);
   color: var(--color-ink);
   box-shadow: 0 4px 0 var(--color-ink);
-  font-size: 16px;
+  font-size: var(--texte-standard);
 }
 .btn-ghost:hover {
   background: var(--color-paper);
@@ -303,7 +303,7 @@ h1[tabindex='-1']:focus {
   gap: 8px;
   min-height: 44px;
   padding: 0 8px;
-  font-size: 15px;
+  font-size: var(--texte-compact);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -326,7 +326,7 @@ h1[tabindex='-1']:focus {
 .link {
   min-height: 44px;
   padding: 0 4px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   color: rgb(var(--noir-rgb) / 0.7);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -339,12 +339,12 @@ h1[tabindex='-1']:focus {
 .scores {
   width: 100%;
   border-collapse: collapse;
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 .scores th {
   padding: 4px 5px;
   border-bottom: 2px solid var(--color-ink);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   font-weight: 400;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -374,7 +374,7 @@ h1[tabindex='-1']:focus {
   border-radius: 0;
   background: transparent;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--texte-standard);
   font-weight: 700;
   text-transform: uppercase;
   color: var(--color-ink);
@@ -399,7 +399,7 @@ h1[tabindex='-1']:focus {
   border: 3px solid var(--color-ribbon);
   color: var(--color-ribbon);
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   line-height: 1.15;
   text-align: center;
   letter-spacing: 0.1em;
@@ -583,7 +583,7 @@ h1[tabindex='-1']:focus {
   background: transparent;
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: var(--texte-standard);
   line-height: 1.1;
   text-align: center;
   cursor: pointer;
@@ -607,7 +607,7 @@ h1[tabindex='-1']:focus {
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 12px;
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 
 /* ───────── Accessibilité ───────── */
@@ -634,7 +634,7 @@ html[data-text='xlarge'] .card .title-sm {
   gap: 8px;
   padding: 4px 0;
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
@@ -672,7 +672,7 @@ html[data-text='xlarge'] .card .title-sm {
   left: 0;
   right: 0;
   text-align: center;
-  font-size: 12px;
+  font-size: var(--texte-mention);
   line-height: 1;
   letter-spacing: 1px;
   opacity: 0.75;
@@ -713,7 +713,7 @@ html[data-text='xlarge'] .card .title-sm {
   align-items: stretch;
 }
 .cfg-label {
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .cfg input[type='range'] {
   width: 140px;
@@ -728,7 +728,7 @@ html[data-text='xlarge'] .card .title-sm {
   padding: 4px 9px;
   border: 2px solid var(--color-ink);
   margin-left: -2px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   cursor: pointer;
 }
 .seg-b:first-child {
@@ -741,7 +741,7 @@ html[data-text='xlarge'] .card .title-sm {
 .chip {
   padding: 3px 9px;
   border: 2px solid var(--color-ink);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   cursor: pointer;
 }
 .chip:hover {
@@ -766,7 +766,7 @@ html[data-text='xlarge'] .card .title-sm {
   min-width: 0;
   height: 44px;
   border: 2px solid var(--color-ink);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   cursor: pointer;
 }
 .cfg-key[aria-checked='false'] {
@@ -783,7 +783,7 @@ html[data-text='xlarge'] .card .title-sm {
   padding: 4px 8px;
   border: 2px solid var(--color-ink);
   background: var(--color-paper);
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 
 /* Champs, onglets, graphiques */
@@ -792,7 +792,7 @@ html[data-text='xlarge'] .card .title-sm {
   padding: 4px 8px;
   border: 2px solid var(--color-ink);
   background: var(--color-paper);
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 .field:focus-visible,
 .cfg-link:focus-visible {

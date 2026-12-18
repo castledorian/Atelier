@@ -24,7 +24,7 @@
   border-radius: 10px;
   background: var(--s-fff4d6, #fff4d6);
   color: var(--t-3d2900, #3d2900);
-  font-size: 15px;
+  font-size: var(--texte-compact);
   line-height: 1.35;
 }
 .observe-bar .btn {

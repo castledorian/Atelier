@@ -82,14 +82,14 @@
 /* étiquette au-dessus d'un titre : en bas de casse, à la machine, en rouge */
 .desk[data-theme='pro'] .eyebrow {
   font-family: Andika, 'Segoe UI', system-ui, sans-serif;
-  font-size: 15px;
+  font-size: var(--texte-compact);
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: none;
 }
 .desk[data-theme='pro'] .subhead {
   font-family: Andika, 'Segoe UI', system-ui, sans-serif;
-  font-size: 18px;
+  font-size: var(--texte-article);
   font-weight: 400;
   letter-spacing: 0.02em;
   text-transform: none;
@@ -100,9 +100,9 @@
 .desk[data-theme='pro'] .btn {
   min-height: 48px;
   padding: 2px 22px 0;
-  border-radius: 6px;
+  border-radius: var(--rayon-s);
   font-family: Andika, 'Segoe UI', system-ui, sans-serif;
-  font-size: 16px;
+  font-size: var(--texte-standard);
   font-weight: 700;
   letter-spacing: 0.01em;
 }
@@ -136,7 +136,7 @@
 .desk[data-theme='pro'] .back-btn,
 .desk[data-theme='pro'] .u-back {
   border: 1.5px solid var(--color-ink);
-  border-radius: 6px;
+  border-radius: var(--rayon-s);
   background: var(--color-paper-hi);
   box-shadow: 0 2px 0 var(--color-ink);
   font-family: Andika, 'Segoe UI', system-ui, sans-serif;
@@ -240,7 +240,7 @@
 .desk[data-theme='pro'] .chip,
 .desk[data-theme='pro'] .diff {
   border: 1.5px solid var(--pro-line-strong);
-  border-radius: 6px;
+  border-radius: var(--rayon-s);
   background: var(--color-paper-hi);
   font-family: Andika, 'Segoe UI', system-ui, sans-serif;
   font-weight: 700;
@@ -278,7 +278,7 @@
 
 /* Bulles d'aide : papier noir, comme un tampon */
 .desk[data-theme='pro'] .tip-box {
-  border-radius: 6px;
+  border-radius: var(--rayon-s);
   background: #221f1a;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }
@@ -299,7 +299,7 @@
   border-width: 2px;
   border-radius: 2px;
   background: transparent;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   mix-blend-mode: multiply;
 }
 
@@ -330,14 +330,14 @@
     0 24px 50px -18px rgba(27, 25, 21, 0.55);
 }
 .desk:not([data-theme='pro']) .card .back-btn {
-  border-radius: 4px;
+  border-radius: var(--rayon-xs);
   background: var(--s-fffaf0, #fffaf0);
 }
 .desk:not([data-theme='pro']) .card .btn {
-  border-radius: 4px;
+  border-radius: var(--rayon-xs);
 }
 .desk:not([data-theme='pro']) .card .tool {
-  border-radius: 4px;
+  border-radius: var(--rayon-xs);
   background: var(--s-fffaf0-085, rgba(255, 250, 240, 0.85));
 }
 .desk:not([data-theme='pro']) .card .tool:hover {
@@ -364,7 +364,7 @@
 /* Chiffres clés de l'espace enseignant : étiquette à la machine, chiffre tamponné */
 .desk[data-theme='pro'] .u-stat-label {
   font-family: Andika, 'Segoe UI', system-ui, sans-serif;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   font-weight: 700;
   letter-spacing: 0.01em;
   text-transform: none;
@@ -414,7 +414,7 @@
 .desk[data-look='outil'] .btn,
 .desk[data-look='outil'] .back-btn,
 .desk[data-look='outil'] .u-back {
-  font-size: 15px;
+  font-size: var(--texte-compact);
   font-weight: 650;
 }
 .desk[data-look='outil'] .btn-ghost,
@@ -460,7 +460,7 @@
 .desk[data-look='outil'] .adm-table th {
   border-bottom: 1px solid rgb(var(--noir-rgb) / 0.45);
   background: var(--s-f1eadb, #f1eadb);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
@@ -498,7 +498,7 @@
 /* pages d'information et formulaires : le contenu est sur une feuille unie, la réglure reste dans les marges */
 .desk[data-theme='pro'] .sheet:not(.sheet-cave) .page-in {
   padding: clamp(12px, 2.4vw, 22px);
-  border-radius: 4px;
+  border-radius: var(--rayon-xs);
   background: var(--s-fbf7ec-094, rgba(251, 247, 236, 0.94));
 }
 .desk[data-look='outil'] .sheet:not(.sheet-cave) .page-in {

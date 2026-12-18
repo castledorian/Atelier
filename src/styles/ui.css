@@ -14,7 +14,7 @@
   flex-direction: column;
   gap: 18px;
   padding-bottom: 32px;
-  font-size: 16px;
+  font-size: var(--texte-standard);
   line-height: 1.5;
 }
 .u-back {
@@ -29,7 +29,7 @@
   box-shadow: 0 3px 0 var(--color-ink);
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--texte-compact);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -48,7 +48,7 @@
 .u-eyebrow {
   margin: 0;
   color: var(--color-ribbon);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -66,7 +66,7 @@
   border: 2px solid var(--color-ink);
   border-left: 8px solid var(--color-ribbon);
   background: var(--color-paper-hi);
-  font-size: 16px;
+  font-size: var(--texte-standard);
   line-height: 1.5;
 }
 .u-info {
@@ -74,16 +74,16 @@
   padding: 9px 12px;
   border: 1px solid rgb(var(--noir-rgb) / 0.35);
   background: var(--color-paper-hi);
-  font-size: 15px;
+  font-size: var(--texte-compact);
   line-height: 1.45;
 }
 .u-empty {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--texte-compact);
   opacity: 0.8;
 }
 .u-dim {
-  font-size: 14px;
+  font-size: var(--texte-detail);
   opacity: 0.78;
 }
 
@@ -122,7 +122,7 @@
   background: var(--color-paper-hi);
 }
 .u-stat-label {
-  font-size: 14px;
+  font-size: var(--texte-detail);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -137,7 +137,7 @@
 }
 .u-stat-hint {
   margin-top: 2px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   opacity: 0.8;
 }
 .u-cols {
@@ -154,7 +154,7 @@
   padding: 2px 10px 2px 5px;
   border: 2px solid currentColor;
   background: var(--color-paper-hi);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   font-weight: 700;
   line-height: 1.3;
   max-width: 100%;
@@ -167,7 +167,7 @@
   height: 22px;
   border: 2px solid currentColor;
   border-radius: 50%;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   line-height: 1;
 }
 .u-t-good,
@@ -259,7 +259,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 12px;
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 
 /* intervalle de confiance : zone d'objectif hachurée, intervalle en encre, valeur observée en rouge */
@@ -306,7 +306,7 @@
   background: var(--color-paper-hi);
   color: var(--color-ink);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   font-weight: 700;
   cursor: pointer;
 }
@@ -343,12 +343,12 @@
 }
 .u-advice-reason {
   margin: 8px 0 4px;
-  font-size: 15px;
+  font-size: var(--texte-compact);
   line-height: 1.45;
 }
 .u-advice-todo {
   margin: 4px 0 0;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 
 /* courbe : trait d'encre, points rouges (deux formes différentes : lisible sans les couleurs) */
@@ -405,7 +405,7 @@
 .u-tip-t {
   fill: var(--color-paper-hi);
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--texte-mention);
   font-weight: 700;
 }
 .u-tip-s {
@@ -418,7 +418,7 @@
   flex-wrap: wrap;
   gap: 4px 16px;
   margin-top: 6px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .u-key {
   display: inline-block;
@@ -443,7 +443,7 @@
 }
 .u-table {
   margin-top: 8px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .u-table summary {
   min-height: 32px;
@@ -472,7 +472,7 @@
   padding: 12px 0 0;
   border-top: 1px solid rgb(var(--noir-rgb) / 0.22);
   list-style: none;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .u-game-list li {
   display: flex;
@@ -488,7 +488,7 @@
 .u-tbl {
   width: 100%;
   border-collapse: collapse;
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 .u-tbl th,
 .u-tbl td {
@@ -498,7 +498,7 @@
   vertical-align: top;
 }
 .u-tbl th {
-  font-size: 14px;
+  font-size: var(--texte-detail);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -520,7 +520,7 @@
   align-items: center;
   height: 100%;
   gap: 4px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .u-week-bar {
   width: 100%;
@@ -541,11 +541,11 @@
   gap: 2px 10px;
   padding: 8px 0;
   border-bottom: 1px solid rgb(var(--noir-rgb) / 0.2);
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 .u-recent li .u-dim {
   grid-column: 1 / -1;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .u-tag {
   justify-self: start;
@@ -553,7 +553,7 @@
   grid-column: 1;
   padding: 0 8px;
   border: 2px solid var(--color-ink);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -586,7 +586,7 @@
   background: var(--color-paper-hi);
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   line-height: 1;
   vertical-align: middle;
   text-transform: none;
@@ -615,7 +615,7 @@
   box-shadow: 0 4px 0 var(--color-ink);
   color: var(--color-ink);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.4;
@@ -629,7 +629,7 @@
 /* petite ligne sous une valeur de tableau (ex. le jeu concerné) */
 .u-cell-sub {
   display: block;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   opacity: 0.8;
   white-space: nowrap;
 }
@@ -977,7 +977,7 @@
   box-shadow: 0 4px 0 var(--color-ink);
   color: var(--color-ink);
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 .update-banner button {
   min-height: 40px;
@@ -986,7 +986,7 @@
   background: var(--color-ink);
   color: var(--color-paper-hi);
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -996,7 +996,7 @@
   padding: 0;
   background: transparent;
   color: var(--color-ink);
-  font-size: 20px;
+  font-size: var(--texte-chapo);
 }
 @media print {
   .update-banner {
@@ -1046,7 +1046,7 @@
   min-width: 0;
 }
 .u-fold-line {
-  font-size: 16px;
+  font-size: var(--texte-standard);
   line-height: 1.35;
 }
 .u-fold-arrow {

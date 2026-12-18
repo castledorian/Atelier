@@ -41,13 +41,13 @@
   line-height: 1;
 }
 .desk[data-theme='pro'] .subhead {
-  font-size: 14px;
+  font-size: var(--texte-detail);
   font-weight: 700;
   letter-spacing: 0.08em;
   color: rgb(var(--noir-rgb) / 0.72);
 }
 .desk[data-theme='pro'] .eyebrow {
-  font-size: 14px;
+  font-size: var(--texte-detail);
   letter-spacing: 0.1em;
 }
 
@@ -57,7 +57,7 @@
   padding: 0 22px;
   border: 1px solid transparent;
   border-radius: 10px;
-  font-size: 16px;
+  font-size: var(--texte-standard);
   font-weight: 700;
   letter-spacing: 0.01em;
   text-transform: none;
@@ -94,7 +94,7 @@
   border: 1px solid var(--pro-line-strong);
   border-radius: 10px;
   box-shadow: 0 1px 2px rgba(27, 25, 21, 0.08);
-  font-size: 15px;
+  font-size: var(--texte-compact);
   font-weight: 700;
   letter-spacing: 0.01em;
   text-transform: none;
@@ -186,7 +186,7 @@
 }
 .desk[data-theme='pro'] .tip-box {
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--rayon-controle);
   background: var(--color-ink);
   color: #fff;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
@@ -243,13 +243,13 @@
 .desk[data-theme='pro'] .u-watch li {
   border: 1px solid var(--pro-line);
   border-left: 4px solid var(--color-ribbon);
-  border-radius: 8px;
+  border-radius: var(--rayon-controle);
   background: var(--color-paper-hi);
 }
 /* pastilles d'état : symbole + mot restent (jamais la couleur seule), le trait est fin */
 .desk[data-theme='pro'] .u-pill {
   border-width: 1px;
-  border-radius: 999px;
+  border-radius: var(--rayon-rond);
 }
 .desk[data-theme='pro'] .u-pill-sym {
   border-width: 1px;

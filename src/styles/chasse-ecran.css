@@ -30,7 +30,7 @@
 }
 .hx-hud .back-btn {
   min-height: 40px;
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 .hx-hud-mid {
   display: flex;
@@ -41,7 +41,7 @@
 }
 .hx-count {
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -113,7 +113,7 @@
   }
 }
 .hx-score {
-  font-size: 15px;
+  font-size: var(--texte-compact);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -130,8 +130,8 @@
 .hx-again {
   padding: 2px 10px 1px;
   border: 2px solid var(--ink);
-  border-radius: 999px;
-  font-size: 14px;
+  border-radius: var(--rayon-rond);
+  font-size: var(--texte-detail);
   font-weight: 700;
   line-height: 1.4;
   white-space: nowrap;
@@ -569,7 +569,7 @@
 .hx-w {
   position: relative;
   padding: 0 0.07em;
-  border-radius: 4px;
+  border-radius: var(--rayon-xs);
   font: inherit;
   line-height: var(--lh);
   color: var(--ink);
@@ -706,7 +706,7 @@ button.hx-w:enabled:active {
   padding: 2px 8px 1px;
   background: var(--red);
   color: #fff;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   font-weight: 700;
   line-height: 1.4;
   white-space: nowrap;
@@ -764,7 +764,7 @@ button.hx-w:enabled:active {
   min-height: 56px;
   padding: 4px 8px 2px;
   border: 2px solid var(--ink);
-  border-radius: 6px;
+  border-radius: var(--rayon-s);
   background: var(--color-paper-hi);
   box-shadow: 0 4px 0 var(--ink);
   font: inherit;
@@ -810,7 +810,7 @@ button.hx-w:enabled:active {
 .hx-hint {
   min-height: 44px;
   padding: 0 12px;
-  font-size: 15px;
+  font-size: var(--texte-compact);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -834,7 +834,7 @@ button.hx-w:enabled:active {
 .hx-gain {
   white-space: nowrap;
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: var(--texte-article);
   color: var(--gold);
   text-shadow: 1px 1px 0 var(--ink);
 }
@@ -862,7 +862,7 @@ button.hx-w:enabled:active {
   min-height: 56px;
   padding: 0 12px;
   border: 2px solid var(--ink);
-  border-radius: 6px;
+  border-radius: var(--rayon-s);
   background: var(--papier-clair);
   font: inherit;
   font-size: clamp(20px, 3.4cqi, 28px);
@@ -909,7 +909,7 @@ button.hx-w:enabled:active {
     padding: 2px 10px 0 8px;
   }
   .hx-count {
-    font-size: 14px;
+    font-size: var(--texte-detail);
   }
   .hx-hearts svg {
     width: 16px;
@@ -1088,7 +1088,7 @@ button.hx-w:enabled:active {
   line-height: 1.1;
 }
 .prog-trend {
-  font-size: 15px;
+  font-size: var(--texte-compact);
   line-height: 1.35;
 }
 .prog-chart {
@@ -1124,7 +1124,7 @@ button.hx-w:enabled:active {
   background: var(--color-ribbon);
 }
 .prog-val {
-  font-size: 12px;
+  font-size: var(--texte-mention);
   line-height: 1.2;
 }
 .prog-list {
@@ -1152,7 +1152,7 @@ button.hx-w:enabled:active {
   align-items: baseline;
   justify-content: space-between;
   gap: 2px 10px;
-  font-size: 16px;
+  font-size: var(--texte-standard);
 }
 .prog-badge {
   font-size: 13px;
@@ -1162,7 +1162,7 @@ button.hx-w:enabled:active {
 }
 .prog-parade {
   margin: 2px 0 0;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   line-height: 1.35;
 }
 .prog-train {
@@ -1275,7 +1275,7 @@ button.hx-w:enabled:active {
   font-size: 26px;
 }
 .prog-letter-rate {
-  font-size: 12px;
+  font-size: var(--texte-mention);
 }
 
 /* Écrans courts : l'aide tient en entier, sans défilement (l'objectif du jeu reste dans « Comment jouer ») */
@@ -1288,14 +1288,14 @@ button.hx-w:enabled:active {
     font-size: 19px;
   }
   .pw-step-text {
-    font-size: 15px;
+    font-size: var(--texte-compact);
   }
   .pw-ex {
-    font-size: 14px;
+    font-size: var(--texte-detail);
     padding: 4px 8px;
   }
 }
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .pw-view.pw-doc {
     padding: 4px 8px;
   }
@@ -1337,7 +1337,7 @@ button.hx-w:enabled:active {
 }
 .prog-done {
   margin-top: 8px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   line-height: 1.35;
 }
 

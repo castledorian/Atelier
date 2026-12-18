@@ -105,7 +105,7 @@
   margin: 0;
   padding: 10px 12px 6px;
   border: 2px solid rgba(236, 226, 203, 0.25);
-  border-radius: 12px;
+  border-radius: var(--rayon-m);
   background: #14110e;
 }
 .cc-panel figcaption {
@@ -115,11 +115,11 @@
   gap: 8px;
 }
 .cc-title {
-  font-size: 15px;
+  font-size: var(--texte-compact);
   color: rgba(236, 226, 203, 0.8);
 }
 .cc-now {
-  font-size: 20px;
+  font-size: var(--texte-chapo);
 }
 .cc-now span {
   font-size: 13px;
@@ -150,19 +150,19 @@
 }
 .cc-tip {
   min-height: 1.4em;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   text-align: center;
 }
 .cc-week,
 .cc-empty {
   margin-top: 8px;
   text-align: center;
-  font-size: 15px;
+  font-size: var(--texte-compact);
   line-height: 1.4;
 }
 .cc-table {
   margin-top: 8px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .cc-table summary {
   cursor: pointer;
@@ -191,7 +191,7 @@
 }
 .cave-team-sub {
   text-align: center;
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 .cave-team-list {
   display: grid;
@@ -205,7 +205,7 @@
   display: grid;
   justify-items: center;
   padding: 6px 4px 8px;
-  border-radius: 12px;
+  border-radius: var(--rayon-m);
   background: var(--s-efe6d2-092, rgba(239, 230, 210, 0.92));
   color: var(--noir);
   text-align: center;
@@ -220,12 +220,12 @@
 }
 .cave-team-name {
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
 .cave-team-lv {
-  font-size: 12px;
+  font-size: var(--texte-mention);
   opacity: 0.75;
 }
 

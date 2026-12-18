@@ -122,6 +122,21 @@
   --rayon-papier: 3px;
   --rayon-controle: 8px;
   --rayon-rond: 999px;
+  /* échelle des coins (v1.111) : à utiliser pour tout nouveau composant */
+  --rayon-xs: 4px;
+  --rayon-s: 6px;
+  --rayon-m: 12px;
+  --rayon-l: 14px;
+  --rayon-xl: 20px;
+  --rayon-xxl: 24px;
+  /* échelle du texte (v1.111), calquée sur le système de design de l'État : mention 12, détail 14, standard 16, article 18, chapô 20 ; « compact » (15) sert aux téléphones */
+  --texte-mention: 12px;
+  --texte-detail: 14px;
+  --texte-compact: 15px;
+  --texte-standard: 16px;
+  --texte-article: 18px;
+  --texte-chapo: 20px;
+  /* points de rupture retenus (une media query ne lit pas de variable) : 380, 480, 559/560 (téléphone), 640, 819/820 (tablette), 1099/1100 (ordinateur), 1400 */
   --duree-courte: 120ms;
   --duree-moyenne: 240ms;
   --duree-goutte: 3200ms;

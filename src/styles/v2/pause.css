@@ -12,15 +12,15 @@
 
 /* Options des menus de jeu */
 .mj-options { display: flex; flex-wrap: wrap; gap: var(--esp-2); align-items: center; }
-.mj-tous { appearance: none; min-height: 44px; padding: 0 var(--esp-4); border: 2px solid var(--trait); border-radius: 999px; background: transparent; color: var(--encre); font: inherit; font-weight: 700; cursor: pointer; }
+.mj-tous { appearance: none; min-height: 44px; padding: 0 var(--esp-4); border: 2px solid var(--trait); border-radius: var(--rayon-rond); background: transparent; color: var(--encre); font: inherit; font-weight: 700; cursor: pointer; }
 .mj-tous:hover { background: var(--papier-voile); }
 .mj-tous:focus-visible { outline: 3px solid var(--dore); outline-offset: 2px; }
 
 /* Ancienne « case à x » = interrupteur */
-.opt { min-height: 44px; padding: 0 14px 0 8px; gap: 10px; border: 2px solid var(--trait); border-radius: 999px; background: var(--papier-clair); color: var(--encre); font-family: inherit; font-weight: 700; }
+.opt { min-height: 44px; padding: 0 14px 0 8px; gap: 10px; border: 2px solid var(--trait); border-radius: var(--rayon-rond); background: var(--papier-clair); color: var(--encre); font-family: inherit; font-weight: 700; }
 .opt:hover { background: var(--papier-voile); }
 .opt:focus-visible { outline: 3px solid var(--dore); outline-offset: 2px; }
-.opt-box { position: relative; width: 40px; height: 24px; flex: none; border: 2px solid var(--trait); border-radius: 999px; background: var(--papier-voile); font-size: 0; color: transparent; transition: background .18s ease, border-color .18s ease; }
+.opt-box { position: relative; width: 40px; height: 24px; flex: none; border: 2px solid var(--trait); border-radius: var(--rayon-rond); background: var(--papier-voile); font-size: 0; color: transparent; transition: background .18s ease, border-color .18s ease; }
 .opt-box::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--encre-douce); transition: transform .18s ease, background .18s ease; }
 .opt[aria-checked="true"] .opt-box { background: var(--dore); border-color: var(--dore-fonce, var(--dore)); }
 .opt[aria-checked="true"] .opt-box::after { transform: translateX(16px); background: var(--sur-dore); }

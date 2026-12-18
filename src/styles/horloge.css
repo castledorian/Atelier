@@ -30,7 +30,7 @@
 }
 .hl-count {
   min-width: 3.6em;
-  font-size: 15px;
+  font-size: var(--texte-compact);
   font-variant-numeric: tabular-nums;
   color: var(--encre-douce);
   white-space: nowrap;
@@ -51,7 +51,7 @@
 .hl-score {
   min-width: 4.5em;
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: var(--texte-chapo);
   text-align: right;
 }
 .hl-mult {
@@ -103,7 +103,7 @@
   justify-items: center;
   gap: 2px;
   margin: 0;
-  font-size: 15px;
+  font-size: var(--texte-compact);
   text-align: center;
 }
 .hl-fig .hl-clock {
@@ -151,7 +151,7 @@
 .hl-num {
   fill: var(--encre);
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: var(--texte-article);
 }
 .hl-min {
   fill: var(--encre-douce);
@@ -266,7 +266,7 @@
   line-height: 1.1;
 }
 .hl-choice-words {
-  font-size: 14px;
+  font-size: var(--texte-detail);
   line-height: 1.15;
   color: var(--encre-douce);
 }
@@ -274,7 +274,7 @@
   position: absolute;
   top: 4px;
   left: 6px;
-  font-size: 12px;
+  font-size: var(--texte-mention);
   color: var(--encre-pale);
 }
 @media (pointer: coarse) {
@@ -297,7 +297,7 @@
   gap: 2px;
 }
 .hl-pair-name {
-  font-size: 14px;
+  font-size: var(--texte-detail);
   font-weight: 700;
 }
 .hl-pair-btns {
@@ -307,7 +307,7 @@
 }
 .hl-pair-val {
   min-width: 4.4em;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   text-align: center;
   color: var(--encre-douce);
 }
@@ -345,7 +345,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .hl-jumps li {
   display: inline-flex;
@@ -400,17 +400,17 @@
 }
 .hl-review h3 {
   margin: 0 0 2px;
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 .hl-review ul {
   margin: 0;
   padding-left: 1.1em;
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 .hl-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .hl-table th,
 .hl-table td {
@@ -473,15 +473,15 @@
 /* téléphone : les textes de deux lignes gardent leur place, pour que rien ne bouge */
 @media (max-width: 640px) {
   .hl-ask {
-    font-size: 16px;
+    font-size: var(--texte-standard);
   }
   .hl-say {
     min-height: 2.6em;
-    font-size: 15px;
+    font-size: var(--texte-compact);
     line-height: 1.25;
   }
   .hl-choice-main {
-    font-size: 20px;
+    font-size: var(--texte-chapo);
   }
   .hl-choice-words {
     font-size: 12.5px;
@@ -529,6 +529,6 @@ html[data-motion='off'] .hl-hand {
 }
 .pw-hl-line {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--texte-compact);
   text-align: center;
 }

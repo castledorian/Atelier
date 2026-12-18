@@ -129,7 +129,7 @@
   min-width: 0;
   overflow: hidden;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: var(--texte-standard);
   letter-spacing: 0.04em;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -145,7 +145,7 @@
   background: var(--color-paper-hi);
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--texte-compact);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -184,7 +184,7 @@
   overflow: hidden;
 }
 .pw-goal {
-  font-size: 15px;
+  font-size: var(--texte-compact);
   line-height: 1.35;
   color: rgb(var(--noir-rgb) / 0.78);
 }
@@ -214,7 +214,7 @@
   line-height: 1.35;
 }
 .pw-ex-label {
-  font-size: 14px;
+  font-size: var(--texte-detail);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ribbon);
@@ -237,7 +237,7 @@
   height: 30px;
   background: var(--color-ink);
   color: var(--color-paper-hi);
-  font-size: 18px;
+  font-size: var(--texte-article);
 }
 .pw-step-text {
   margin-top: 6px;
@@ -262,7 +262,7 @@
   min-width: 3.2em;
   text-align: center;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: var(--texte-standard);
 }
 .pw-foot .btn:disabled {
   opacity: 0.4;
@@ -293,7 +293,7 @@
 .pw-dots button.on::after {
   background: var(--color-ink);
 }
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .pw-view {
     aspect-ratio: auto;
     height: clamp(140px, 30vh, 280px);
@@ -302,7 +302,7 @@
   .pw-foot .btn {
     min-height: 44px;
     padding: 0 12px;
-    font-size: 14px;
+    font-size: var(--texte-detail);
   }
   .pw-body {
     padding: 10px 14px 12px;

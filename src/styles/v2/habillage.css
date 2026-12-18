@@ -29,7 +29,7 @@
   background: var(--papier-clair);
   color: var(--encre);
   border-color: var(--trait-fort);
-  font-size: 16px;
+  font-size: var(--texte-standard);
 }
 .btn-ghost:hover { background: var(--papier-voile); }
 .btn-ghost:active { transform: translateY(1px); box-shadow: none; }
@@ -40,15 +40,15 @@
 .eyebrow { font: 700 14px/20px var(--font-texte); letter-spacing: 0; text-transform: none; color: var(--encre-pale); }
 .title, .title-sm { font-family: var(--font-texte); font-weight: 700; letter-spacing: 0; color: var(--encre); }
 .title { line-height: 1; }
-.rule { width: 72px; height: 5px; border: 0; border-radius: 999px; background: var(--dore); }
+.rule { width: 72px; height: 5px; border: 0; border-radius: var(--rayon-rond); background: var(--dore); }
 .subhead { font: 700 16px/22px var(--font-texte); letter-spacing: 0; text-transform: none; color: var(--encre); }
-.link { color: var(--encre-bleue); font-size: 15px; }
+.link { color: var(--encre-bleue); font-size: var(--texte-compact); }
 .link:hover { color: var(--encre); }
 
 /* ─── Surfaces ─── */
 .card {
   border: 1px solid rgba(20, 43, 80, 0.16);
-  border-radius: 20px;
+  border-radius: var(--rayon-xl);
   box-shadow: var(--ombre-feuille);
 }
 .diff { border: 2px solid var(--trait-fort); border-radius: var(--rayon-controle); font: 700 16px/20px var(--font-texte); }
@@ -57,7 +57,7 @@
 .diff-desc { color: var(--encre-douce); }
 .field { border: 2px solid var(--trait-fort); border-radius: var(--rayon-controle); background: var(--papier-clair); font: 400 17px/24px var(--font-texte); }
 .seg-b[aria-selected='true'], .seg-b[aria-pressed='true'] { background: var(--marine); color: var(--ivoire); }
-.notice { border-radius: 14px; }
+.notice { border-radius: var(--rayon-l); }
 
 /* ─── Pages « pro » (connexion, espace école, informations) : une feuille ivoire unie, plus de réglure ni de marge rouge ─── */
 .desk[data-theme='pro'] .sheet:not(.sheet-cave) {
@@ -89,7 +89,7 @@
 .pw {
   max-width: 920px;
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--rayon-xxl);
   background: var(--papier-clair);
   box-shadow: var(--ombre-levee);
   color: var(--encre);
@@ -113,17 +113,17 @@
 .pw-ico { width: 22px; height: 22px; flex: none; }
 .pw-view { border-bottom: 1px solid var(--trait); background: var(--papier); }
 .pw-body { padding: var(--esp-3) var(--esp-5) var(--esp-4); }
-.pw-goal { color: var(--encre-douce); font-size: 15px; }
+.pw-goal { color: var(--encre-douce); font-size: var(--texte-compact); }
 .pw-step-title { font: 700 clamp(19px, min(2.6vw, 3.4vh), 26px) / 1.15 var(--font-titre); letter-spacing: 0; }
 .pw-step-n { width: 32px; height: 32px; border-radius: var(--rayon-rond); background: var(--marine); color: var(--ivoire); font: 700 17px/1 var(--font-texte); }
 .pw-ex { border-left: 0; border-radius: var(--rayon-controle); background: var(--papier-voile); padding: var(--esp-2) var(--esp-3); }
-.pw-ex-label { letter-spacing: 0; text-transform: none; color: var(--or-encre); font-size: 14px; }
+.pw-ex-label { letter-spacing: 0; text-transform: none; color: var(--or-encre); font-size: var(--texte-detail); }
 .pw-ex-label::after { content: ' :'; }
 .pw-count { font: 700 16px/20px var(--font-texte); }
 .pw-dots button::after { border-color: var(--encre); }
 .pw-dots button.on::after { background: var(--dore); border-color: var(--encre); }
 .pw-dots button:focus-visible { outline: 3px solid var(--encre-bleue); outline-offset: 0; border-radius: 50%; }
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .pw-back { padding: var(--esp-2); }
   .pw-bar { padding-left: var(--esp-4); }
   .pw-body { padding: var(--esp-3) var(--esp-4) var(--esp-3); }
@@ -148,7 +148,7 @@
 
 /* ─── Pages enseignant : sélecteurs qui passent à la ligne, cartes de séance ─── */
 .seg { flex-wrap: wrap; max-width: 100%; }
-.sess-card { border: 1px solid var(--trait-fort); border-radius: 14px; background: var(--papier-clair); box-shadow: var(--ombre-cahier); }
+.sess-card { border: 1px solid var(--trait-fort); border-radius: var(--rayon-l); background: var(--papier-clair); box-shadow: var(--ombre-cahier); }
 .u-chip { border-radius: var(--rayon-controle); }
 
 /* ─── Administration sur petit écran : onglets sur deux lignes, dates du graphique une sur deux ─── */
@@ -179,7 +179,7 @@
 .descent {
   height: clamp(300px, 52vh, 470px);
   border: 1px solid rgba(247, 243, 236, 0.16);
-  border-radius: 24px;
+  border-radius: var(--rayon-xxl);
   background: #08162c;
   box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7), inset 0 0 70px rgba(5, 12, 28, 0.7);
 }
@@ -191,7 +191,7 @@
   border: 0;
   background: var(--s-f7f3ec-092, rgba(247, 243, 236, 0.92));
   color: var(--encre);
-  font-size: 16px;
+  font-size: var(--texte-standard);
   box-shadow: var(--ombre-cahier);
 }
 .cs-arrow:hover:not(:disabled) { background: var(--dore); }
@@ -210,7 +210,7 @@
   margin-top: 16px;
   padding: 16px 22px;
   border: 1px solid rgba(247, 243, 236, 0.16);
-  border-radius: 20px;
+  border-radius: var(--rayon-xl);
   background: var(--s-f7f3ec-007, rgba(247, 243, 236, 0.07));
   text-align: left;
 }
@@ -234,12 +234,12 @@
 .sheet-cave .cave-more {
   padding: 4px 22px;
   border: 1px solid rgba(247, 243, 236, 0.16);
-  border-radius: 20px;
+  border-radius: var(--rayon-xl);
   background: var(--s-f7f3ec-005, rgba(247, 243, 236, 0.05));
 }
 .sheet-cave .fold > summary {
   min-height: 52px;
-  font-size: 16px;
+  font-size: var(--texte-standard);
   font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
@@ -249,27 +249,27 @@
 
 /* Grotte : zone enseignant lisible sur fond nuit */
 .sheet-cave .subhead, .sheet-cave legend { color: var(--ivoire); }
-.cave-gauges dt { font-family: inherit; font-size: 16px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.cave-gauges dt { font-family: inherit; font-size: var(--texte-standard); font-weight: 700; letter-spacing: 0; text-transform: none; }
 .cave-step { color: var(--ivoire); }
 .cave-num { color: rgba(247, 243, 236, 0.75); }
 .cave-track {
   height: 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--rayon-rond);
   background: var(--s-f7f3ec-016, rgba(247, 243, 236, 0.16));
   overflow: hidden;
 }
-.cave-track i { border-radius: 999px; }
+.cave-track i { border-radius: var(--rayon-rond); }
 .cave-track i[data-kind='ink'] { background: var(--ivoire); }
 .cave-track i[data-kind='power'] { background: var(--dore); }
-.sheet-cave .check input { accent-color: var(--dore); border-radius: 6px; }
+.sheet-cave .check input { accent-color: var(--dore); border-radius: var(--rayon-s); }
 .sheet-cave .check span { color: var(--ivoire); }
 
 /* Grotte : victoire (carte ivoire, tampon doré) et scène du combat */
 .cave-win {
   padding: 24px 26px;
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--rayon-xxl);
   background: var(--ivoire);
   color: var(--encre);
   box-shadow: var(--ombre-levee);
@@ -278,9 +278,9 @@
 }
 .cave-win .subhead, .cave-win .title-sm { color: var(--encre); }
 .cave-win-stamp { border-color: var(--dore-fonce); color: var(--or-encre); background: var(--dore); }
-.cave-names-win li { border: 0; border-radius: 999px; background: var(--papier-voile); color: var(--encre); }
+.cave-names-win li { border: 0; border-radius: var(--rayon-rond); background: var(--papier-voile); color: var(--encre); }
 .bf-stage {
   border: 1px solid rgba(247, 243, 236, 0.16);
-  border-radius: 24px;
+  border-radius: var(--rayon-xxl);
   background: radial-gradient(120% 90% at 50% 0%, #25437a 0%, #0e2142 60%, #08162c 100%);
 }

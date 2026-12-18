@@ -19,7 +19,7 @@
   height: 14px;
   overflow: hidden;
   border: 2px solid var(--color-ink);
-  border-radius: 8px;
+  border-radius: var(--rayon-controle);
   background: var(--papier-clair);
 }
 .plg-prog span {
@@ -30,7 +30,7 @@
 }
 .plg-lives {
   color: var(--color-ribbon);
-  font-size: 20px;
+  font-size: var(--texte-chapo);
   letter-spacing: 1px;
   white-space: nowrap;
 }
@@ -40,7 +40,7 @@
 .plg-score {
   min-width: 4.5em;
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: var(--texte-chapo);
   text-align: right;
 }
 .plg-mult {
@@ -49,7 +49,7 @@
 .plg-ask {
   margin: 0;
   min-height: 2.6em;
-  font-size: 16px;
+  font-size: var(--texte-standard);
   line-height: 1.25;
   text-align: center;
 }
@@ -306,7 +306,7 @@ button.plg-cell {
   background: var(--color-ribbon);
   color: #fff;
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -338,7 +338,7 @@ button.plg-cell {
   width: var(--s);
   height: var(--s);
   border: 2px dashed rgb(var(--noir-rgb) / 0.25);
-  border-radius: 8px;
+  border-radius: var(--rayon-controle);
 }
 .plg-paper {
   position: absolute;
@@ -460,7 +460,7 @@ button.plg-cell {
   min-height: 1.4em;
   margin: 0;
   max-width: 40em;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   line-height: 1.25;
   text-align: center;
 }
@@ -478,14 +478,14 @@ button.plg-cell {
 .plg-actions .btn {
   min-height: 44px;
   padding: 2px 14px 0;
-  font-size: 16px;
+  font-size: var(--texte-standard);
 }
 .plg-count {
   padding: 4px 10px;
   border: 2px solid var(--color-ink);
   background: var(--color-paper-hi);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: var(--texte-standard);
 }
 .plg-count strong {
   color: var(--color-ribbon);
@@ -513,7 +513,7 @@ button.plg-cell {
   }
   .plg-say {
     min-height: 2.6em;
-    font-size: 15px;
+    font-size: var(--texte-compact);
     line-height: 1.25;
   }
   .plg-actions {
@@ -522,23 +522,23 @@ button.plg-cell {
   }
   .plg-actions .btn {
     padding: 2px 10px 0;
-    font-size: 14px;
+    font-size: var(--texte-detail);
   }
   .plg-count {
     padding: 2px 8px;
-    font-size: 14px;
+    font-size: var(--texte-detail);
   }
 }
 @media (max-height: 640px) {
   .plg-ask {
     min-height: 0;
-    font-size: 15px;
+    font-size: var(--texte-compact);
   }
   .plg-top {
     min-height: 44px;
   }
   .plg-caption {
-    font-size: 14px;
+    font-size: var(--texte-detail);
   }
 }
 @media (max-height: 520px) {
@@ -546,7 +546,7 @@ button.plg-cell {
     display: none;
   }
   .plg-say {
-    font-size: 15px;
+    font-size: var(--texte-compact);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -578,7 +578,7 @@ button.plg-cell {
 .plg-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .plg-table th,
 .plg-table td {

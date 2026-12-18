@@ -39,7 +39,7 @@
 /* Fenêtres, menus et info-bulles : au-dessus de la page, donc une ombre plus profonde ; derrière, un voile dégradé */
 .sn { box-shadow: var(--ombre-4); }
 .sn-fond, .pw-back { background: var(--voile-fenetre); }
-.desk[data-theme='pro'] .tip-box, .tip-box { box-shadow: var(--ombre-3); border-radius: 12px; }
+.desk[data-theme='pro'] .tip-box, .tip-box { box-shadow: var(--ombre-3); border-radius: var(--rayon-m); }
 .grade-pop { background: var(--voile-fenetre); }
 .desk[data-theme='pro'] .grade-pop .grade-in, .grade-pop .grade-in { box-shadow: var(--ombre-4); }
 .rg-pastille, .rg-fermer { text-shadow: none; }

@@ -23,7 +23,7 @@
 .part-tab {
   min-height: 40px;
   padding: 4px 12px;
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 .part-bar {
   margin-top: 8px;
@@ -99,7 +99,7 @@
 .sec-note {
   flex: none;
   margin-top: 6px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   line-height: 1.35;
   color: rgb(var(--noir-rgb) / 0.72);
 }
@@ -121,7 +121,7 @@
   white-space: nowrap;
 }
 .adm-table .adm-gap {
-  font-size: 14px;
+  font-size: var(--texte-detail);
   line-height: 1.25;
 }
 .adm-table td:first-child {
@@ -167,7 +167,7 @@
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 /* largeurs fixes : les colonnes ne bougent pas d'un élève à l'autre */
 .tbl.stu-tbl th:nth-child(1) {
@@ -206,7 +206,7 @@
   background: rgb(var(--noir-rgb) / 0.05);
 }
 .stu-name .u-name {
-  font-size: 16px;
+  font-size: var(--texte-standard);
 }
 /* « À revoir » : la ligne se repère de loin par un filet rouge à gauche, en plus de la pastille et du mot */
 .tbl.stu-tbl tr.stu-review td:first-child {
@@ -235,7 +235,7 @@
 .stu-code {
   display: block;
   margin-bottom: 2px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .stu-links {
   display: flex;
@@ -248,7 +248,7 @@
   min-height: 30px;
   margin: 0;
   padding: 0;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 /* au doigt, les cibles gardent leur taille confortable */
 @media (pointer: coarse) {
@@ -270,7 +270,7 @@
     gap: 8px;
     padding: 8px 12px;
     border-bottom: 2px solid var(--color-ink);
-    font-size: 14px;
+    font-size: var(--texte-detail);
   }
   .stu-sort .field {
     width: auto;

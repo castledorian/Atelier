@@ -26,7 +26,7 @@
 .at-btn--discret { background: transparent; color: var(--encre); padding: 0 var(--esp-3); }
 .at-btn--discret:hover { background: var(--papier-voile); }
 .at-btn[disabled] { opacity: 1; background: var(--papier-voile); color: var(--encre-pale); border-color: var(--trait); box-shadow: none; cursor: not-allowed; }
-.at-btn--large { min-height: 56px; padding: 0 var(--esp-7); font-size: 20px; }
+.at-btn--large { min-height: 56px; padding: 0 var(--esp-7); font-size: var(--texte-chapo); }
 /* Dans un jeu, le bouton principal prend la couleur du jeu */
 [data-jeu] .at-btn--principal { --fond: var(--jeu); --fond-survol: var(--jeu-encre); --sur-fond: var(--sur-accent); }
 [data-jeu="robot"] { --jeu: var(--jeu-robot); --jeu-encre: var(--jeu-robot-encre); --jeu-voile: var(--jeu-robot-voile); }
@@ -62,10 +62,10 @@
 .at-goutte { display: grid; grid-template-columns: auto 1fr; gap: var(--esp-4); align-items: center; }
 .at-goutte__art svg { display: block; }
 .at-goutte__nom { font: 400 20px/24px var(--font-titre); margin: 0; }
-.at-goutte__stade { color: var(--encre-douce); font-size: 15px; line-height: 20px; margin: 2px 0 var(--esp-2); }
+.at-goutte__stade { color: var(--encre-douce); font-size: var(--texte-compact); line-height: 20px; margin: 2px 0 var(--esp-2); }
 .at-jauge { height: 10px; border-radius: var(--rayon-rond); background: var(--papier-voile); box-shadow: inset 0 0 0 1px var(--trait); overflow: hidden; }
 .at-jauge > i { display: block; height: 100%; width: var(--rempli, 40%); background: var(--or); border-radius: inherit; }
-.at-goutte__suite { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--encre-douce); }
+.at-goutte__suite { margin: 6px 0 0; font-size: var(--texte-detail); line-height: 20px; color: var(--encre-douce); }
 @keyframes at-respire { 0%,100% { transform: translateY(0) scale(1,1); } 50% { transform: translateY(-2px) scale(1.02,.98); } }
 .at-respire .gt-bob { animation: at-respire var(--duree-goutte) ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .at-respire .gt-bob { animation: none; } .at-btn { transition: none; } }
@@ -76,7 +76,7 @@
 .at-reprise__mini { flex: none; width: 36px; height: 48px; border-radius: 2px 4px 4px 2px; background: var(--jeu); box-shadow: inset 5px 0 0 rgba(0,0,0,.28); }
 .at-reprise__txt { flex: 1; }
 .at-reprise__txt b { display: block; font: 400 20px/24px var(--font-titre); }
-.at-reprise__txt small { display: block; color: var(--encre-douce); font-size: 15px; line-height: 20px; }
+.at-reprise__txt small { display: block; color: var(--encre-douce); font-size: var(--texte-compact); line-height: 20px; }
 .at-reprise__fleche { width: 24px; height: 24px; color: var(--jeu-encre); }
 
 /* Tableau (enseignant) */
@@ -86,7 +86,7 @@
 .sn-fond { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: var(--esp-4); background: rgba(20, 43, 80, .55); }
 .ac-muet:focus-visible { outline: 3px solid var(--dore); outline-offset: 2px; }
 .ac-muet { appearance: none; display: inline-flex; align-items: center; gap: var(--esp-2); min-height: 44px; padding: 0 var(--esp-4); font: inherit; font-weight: 700; cursor: pointer;
-  color: var(--encre); background: transparent; border: 2px solid var(--encre); border-radius: 999px; }
+  color: var(--encre); background: transparent; border: 2px solid var(--encre); border-radius: var(--rayon-rond); }
 .ac-muet:hover { background: rgba(20, 43, 80, .08); }
 .ac-muet[aria-pressed="true"] { background: var(--marine); color: var(--ivoire); }
 .ac-muet__ico { width: 22px; height: 22px; display: grid; place-items: center; }

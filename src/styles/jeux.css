@@ -19,7 +19,7 @@
   color: var(--color-ink);
   box-shadow: 0 3px 0 var(--color-ink);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: var(--texte-standard);
   letter-spacing: 0.04em;
   cursor: pointer;
   touch-action: manipulation;
@@ -34,14 +34,14 @@
 .back-arrow {
   font-family: system-ui, sans-serif;
   font-weight: 700;
-  font-size: 18px;
+  font-size: var(--texte-article);
   line-height: 1;
 }
 
 .tagline {
   margin-top: calc(var(--sp) * 0.7);
   max-width: 46ch;
-  font-size: 15px;
+  font-size: var(--texte-compact);
   line-height: 1.35;
   text-wrap: pretty;
 }
@@ -57,7 +57,7 @@
   border: 2px solid var(--color-ink);
   background: transparent;
   color: var(--color-ink);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   line-height: 1.1;
   text-align: center;
   cursor: pointer;
@@ -80,7 +80,7 @@
 .howto-list {
   display: grid;
   gap: calc(var(--sp) * 0.8);
-  font-size: 16px;
+  font-size: var(--texte-standard);
   line-height: 1.35;
 }
 .seg-wide {
@@ -90,7 +90,7 @@
 .seg-wide .seg-b {
   flex: 1;
   min-height: 44px;
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 
 /* Fin de partie : une colonne sur téléphone, deux sur grand écran */
@@ -124,7 +124,7 @@
     min-height: 44px;
   }
   .howto-list {
-    font-size: 15px;
+    font-size: var(--texte-compact);
   }
 }
 @media (max-height: 460px) {
@@ -169,7 +169,7 @@
 .page .tagline {
   margin-top: 6px;
 }
-@media (max-width: 600px), (max-height: 700px) {
+@media (max-width: 640px), (max-height: 700px) {
   .who {
     margin-top: 10px;
     padding: 9px 12px;
@@ -188,7 +188,7 @@
 .sec-head .btn {
   min-height: 44px;
   padding: 2px 10px 0;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 @media (max-height: 620px) {
   .dash-head .eyebrow {
@@ -260,7 +260,7 @@ html[data-text='xlarge'] .card .title {
     display: none;
   }
   .card-cover .btn {
-    font-size: 14px;
+    font-size: var(--texte-detail);
     padding-left: 12px;
     padding-right: 12px;
   }
@@ -312,7 +312,7 @@ html[data-text='xlarge'] .card .title {
 }
 .vb-main small {
   margin-left: 10px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   opacity: 0.7;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -335,7 +335,7 @@ html[data-text='xlarge'] .card .title {
   .vb-side,
   .vb-main {
     min-height: 42px;
-    font-size: 20px;
+    font-size: var(--texte-chapo);
   }
 }
 
@@ -380,7 +380,7 @@ html[data-text='xlarge'] .card .title {
 .sess-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .sess-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; border: 2px solid var(--color-ink); background: rgba(255, 255, 255, 0.35); }
 .sess-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 260px; }
-.sess-title { font-size: 18px; line-height: 1.2; }
+.sess-title { font-size: var(--texte-article); line-height: 1.2; }
 
 /* Lecture confortable : lettres plus espacées, interligne large, titres sans texture */
 html[data-comfort='on'] body {
@@ -409,7 +409,7 @@ html[data-comfort='on'] .title-sm {
   color: var(--color-ink);
   border: 2px solid var(--color-ink);
   box-shadow: 4px 4px 0 var(--color-ink);
-  font-size: 16px;
+  font-size: var(--texte-standard);
 }
 
 /* Objectif collectif de la classe */
@@ -437,9 +437,9 @@ html[data-comfort='on'] .title-sm {
   align-items: center;
   padding: 6px 10px;
   border: 2px solid var(--color-ink);
-  border-radius: 6px;
+  border-radius: var(--rayon-s);
   background: var(--color-paper-hi);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   line-height: 1.3;
   pointer-events: none;
 }
@@ -449,7 +449,7 @@ html[data-comfort='on'] .title-sm {
   align-items: flex-start;
   padding: 8px 10px;
   border: 1px solid var(--color-ink);
-  border-radius: 6px;
+  border-radius: var(--rayon-s);
 }
 
 /* Chasse aux fautes */
@@ -464,7 +464,7 @@ html[data-comfort='on'] .title-sm {
 .sp-recap li {
   padding: 6px 10px;
   border-left: 4px solid var(--color-ink);
-  font-size: 15px;
+  font-size: var(--texte-compact);
   line-height: 1.4;
 }
 .sp-recap span {

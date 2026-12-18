@@ -30,7 +30,7 @@
 }
 .rb-count {
   min-width: 3.6em;
-  font-size: 15px;
+  font-size: var(--texte-compact);
   font-variant-numeric: tabular-nums;
   color: var(--encre-douce);
   white-space: nowrap;
@@ -38,7 +38,7 @@
 .rb-score {
   min-width: 4.5em;
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: var(--texte-chapo);
   text-align: right;
 }
 .rb-mult {
@@ -58,7 +58,7 @@
 }
 .rb-tries {
   margin-left: 6px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   color: var(--encre-douce);
   white-space: nowrap;
 }
@@ -199,7 +199,7 @@
 .rb-empty {
   margin: 0;
   padding: 10px 2px;
-  font-size: 15px;
+  font-size: var(--texte-compact);
   color: var(--encre-douce);
 }
 .rb-prog,
@@ -264,7 +264,7 @@
   align-items: center;
   gap: 6px;
   color: var(--jeu-encre);
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 .rb-loop-name {
   font-weight: 700;
@@ -279,7 +279,7 @@
 }
 .rb-loop-empty {
   padding: 6px 4px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   color: var(--encre-douce);
 }
 .rb-mini {
@@ -292,7 +292,7 @@
   border-radius: var(--rayon-controle);
   background: var(--papier-clair);
   color: var(--encre);
-  font-size: 18px;
+  font-size: var(--texte-article);
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
@@ -302,7 +302,7 @@
   cursor: default;
 }
 .rb-mini-txt {
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .rb-mini:last-child {
   margin-left: auto;
@@ -310,7 +310,7 @@
 .rb-meta {
   margin: 0;
   min-height: 1.4em;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   color: var(--encre-douce);
 }
 .rb-meta-full {
@@ -347,7 +347,7 @@
   border-radius: var(--rayon-controle);
   background: var(--jeu);
   color: #fff;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   font-weight: 700;
   box-shadow: 0 3px 0 var(--encre);
   cursor: pointer;
@@ -397,7 +397,7 @@
   border-radius: var(--rayon-controle);
   background: transparent;
   color: var(--encre);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   cursor: pointer;
 }
 .rb-tool:disabled {
@@ -413,7 +413,7 @@
 .rb-say {
   min-height: 2.6em;
   margin: 0;
-  font-size: 16px;
+  font-size: var(--texte-standard);
   line-height: 1.25;
   text-align: center;
 }
@@ -442,17 +442,17 @@
 }
 .rb-review h3 {
   margin: 0 0 2px;
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 .rb-review ul {
   margin: 0;
   padding-left: 1.1em;
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 .rb-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .rb-table th,
 .rb-table td {
@@ -512,7 +512,7 @@
 
 @media (max-width: 640px) {
   .rb-ask {
-    font-size: 16px;
+    font-size: var(--texte-standard);
   }
   .rb-card {
     width: 42px;
@@ -522,7 +522,7 @@
     max-height: 112px;
   }
   .rb-say {
-    font-size: 15px;
+    font-size: var(--texte-compact);
   }
 }
 
@@ -562,7 +562,7 @@ html[data-motion='off'] .rb-hand-t {
 }
 .pw-rb-line {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--texte-compact);
   text-align: center;
 }
 
@@ -595,7 +595,7 @@ html[data-motion='off'] .rb-hand-t {
   text-align: center;
   font-size: 2.6rem;
   font-weight: 700;
-  border-radius: 14px;
+  border-radius: var(--rayon-l);
   background: #fff;
   border: 2px solid var(--encre);
   color: var(--encre);

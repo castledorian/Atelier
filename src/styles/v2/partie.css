@@ -145,7 +145,7 @@
   border-left: 1px solid var(--trait);
 }
 .gp-chiffres dt {
-  font-size: 14px;
+  font-size: var(--texte-detail);
   line-height: 18px;
   color: var(--encre-douce);
 }
@@ -194,7 +194,7 @@
     font-size: 44px;
   }
   .gp-chiffres dd {
-    font-size: 18px;
+    font-size: var(--texte-article);
   }
 }
 

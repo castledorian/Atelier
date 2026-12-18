@@ -45,7 +45,7 @@
   padding: 12px 14px;
   border: 2px solid var(--color-ink);
   background: var(--color-paper-hi);
-  font-size: 15px;
+  font-size: var(--texte-compact);
   line-height: 1.35;
 }
 .who-actions {
@@ -72,7 +72,7 @@
 .seg-big .seg-b {
   min-height: 44px;
   padding: 4px 16px;
-  font-size: 16px;
+  font-size: var(--texte-standard);
 }
 .form .field {
   width: 100%;
@@ -98,7 +98,7 @@
   margin-top: 12px;
   padding: 9px 12px;
   border: 2px solid var(--color-ink);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   line-height: 1.35;
   background: var(--color-paper-hi);
 }
@@ -163,7 +163,7 @@
   background: var(--color-paper-hi);
 }
 .tbl {
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .tbl th {
   position: sticky;
@@ -182,7 +182,7 @@
 }
 @container (max-width: 430px) {
   .tbl {
-    font-size: 14px;
+    font-size: var(--texte-detail);
   }
 }
 .part-bar {
@@ -198,7 +198,7 @@
   border-bottom-width: 4px;
   background: transparent;
   color: var(--color-ink);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -255,7 +255,7 @@
     color: #000;
   }
   .print-only h2 {
-    font-size: 20px;
+    font-size: var(--texte-chapo);
     margin-bottom: 4px;
   }
   .print-cards {
@@ -271,7 +271,7 @@
     padding: 10px;
     border: 1px dashed #000;
     break-inside: avoid;
-    font-size: 14px;
+    font-size: var(--texte-detail);
   }
   .print-card .mono {
     font-size: 22px;
@@ -285,13 +285,13 @@
   min-height: 44px;
 }
 .grade-now {
-  font-size: 16px;
+  font-size: var(--texte-standard);
   letter-spacing: 0.06em;
 }
 .grade-note {
   padding: 1px 8px;
   border: 2px solid var(--color-ink);
-  font-size: 14px;
+  font-size: var(--texte-detail);
   letter-spacing: 0.08em;
   text-transform: none;
 }
@@ -317,7 +317,7 @@
   top: -2px;
   right: 3px;
   color: var(--color-ribbon);
-  font-size: 16px;
+  font-size: var(--texte-standard);
   line-height: 1;
 }
 .grade-b[aria-checked='true'] .grade-dot {

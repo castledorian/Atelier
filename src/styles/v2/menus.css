@@ -13,7 +13,7 @@
   flex-direction: column;
   gap: var(--esp-4);
   padding: var(--esp-4) var(--esp-5) var(--esp-5);
-  border-radius: 24px;
+  border-radius: var(--rayon-xxl);
   background-image: none;
   font-family: var(--font-texte);
   font-size: 17px;
@@ -37,7 +37,7 @@
 }
 .gm-joueur {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--texte-compact);
   line-height: 20px;
   color: var(--encre-douce);
 }
@@ -90,7 +90,7 @@
 }
 .gm-phrase {
   margin: var(--esp-1) 0 0;
-  font-size: 18px;
+  font-size: var(--texte-article);
   line-height: 26px;
   color: var(--encre-douce);
 }
@@ -137,7 +137,7 @@
 }
 .gm-aide {
   margin: var(--esp-1) 0 0;
-  font-size: 16px;
+  font-size: var(--texte-standard);
   line-height: 22px;
 }
 
@@ -186,7 +186,7 @@
   color: var(--jeu-encre);
 }
 .gm-carte__texte {
-  font-size: 15px;
+  font-size: var(--texte-compact);
   line-height: 20px;
   color: var(--encre-douce);
 }
@@ -214,7 +214,7 @@
 }
 .gm-note {
   margin: calc(-1 * var(--esp-2)) 0 0;
-  font-size: 15px;
+  font-size: var(--texte-compact);
   line-height: 20px;
   color: var(--encre-douce);
 }
@@ -228,7 +228,7 @@
 }
 .gm-liens .at-btn {
   min-height: 44px;
-  font-size: 16px;
+  font-size: var(--texte-standard);
 }
 .gm-liens svg {
   color: var(--jeu-encre);
@@ -294,7 +294,7 @@
   }
   .gm-liens .at-btn {
     padding: 0 var(--esp-2);
-    font-size: 15px;
+    font-size: var(--texte-compact);
   }
   .gm-liens svg {
     width: 18px;
@@ -330,7 +330,7 @@
   line-height: 1.1;
 }
 .gm-table__ok {
-  font-size: 14px;
+  font-size: var(--texte-detail);
   font-weight: 700;
   color: var(--encre);
 }
@@ -350,7 +350,7 @@
   height: 10px;
   margin-top: 4px;
   border: 2px solid var(--encre);
-  border-radius: 999px;
+  border-radius: var(--rayon-rond);
   overflow: hidden;
   background: var(--papier);
 }

@@ -21,7 +21,7 @@
 .rotate-text {
   margin: 0;
   max-width: 460px;
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 .rotate-phone {
   animation: rotate-hint 2.4s ease-in-out infinite;

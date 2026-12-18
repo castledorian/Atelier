@@ -1,7 +1,7 @@
 /* ───── Espace administrateur ───── */
 .adm-note {
   margin: 4px 0 8px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   color: rgb(var(--noir-rgb) / 0.78);
 }
 .adm-kpis {
@@ -25,7 +25,7 @@
   line-height: 1.1;
 }
 .adm-kpis span {
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .adm-bars {
   display: flex;
@@ -55,11 +55,11 @@
   left: 0;
   right: 0;
   text-align: center;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .adm-games {
   margin: 26px 0 0;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .adm-search {
   width: 100%;
@@ -67,7 +67,7 @@
   margin: 6px 0;
   padding: 8px 10px;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--texte-standard);
   border: 2px solid var(--color-ink);
   background: var(--s-ffffff, #fff);
 }
@@ -78,7 +78,7 @@
 .adm-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .adm-table th,
 .adm-table td {
@@ -106,7 +106,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
   font-weight: 700;
 }
 .adm-filters .field {
@@ -115,7 +115,7 @@
 }
 .adm-copied {
   margin-left: 8px;
-  font-size: 14px;
+  font-size: var(--texte-detail);
 }
 .adm-verdict {
   display: inline-block;
@@ -126,7 +126,7 @@
 }
 /* le sens se lit dans le texte ; la forme du cadre le souligne sans reposer sur la couleur */
 .adm-gap {
-  font-size: 14px;
+  font-size: var(--texte-detail);
   color: rgb(var(--noir-rgb) / 0.78);
 }
 .adm-block {
@@ -190,7 +190,7 @@
   grid-column: 2;
 }
 .adm-advice strong {
-  font-size: 15px;
+  font-size: var(--texte-compact);
 }
 @media (max-width: 640px) {
   .adm-advice li {
