@@ -140,14 +140,32 @@ export default function InkField() {
       <g data-depth="6">
         <g transform="rotate(-5 260 190)">
           <rect x="96" y="40" width="330" height="300" rx="5" fill="rgba(20,43,80,.14)" transform="translate(8 12)" />
+          <rect x="96" y="40" width="330" height="300" rx="5" fill="var(--dore)" transform="rotate(8 260 190)" />
           <rect x="96" y="40" width="330" height="300" rx="5" fill="var(--papier-clair)" stroke="rgba(20,43,80,.18)" />
           <rect x="96" y="40" width="330" height="300" rx="5" fill="url(#ac-regle)" />
           <path d="M138 40v300" stroke="#c43428" strokeOpacity=".5" strokeWidth="1.6" />
+          {[78, 126, 174, 222, 270, 318].map(y => (
+            <g key={y} transform={`translate(112 ${y})`}>
+              <circle r="6" fill="var(--marine)" />
+              <path d="M0 0C0 -15 -30 -13 -25 4" stroke="var(--encre-douce)" strokeWidth="5" fill="none" strokeLinecap="round" />
+            </g>
+          ))}
+          <path d="M215 24l103 4 -4 35 -106 -5Z" fill="var(--dore)" opacity=".72" />
+          <path d="M163 298q52 -20 98 -9t49 -5" fill="none" stroke="var(--encre-bleue)" strokeWidth="3" strokeLinecap="round" />
         </g>
       </g>
       <g data-depth="12">
         <path d={SPLAT} fill="var(--tache, var(--marine))" />
-        <circle cx="236" cy="150" r="6" fill="#fff" opacity=".12" />
+        <g transform="rotate(-6 260 178)">
+          {[238, 277].map(x => (
+            <g key={x}>
+              <ellipse cx={x} cy="163" rx="12" ry="17" fill="white" />
+              <circle cx={x-3} cy="166" r="7" fill="#142b50" />
+              <circle cx={x} cy="163" r="2" fill="white" />
+            </g>
+          ))}
+          <path d="M241 191q15 18 33 -2" stroke="white" strokeWidth="4" strokeLinecap="round" fill="none" />
+        </g>
       </g>
       <g data-depth="20">
         <g transform="rotate(32 410 300)">

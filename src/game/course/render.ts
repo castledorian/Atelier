@@ -1,6 +1,6 @@
 import { multFor } from '../scoring';
 import { fmtNum, PAGES, PER_PAGE, stageOf } from './questions';
-import { inkA, CARD_BAD, CARD_LO, CARD_OK, clamp, F_DISP, GREEN_UI, INK, INK_LIQ, INK_LIQ_HI, PAPER, PAPER_HI, rand, readTheme, RED, rr, TAU } from '../canvas';
+import { drawPaperLabel, drawMarginCue, inkA, CARD_BAD, CARD_LO, CARD_OK, clamp, F_DISP, GREEN_UI, INK, INK_LIQ, INK_LIQ_HI, PAPER, PAPER_HI, rand, readTheme, RED, rr, TAU } from '../canvas';
 import { backOut, F_NUM, fmt, GOLD, GOLD_D, lerp, MAX_BONUS, PART_COLORS, SURFACE_STEPS } from './parts';
 import type { Gate } from './parts';
 import { CourseBase } from './base';
@@ -89,16 +89,7 @@ export abstract class CourseRender extends CourseBase {
     this.drawBanner(c);
     this.drawHint(c);
     if (this.flash > 0.02) {
-      c.globalAlpha = this.flash * 0.2;
-      c.fillStyle = this.flashC;
-      c.fillRect(0, 0, W, H);
-      if (this.flashC === RED) {
-        c.strokeStyle = RED;
-        c.globalAlpha = this.flash * 0.7;
-        c.lineWidth = 8;
-        c.strokeRect(0, 0, W, H);
-      }
-      c.globalAlpha = 1;
+      drawMarginCue(c, W, H, this.flashC, this.flash, this.flashC === RED);
     }
   }
 
@@ -515,6 +506,7 @@ export abstract class CourseRender extends CourseBase {
       fs -= 2;
       c.font = `${fs}px ${F_DISP}`;
     }
+    drawPaperLabel(c, this.W, y + fs * 0.35, fs, this.won ? GOLD_D : INK);
     c.lineWidth = 9;
     c.strokeStyle = PAPER_HI;
     c.strokeText(this.banner, this.W / 2, y);

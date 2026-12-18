@@ -1,6 +1,6 @@
 import { multFor } from '../scoring';
 import { MAX_LIVES, MEMORY_DIFF, PAGES, perPage, stageOf, suiteStep, totalOf } from './rounds';
-import { clamp, F_DISP, INK, PAPER_HI, rand, readTheme, RED, TAU } from '../canvas';
+import { drawPaperLabel, drawMarginCue, clamp, F_DISP, INK, PAPER_HI, rand, readTheme, RED, TAU } from '../canvas';
 import { backOut, BLOT, fmt, FRONT, GOLD, GOLD_D, GREEN, heart, HINT, LEAD, PART_COLORS, smooth, VARIANTS } from './parts';
 import { MemoryBase } from './base';
 
@@ -67,10 +67,7 @@ export abstract class MemoryRender extends MemoryBase {
     this.drawTexts(c);
     this.drawBanner(c);
     if (this.flash > 0.02) {
-      c.globalAlpha = this.flash * (this.reduced ? 0.07 : 0.12);
-      c.fillStyle = this.flashC;
-      c.fillRect(0, 0, W, H);
-      c.globalAlpha = 1;
+      drawMarginCue(c, W, H, this.flashC, this.flash, this.flashC === RED);
     }
   }
 
@@ -485,6 +482,7 @@ export abstract class MemoryRender extends MemoryBase {
       fs -= 2;
       c.font = `${fs}px ${F_DISP}`;
     }
+    drawPaperLabel(c, this.W, y + fs * 0.35, fs, this.won ? GOLD_D : INK);
     c.lineWidth = 9;
     c.strokeStyle = PAPER_HI;
     c.strokeText(this.bannerText, this.W / 2, y);

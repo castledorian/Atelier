@@ -2,7 +2,7 @@ import { plain } from './data';
 import { multFor } from './geometry';
 import { LEX_TUNE } from './rounds';
 import { fmt } from '../format';
-import { inkA, clamp, F_DISP, F_WORD, INK, PAPER, PAPER_HI, readTheme, RED, rr, TAU } from '../canvas';
+import { drawMarginCue, inkA, clamp, F_DISP, F_WORD, INK, PAPER, PAPER_HI, readTheme, RED, rr, TAU } from '../canvas';
 import { backOut, BLUE, GREEN } from './parts';
 import type { Enemy, LexResult } from './parts';
 import { LexiqueBase } from './base';
@@ -33,6 +33,21 @@ export abstract class LexiqueRender extends LexiqueBase {
     c.drawImage(this.bg, ox, oy);
     c.setTransform(dpr, 0, 0, dpr, ox, oy);
 
+    // Repères de la carte céleste, sous les mots et les fils de sélection.
+    c.save();
+    c.translate(this.cx, this.cy);
+    c.strokeStyle = INK;
+    c.lineWidth = 1.5;
+    c.globalAlpha = 0.23;
+    const radius = Math.min(W, H) * 0.35;
+    for (let i = 0; i < 24; i++) {
+      c.beginPath();
+      c.moveTo(radius, 0);
+      c.lineTo(radius + (i % 3 === 0 ? 10 : 4), 0);
+      c.stroke();
+      c.rotate(TAU / 24);
+    }
+    c.restore();
     this.drawRings();
     this.drawLinks();
     const es = this.enemies;
@@ -56,11 +71,7 @@ export abstract class LexiqueRender extends LexiqueBase {
     }
     if (this.flash > 0) {
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      c.fillStyle = `rgba(201,52,31,${(this.flash * 0.24).toFixed(3)})`;
-      c.fillRect(0, 0, W, H);
-      c.strokeStyle = `rgba(201,52,31,${(this.flash * 0.8).toFixed(3)})`;
-      c.lineWidth = 10;
-      c.strokeRect(0, 0, W, H);
+      drawMarginCue(c, W, H, RED, this.flash, true);
     }
   }
 

@@ -15,6 +15,17 @@ import type { GameId } from '../game/goutte/rules';
  * Les rubriques (Comment jouer, Scores…) s'ouvrent dans `GameSub`, sur la même feuille.
  */
 
+const astuces: Record<GameId, string> = {
+  typing: 'Regarde la première lettre du mot le plus près de la marge.',
+  math: 'Fais le calcul dans ta tête, puis compare les réponses.',
+  spelling: 'Relis la phrase tout doucement. Vérifie les petits mots aussi.',
+  memory: 'Imagine des chemins entre les taches pour retenir leur place.',
+  lexique: 'Relis la consigne à chaque mot. Cherches-tu le même sens ou un autre lien ?',
+  facteur: 'Dis le nom du dessin. Écoute le premier son, puis lis le mot entier.',
+  pliage: 'Imagine le pli comme un miroir.',
+  carte: 'Repère les côtes et les frontières avant de poser ta goutte.',
+};
+
 export interface MenuChoice<T extends string> {
   id: T;
   label: string;
@@ -159,6 +170,10 @@ export function GameMenu<D extends string, V extends string>(p: Props<D, V>) {
 
         {p.extra && <div className="gm-bloc">{p.extra}</div>}
 
+        <details className="gm-astuce">
+          <summary>Un petit conseil</summary>
+          <p>{astuces[p.game]}</p>
+        </details>
         <div className="gm-action">
           <button type="button" className="at-btn at-btn--principal at-btn--large gm-jouer" autoFocus={p.focusPlay ?? true} disabled={p.playDisabled} onClick={p.onPlay}>
             <Play />

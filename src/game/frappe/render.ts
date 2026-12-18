@@ -1,4 +1,4 @@
-import { inkA, alpha, clamp, INK, PAPER, PAPER_HI, rr, TAU } from '../canvas';
+import { drawPaperLabel, drawMarginCue, inkA, alpha, clamp, INK, PAPER, PAPER_HI, rr, TAU } from '../canvas';
 import { backOut, byY, fmt } from './parts';
 import type { Enemy } from './parts';
 import { GameBase } from './base';
@@ -66,12 +66,7 @@ export abstract class GameRender extends GameBase {
 
     if (this.flash > 0) {
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // erreur bienveillante : un voile brique, jamais le rouge du ruban
-      c.fillStyle = alpha(this.th.attention, this.flash * 0.16);
-      c.fillRect(0, 0, W, H);
-      c.strokeStyle = alpha(this.th.attention, this.flash * 0.7);
-      c.lineWidth = 8;
-      c.strokeRect(0, 0, W, H);
+      drawMarginCue(c, W, H, this.th.attention, this.flash, true);
     }
   }
 
@@ -83,7 +78,8 @@ export abstract class GameRender extends GameBase {
     const shownChars = Math.min(b.text.length, Math.floor(b.t / 0.045));
     const size = Math.min(58, this.W * 0.13, this.travel * 0.22);
     const y = this.hudH + this.travel * 0.36;
-    c.globalAlpha = alpha * 0.9;
+    c.globalAlpha = alpha;
+    drawPaperLabel(c, this.W, y - size * 0.12, size, this.th.jeuEncre);
     c.textAlign = 'center';
     c.textBaseline = 'alphabetic';
     c.fillStyle = this.th.encre;
@@ -93,7 +89,7 @@ export abstract class GameRender extends GameBase {
     if (shownChars >= b.text.length) {
       c.fillStyle = this.th.jeuEncre;
       c.font = `700 ${Math.max(17, size * 0.36)}px ${this.fText}`;
-      c.fillText(b.sub, this.W / 2, y + Math.max(26, size * 0.56));
+      c.fillText(b.sub, this.W / 2, y + Math.max(22, size * 0.56), Math.min(this.W - 42, Math.max(234, size * 8)));
     }
     c.globalAlpha = 1;
   }

@@ -1,0 +1,184 @@
+/* Le cahier ouvert et ses intercalaires. Réglure purement décorative. */
+.ac-hero, .gm-etiquette, .gp-score-ligne {
+  background-color: var(--papier-clair);
+  background-image: repeating-linear-gradient(transparent 0 31px, var(--seyes) 31px 32px);
+}
+.ac-hero {
+  position: relative;
+  margin: 12px 0 32px;
+  padding: clamp(20px, 3vw, 44px) 4% clamp(20px, 3vw, 44px) 6%;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  border: 1px solid var(--trait);
+  border-radius: 6px 24px 24px 6px;
+  box-shadow: 0 4px var(--papier-voile), 0 5px var(--trait), 0 12px 22px rgb(var(--noir-rgb) / .08);
+}
+.ac-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 3%;
+  border-inline: 1px solid var(--marge);
+  width: 4px;
+}
+.ac-hero__txt { min-width: 0; }
+.ac-hero .ac-titre { font-size: clamp(34px, 4vw, 58px); line-height: 1.15; text-wrap: balance; }
+.ac-titre span {
+  white-space: nowrap;
+  background: linear-gradient(177deg, transparent 70%, var(--dore) 71% 85%, transparent 86%);
+}
+.ac-hero .ac-accroche { font-size: clamp(17px, 1.6vw, 22px); max-width: 32ch; color: var(--encre-douce); }
+.ac-choix-niveau { margin: 0; }
+.ac-choix-niveau > p:first-child { font: 700 18px/1.5 var(--font-texte); margin-bottom: 10px; }
+.ac-hero .ac-niveau[data-inline='yes'] .ac-niveau__b {
+  flex: 1 1 44px;
+  min-width: 44px;
+  max-width: 84px;
+  min-height: 50px;
+  padding: 0 2px;
+  font: 700 clamp(16px, 1.5vw, 21px)/1 var(--font-texte);
+  border-color: var(--encre);
+  box-shadow: 0 3px var(--encre);
+}
+.ac-hero .ac-niveau__b:is(:hover, :focus-visible, :active) {
+  background: var(--dore);
+  color: var(--sur-dore);
+}
+#ac-jeux { scroll-margin-block-start: 20px; }
+.ac-jeu .ac-jeu__bouton {
+  border-radius: 6px 18px 18px 6px;
+  border-inline-start: 6px solid var(--jeu-encre);
+  box-shadow: 0 3px var(--papier-voile), 0 4px var(--trait), 0 8px 14px rgb(var(--noir-rgb) / .09);
+}
+.ac-jeu__visuel, .gm-art {
+  background-image: radial-gradient(var(--seyes-fort) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+.ac-jeu__corps { border-top: 1px dashed var(--trait-fort); }
+.ac-jeu .ac-jeu__nom { color: var(--jeu-encre); }
+@media (max-width: 680px) {
+  .ac-hero { grid-template-columns: 1fr; padding: 20px 14px 24px 8%; gap: 10px; }
+  .ac-hero .ac-encre { max-height: 156px; justify-self: center; }
+}
+@media (max-width: 480px) {
+  .ac-hero .ac-titre { max-width: 68%; font-size: 30px; }
+  .ac-hero .ac-encre { position: absolute; width: 33%; top: 16px; right: 2%; }
+  .ac-hero .ac-accroche { margin-top: 18px; }
+  .ac-hero .ac-niveau__choix { gap: 4px; }
+}
+
+/* Lancement et bilan */
+.gm, .gp { border-radius: 8px 22px 22px 8px; }
+.gm .gm-couv { border-left: 7px solid var(--jeu-encre); border-radius: 4px 14px 14px 4px; }
+.gm-etiquette { border-left: 1px dashed var(--trait-fort); }
+.gm .gm-titre, .gp-corps .gp-score { color: var(--jeu-encre); }
+.gm-astuce {
+  background: var(--jeu-voile);
+  color: var(--jeu-encre);
+  border-radius: 8px;
+  padding-inline: 14px;
+}
+.gm-astuce summary { cursor: pointer; font-weight: bold; padding-block: 9px; }
+.gm-astuce p { padding-bottom: 12px; color: var(--encre); }
+.gm-carte[aria-checked=true] { box-shadow: inset 0 -4px var(--jeu-encre); }
+.gm-liens button, .gm-seg button, .ad-rail__b, .ad-refresh { min-height: 44px; }
+.gp-score-ligne {
+  padding: 12px;
+  border-block: 1px dashed var(--jeu-encre);
+  font-variant-numeric: tabular-nums;
+}
+.gp-record { transform: rotate(-3deg); }
+.fct-box[data-state="ok"] .fct-word { text-decoration: underline double; }
+.fct-box[data-state="no"] .fct-word { text-decoration: underline wavy; }
+@media (prefers-reduced-motion: no-preference) {
+  .gm-astuce[open] p, .gp-score-ligne { animation: impression 220ms ease-out; }
+  .ac-jeux .ga { transition: transform 180ms ease-out; }
+  .ac-jeux button:is(:hover, :focus-visible) .ga { transform: translateY(-3px) rotate(-2deg); }
+}
+@keyframes impression {
+  from { opacity: .4; transform: translateY(-4px); }
+}
+
+/* Repères de lecture sur les fiches et les tableaux */
+@media screen {
+  .ad-head, .u-hero, .ac-app--page .card-top {
+    border-bottom: 2px solid var(--trait);
+    padding-bottom: 12px;
+  }
+  .ad-rail__b[aria-selected=true] { box-shadow: inset 5px 0 var(--dore); }
+  th[aria-sort]:not([aria-sort=none]) { box-shadow: inset 0 -3px var(--dore); }
+  .th-sort { min-height: 36px; }
+  table:has(.th-sort) td { font-variant-numeric: tabular-nums; }
+  table:has(.th-sort) tbody tr:is(:hover, :focus-within) td {
+    box-shadow: inset 0 -2px var(--encre-bleue);
+  }
+  .form .field { font-size: max(16px, 1em); min-height: 44px; }
+  :is(.ac-main, .gm, .gp, .ad-corps, .form) :is(button, input, select, summary, a):focus-visible {
+    outline: 3px solid var(--encre-bleue);
+    outline-offset: 3px;
+  }
+}
+@media (min-width: 681px) and (max-width: 850px) {
+  .ac-hero { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; }
+}
+.hx-sheet .hx-w.bad { text-decoration: underline wavy; text-underline-offset: .15em; }
+.hx-sheet .hx-right { border-bottom: 3px double currentColor; }
+.stu-find {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-block: 16px;
+  color: var(--encre);
+}
+.stu-find label { font-weight: bold; }
+.stu-find .field { width: min(100%, 22ch); font-size: 16px; }
+.stu-find :is(input, button), .class-bar .class-tab { min-height: 44px; }
+@media print {
+  .stu-find { display: none; }
+}
+
+/* Les bilans des jeux encore sur la feuille historique. */
+.desk[data-jeu] .card-game:has(.score-big, #fct-over) {
+  border-inline-start: 6px solid var(--jeu-encre);
+}
+.desk[data-jeu] .card-game :is(.score-big, #fct-over) {
+  color: var(--jeu-encre);
+  font-variant-numeric: tabular-nums;
+}
+.desk[data-jeu] .card-cover dl {
+  border-radius: 10px;
+  background: var(--jeu-voile);
+  color: var(--encre);
+  border-color: var(--jeu-encre);
+}
+.card-cover dl dd { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* Sur les petites fiches, réserver la première ligne aux commandes. */
+.ac-jeux .info-btn::before { content: ''; position: absolute; inset: -6px; }
+@media (max-width: 600px) {
+  .ac-jeux .ac-jeu__visuel {
+    aspect-ratio: auto;
+    background-color: var(--jeu-voile);
+    padding-top: 40px;
+  }
+  .ac-jeux .ac-jeu__visuel .ga { height: auto; aspect-ratio: 240 / 140; }
+  .ac-jeux .ac-jeu__ruban { top: 10px; padding-inline: 5px; font-size: 12px; }
+}
+
+/* Le courrier et la feuille de correction gardent leurs propres repères. */
+.fct .fct-top {
+  background: var(--papier-clair);
+  border-bottom: 4px solid transparent;
+  border-image: repeating-linear-gradient(120deg, var(--encre-bleue) 0 12px, transparent 12px 20px, var(--ruban) 20px 32px, transparent 32px 40px) 4;
+}
+.fct .fct-count { font-weight: 700; color: var(--encre); }
+.fct .fct-prog { height: 14px; }
+.fct .fct-prog span { background: var(--jeu-encre); }
+.sp-card .hx-sheet {
+  border-radius: 4px 14px 14px 4px;
+  box-shadow: 0 3px var(--papier-clair), 0 4px var(--trait-fort), 0 8px 12px rgb(var(--noir-rgb) / .12);
+}
+.sp-card .hx-line button.hx-w:focus-visible {
+  outline: 3px solid var(--jeu-encre);
+  outline-offset: 2px;
+  background: var(--jeu-voile);
+}

@@ -167,14 +167,14 @@ export default function Admin({ email, onHome, onSignOut }: Props) {
       <div className="ad-corps">
         <nav className="ad-rail" role="tablist" aria-orientation="vertical" aria-label="Sections">
           {sections.map(([id, label, hint]) => (
-            <button key={id} type="button" role="tab" aria-selected={tab === id} className="ad-rail__b" onClick={() => setTab(id)} disabled={id === 'school' && !sch && tab !== 'school'}>
+            <button key={id} type="button" role="tab" id={`admin-tab-${id}`} aria-controls="admin-panel" tabIndex={tab === id ? 0 : -1} aria-selected={tab === id} className="ad-rail__b" onClick={() => setTab(id)} disabled={id === 'school' && !sch && tab !== 'school'}>
               <span className="ad-rail__t">{label}</span>
               <span className="ad-rail__h">{hint}</span>
             </button>
           ))}
         </nav>
 
-        <div className="ad-main" role="tabpanel">
+        <div className="ad-main" id="admin-panel" role="tabpanel" aria-labelledby={`admin-tab-${tab}`} tabIndex={0} aria-busy={busy}>
           {err && <Notice kind="error">{err}</Notice>}
           <ServerNotice mode="admin" />
 
