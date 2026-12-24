@@ -119,7 +119,7 @@ export default function AdminInvitations({ onSignOut }: { onSignOut: () => void 
       )}
 
       {data && data.items.length > 0 && (
-        <div className="tbl-wrap mt-3">
+        <div className="tbl-wrap mt-3" tabIndex={0} role="group" aria-label="Tableau">
           <table className="adm-table">
             <thead>
               <tr>

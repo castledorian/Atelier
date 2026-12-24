@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import SoundPanel from './SoundPanel';
-import { Check } from './Screens';
+import { Groupe, Switch } from './Controls';
 import type { Settings } from '../game/storage';
 
 /** Éléments communs aux menus des jeux. */
@@ -41,30 +41,34 @@ export function PlayerName({ settings, onChange }: { settings: Settings; onChang
 
 /** Rubrique « Réglages » des menus : les interrupteurs utiles en jeu, et « Tous les réglages » (son, lecture, thème, taille du texte) ; `askName` : prénom des scores (sans compte). */
 export function SettingsRow({ settings, onChange, shake = false, askName = false }: { settings: Settings; onChange: (p: Partial<Settings>) => void; shake?: boolean; askName?: boolean }) {
+  return (
+    <>
+      <Groupe titre="Options">
+        <Switch checked={settings.sound} onChange={(v) => onChange({ sound: v })} label="Son" hint="Bruitages et voix du jeu." />
+        {shake && <Switch checked={settings.shake} onChange={(v) => onChange({ shake: v })} label="Secousses" hint="L’écran tremble quand on se trompe." />}
+        <Switch checked={settings.comfort} onChange={(v) => onChange({ comfort: v })} label="Lecture confortable" hint="Lettres plus espacées, lignes plus aérées." />
+        <Switch checked={settings.motion} onChange={(v) => onChange({ motion: v })} label="Animations" hint="Pages et jeux plus vivants." />
+        <AllSettingsRow />
+      </Groupe>
+      {askName && <PlayerName settings={settings} onChange={onChange} />}
+    </>
+  );
+}
+
+/** Ligne « Tous les réglages » : ouvre le panneau complet (volumes, thème, taille du texte). */
+export function AllSettingsRow() {
   const [open, setOpen] = useState(false);
   return (
     <>
-    {open && <SoundPanel reading onClose={() => setOpen(false)} />}
-    <div className="mj-options" role="group" aria-label="Options">
-      <Check on={settings.sound} onClick={() => onChange({ sound: !settings.sound })}>
-        Son
-      </Check>
-      {shake && (
-        <Check on={settings.shake} onClick={() => onChange({ shake: !settings.shake })}>
-          Secousses
-        </Check>
-      )}
-      <Check on={settings.comfort} onClick={() => onChange({ comfort: !settings.comfort })}>
-        Lecture confortable
-      </Check>
-      <Check on={settings.motion} onClick={() => onChange({ motion: !settings.motion })}>
-        Animations
-      </Check>
-      <button type="button" className="mj-tous" onClick={() => setOpen(true)}>
-        Tous les réglages…
-      </button>
-    </div>
-    {askName && <PlayerName settings={settings} onChange={onChange} />}
+      {open && <SoundPanel reading onClose={() => setOpen(false)} />}
+      <div className="rg-ligne rg-action">
+        <span className="rg-texte">
+          <span className="rg-nom">Volumes, thème, taille du texte</span>
+        </span>
+        <button type="button" className="at-btn at-btn--secondaire rg-essai" onClick={() => setOpen(true)}>
+          Tous les réglages
+        </button>
+      </div>
     </>
   );
 }

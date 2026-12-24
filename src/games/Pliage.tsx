@@ -1,3 +1,4 @@
+import { HowPic } from '../components/HowPic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, StarRow } from '../components/StarRow';
 import type { ReactNode } from 'react';
@@ -471,7 +472,7 @@ export default function Pliage({ account, onHome }: Props) {
               {step === 'answer' && r.mode !== 'pli' && (
                 <>
                   <span className="plg-count" aria-live="polite">
-                    Cases : <strong>{picks.size}</strong> / {need}
+                    Cases&nbsp;: <strong>{picks.size}</strong>&nbsp;/&nbsp;{need}
                   </span>
                   {r.mode === 'tampon' && (
                     <button type="button" className="btn btn-ghost" onClick={() => setReplay((k) => k + 1)}>
@@ -588,25 +589,25 @@ export default function Pliage({ account, onHome }: Props) {
       view === 'howto' ? (
         <ul className="howto-list">
           <li className="howto">
-            <kbd className="kbd">▤</kbd>
+            <HowPic id="pli" />
             <span>
               <strong>Plie, tamponne, déplie</strong>&nbsp;: la feuille se plie et une tache d’encre la traverse. Touche les cases où l’encre sera une fois la feuille dépliée.
             </span>
           </li>
           <li className="howto">
-            <kbd className="kbd">⌇</kbd>
+            <HowPic id="axe" />
             <span>
               <strong>Le bon pli</strong>&nbsp;: trouve la ligne qui plie la figure en deux moitiés qui se recouvrent. Appuie sur un trait, glisse si besoin, puis lâche.
             </span>
           </li>
           <li className="howto">
-            <kbd className="kbd">◧</kbd>
+            <HowPic id="miroir" />
             <span>
               <strong>Le miroir</strong>&nbsp;: la moitié d’une figure est dessinée. Dessine l’autre, comme dans un miroir.
             </span>
           </li>
           <li className="howto">
-            <kbd className="kbd">⚡</kbd>
+            <HowPic id="eclair" />
             <span>Pas de devinette : chaque feuille se résout en réfléchissant. Plus tu es rapide et juste, plus tu gagnes de points.</span>
           </li>
           <li className="howto howto-opt">

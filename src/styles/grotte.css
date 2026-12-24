@@ -10,7 +10,7 @@
   padding: 12px 14px;
   border: 2px solid var(--color-ink);
   background: linear-gradient(100deg, #231f1a 0%, #2d2823 55%, #38312a 100%);
-  box-shadow: 4px 4px 0 var(--color-ink);
+  box-shadow: var(--ombre-2);
   color: var(--color-paper);
   text-align: left;
   cursor: pointer;
@@ -21,7 +21,7 @@
 }
 .cave-door:active {
   transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--color-ink);
+  box-shadow: var(--ombre-1);
 }
 .cave-door-art {
   position: relative;
@@ -120,7 +120,7 @@
   background: var(--color-ribbon);
 }
 .cave-num {
-  font-size: 13px;
+  font-size: var(--texte-detail);
   color: rgb(var(--noir-rgb) / 0.75);
 }
 
@@ -585,7 +585,7 @@
 }
 .cave-school-name {
   margin-top: 6px;
-  font-size: 13px;
+  font-size: var(--texte-detail);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgba(236, 226, 203, 0.7);

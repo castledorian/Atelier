@@ -165,7 +165,7 @@ h1[tabindex='-1']:focus {
   padding: clamp(14px, min(4.5vw, 3.6vh), 30px);
   background: var(--color-paper-hi);
   border: 2px solid var(--color-ink);
-  box-shadow: 6px 6px 0 var(--color-ink);
+  box-shadow: var(--ombre-2);
   animation: card-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
 }
 
@@ -594,7 +594,7 @@ h1[tabindex='-1']:focus {
 .diff[aria-checked='true'] {
   background: var(--color-ink);
   color: var(--color-paper, #efe6d2);
-  box-shadow: 3px 3px 0 var(--color-ribbon);
+  box-shadow: var(--ombre-1);
 }
 
 /* Bilan : lettres à retravailler */

@@ -2,6 +2,8 @@ import { BackButton } from '../components/BackButton';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Frame, Notice } from './Frame';
+import { GoutteArt } from '../components/GoutteArt';
+import { defaultLook } from '../game/goutte/rules';
 import { Tip } from '../components/Tip';
 import { explain } from '../server/api';
 import { studentLogin } from '../server/student';
@@ -21,33 +23,44 @@ interface LoginProps {
 
 export default function Login({ initialTab, recovery, onStudent, onTeacher, onBack, onPrivacy }: LoginProps) {
   const [tab, setTab] = useState<'student' | 'teacher'>(recovery ? 'teacher' : initialTab);
+  const eleve = tab === 'student';
   return (
-    <Frame>
+    <Frame wide>
       <div className="card-top">
         <BackButton onClick={onBack} />
       </div>
-      <p className="eyebrow">Connexion</p>
-      <h1 className="title-sm">Qui joue&nbsp;?</h1>
-      <div className="rule" aria-hidden="true" />
+      <div className="cx">
+        <aside className="cx-volet">
+          <div className="cx-goutte" aria-hidden="true">
+            <GoutteArt look={defaultLook()} stage={3} mood="happy" className="at-respire" />
+          </div>
+          <h1 className="cx-titre">{eleve ? 'Qui joue\u00a0?' : 'Espace enseignant'}</h1>
+          <p className="cx-texte">
+            {eleve ? 'Avec ton code, tu retrouves tes scores, tes séances et ta goutte.' : 'Créez vos classes, préparez des séances et suivez les progrès de chaque élève.'}
+          </p>
+        </aside>
 
-      {!recovery && (
-        <div className="seg seg-big mt-[var(--sp)]" role="tablist" aria-label="Type de compte">
-          <button type="button" role="tab" aria-selected={tab === 'student'} className="seg-b" onClick={() => setTab('student')}>
-            Élève
-          </button>
-          <button type="button" role="tab" aria-selected={tab === 'teacher'} className="seg-b" onClick={() => setTab('teacher')}>
-            Enseignant
-          </button>
+        <div className="cx-form">
+          {!recovery && (
+            <div className="seg cx-onglets" role="tablist" aria-label="Type de compte">
+              <button type="button" role="tab" aria-selected={eleve} className="seg-b" onClick={() => setTab('student')}>
+                Élève
+              </button>
+              <button type="button" role="tab" aria-selected={!eleve} className="seg-b" onClick={() => setTab('teacher')}>
+                Enseignant
+              </button>
+            </div>
+          )}
+
+          {eleve ? <StudentForm onDone={onStudent} /> : <TeacherForm recovery={recovery} onDone={onTeacher} />}
+          <p className="cx-note">
+            {eleve ? 'Ton enseignant voit ton prénom et tes résultats.' : 'Aucune adresse e-mail d’élève n’est demandée.'}{' '}
+            <button type="button" className="link" onClick={onPrivacy}>
+              Confidentialité
+            </button>
+          </p>
         </div>
-      )}
-
-      {tab === 'student' ? <StudentForm onDone={onStudent} /> : <TeacherForm recovery={recovery} onDone={onTeacher} />}
-      <p className="mt-4 text-[14px]">
-        <button type="button" className="link" onClick={onPrivacy}>
-          Confidentialité
-        </button>
-        {tab === 'student' && <Tip label="Qui voit mes résultats ?">Ton enseignant voit ton prénom et tes résultats.</Tip>}
-      </p>
+      </div>
     </Frame>
   );
 }
@@ -78,6 +91,7 @@ function StudentForm({ onDone }: { onDone: (a: StudentAccount) => void }) {
       </label>
       <input
         id="s-code"
+        aria-describedby="s-code-aide"
         className="field code-input"
         value={code}
         maxLength={11}
@@ -90,13 +104,13 @@ function StudentForm({ onDone }: { onDone: (a: StudentAccount) => void }) {
         placeholder="ABCD 2345"
         onChange={(e) => setCode(e.target.value.toUpperCase())}
       />
+      <p className="cx-aide" id="s-code-aide">
+        Les 8 lettres et chiffres donnés par ton enseignant.
+      </p>
       {err && <Notice kind="error">{err}</Notice>}
-      <div>
-        <button type="submit" className="btn btn-primary" disabled={clean.length !== 8 || busy}>
-          {busy ? 'Connexion…' : 'Entrer'}
-        </button>
-        <Tip label="Où trouver mon code ?">Les 8 lettres et chiffres donnés par ton enseignant.</Tip>
-      </div>
+      <button type="submit" className="btn btn-primary cx-entrer" disabled={clean.length !== 8 || busy}>
+        {busy ? 'Connexion…' : 'Entrer'}
+      </button>
     </form>
   );
 }
@@ -132,11 +146,11 @@ function TeacherForm({ recovery, onDone }: { recovery: boolean; onDone: (s: Teac
           onDone(s);
           return;
         }
-        setInfo('Compte créé. Un email de confirmation vient de t’être envoyé : clique sur le lien qu’il contient, puis reviens te connecter ici.');
+        setInfo('Compte créé. Un e-mail de confirmation vient de vous être envoyé : cliquez sur le lien qu’il contient, puis revenez vous connecter ici.');
         setMode('login');
       } else if (mode === 'recover') {
         await recover(email.trim());
-        setInfo('Si cette adresse a un compte, un email vient de partir avec un lien pour choisir un nouveau mot de passe.');
+        setInfo('Si cette adresse a un compte, un e-mail vient de partir avec un lien pour choisir un nouveau mot de passe.');
         setMode('login');
       } else {
         await updatePassword(await freshToken(), pw);
@@ -149,15 +163,15 @@ function TeacherForm({ recovery, onDone }: { recovery: boolean; onDone: (s: Teac
     setBusy(false);
   };
 
-  const title = { login: 'Connexion enseignant', signup: 'Créer un compte enseignant', recover: 'Mot de passe oublié', newpass: 'Choisis un nouveau mot de passe' }[mode];
+  const title = { login: 'Connexion enseignant', signup: 'Créer un compte enseignant', recover: 'Mot de passe oublié', newpass: 'Choisissez un nouveau mot de passe' }[mode];
 
   return (
     <form className="form" onSubmit={submit} aria-label={title}>
-      <h2 className="subhead">{title}</h2>
+      {mode !== 'login' && <h2 className="cx-sous-titre">{title}</h2>}
       {mode !== 'newpass' && (
         <>
           <label className="subhead" htmlFor="t-mail">
-            Email
+            E-mail
           </label>
           <input id="t-mail" className="field" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </>
@@ -182,7 +196,7 @@ function TeacherForm({ recovery, onDone }: { recovery: boolean; onDone: (s: Teac
       {info && <Notice kind="ok">{info}</Notice>}
       {err && <Notice kind="error">{err}</Notice>}
       <div>
-        <button type="submit" className="btn btn-primary" disabled={busy}>
+        <button type="submit" className="btn btn-primary cx-entrer" disabled={busy}>
           {busy ? 'Un instant…' : { login: 'Me connecter', signup: 'Créer mon compte', recover: 'Envoyer le lien', newpass: 'Enregistrer' }[mode]}
         </button>
       </div>

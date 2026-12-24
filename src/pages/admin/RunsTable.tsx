@@ -4,7 +4,7 @@ import { dur, fmtN as fmt, game, when } from './format';
 /** Tableau des dernières parties (une ligne par partie). */
 export function RunsTable({ runs, showSchool }: { runs: AdminRun[]; showSchool: boolean }) {
   return (
-    <div className="adm-wrap">
+    <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
       <table className="adm-table">
         <thead>
           <tr>

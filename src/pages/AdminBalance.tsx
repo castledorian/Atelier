@@ -63,7 +63,7 @@ export default function AdminBalance({ levels: allTime, stats, detail, spread = 
 
   return (
     <>
-      <div className="adm-filters mt-3">
+      <div className="adm-filters adm-barre">
         <span className="adm-note">Période</span>
         <div className="seg" role="radiogroup" aria-label="Période étudiée">
           {PERIODS.map(([d, label]) => (
@@ -144,7 +144,7 @@ export default function AdminBalance({ levels: allTime, stats, detail, spread = 
       {sorted.length === 0 ? (
         <p className="adm-note">Aucune partie enregistrée pour l’instant.</p>
       ) : (
-        <div className="adm-wrap">
+        <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
           <table className="adm-table">
             <caption className="sr-only">Réussite par jeu, niveau et difficulté</caption>
             <thead>
@@ -260,7 +260,7 @@ export default function AdminBalance({ levels: allTime, stats, detail, spread = 
       ) : (
         <>
           <h3 className="font-bold mt-2">{game === 'math' ? 'Familles de calculs' : game === 'facteur' ? 'Mots par niveau' : 'Règles d’orthographe'}</h3>
-          <div className="adm-wrap">
+          <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
             <table className="adm-table">
               <caption className="sr-only">Familles les plus ratées</caption>
               <thead>
@@ -296,7 +296,7 @@ export default function AdminBalance({ levels: allTime, stats, detail, spread = 
           {items.length === 0 ? (
             <p className="adm-note">Aucun exercice posé au moins 5 fois pour l’instant.</p>
           ) : (
-            <div className="adm-wrap">
+            <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
               <table className="adm-table">
                 <caption className="sr-only">Exercices les plus ratés</caption>
                 <thead>
@@ -405,7 +405,7 @@ function CurveTable({ now }: { now: Date }) {
       <p className="adm-note">
         La réussite attendue monte vite à l’automne puis se stabilise : en décembre, on ne juge pas comme en juin. Départ à la rentrée : {START.apprenti} % / {START.standard} % / {START.expert} % (Apprenti / Standard / Expert), arrivée : {TARGET.apprenti} % / {TARGET.standard} % / {TARGET.expert} %. Le facteur suit la courbe du Standard.
       </p>
-      <div className="adm-wrap">
+      <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
         <table className="adm-table">
           <caption className="sr-only">Réussite visée par mois et par difficulté</caption>
           <thead>

@@ -83,7 +83,7 @@
 }
 .adm-wrap,
 .tbl-wrap {
-  box-shadow: 3px 3px 0 rgba(27, 25, 21, 0.14);
+  box-shadow: var(--ombre-1);
 }
 
 /* Le tableau des élèves occupe la hauteur restante, sans jamais recouvrir le texte qui suit :

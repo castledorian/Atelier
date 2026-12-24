@@ -536,7 +536,7 @@ export default function Robot({ account, onHome }: Props) {
       view === 'howto' ? (
         <ul className="howto-list">
           <li className="howto">
-            <span className="rb-howto-ico">
+            <span className="howto-pic">
               <Ico d={ICO_GOAL} />
             </span>
             <span>
@@ -544,7 +544,7 @@ export default function Robot({ account, onHome }: Props) {
             </span>
           </li>
           <li className="howto">
-            <span className="rb-howto-ico">
+            <span className="howto-pic">
               <Ico d={ICO_CARDS} />
             </span>
             <span>
@@ -552,7 +552,7 @@ export default function Robot({ account, onHome }: Props) {
             </span>
           </li>
           <li className="howto">
-            <span className="rb-howto-ico">
+            <span className="howto-pic">
               <Ico d={ICO_PLAY} />
             </span>
             <span>

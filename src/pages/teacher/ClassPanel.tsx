@@ -238,7 +238,7 @@ export function ClassPanel({
       {part === 'results' && endOfYearReminder(new Date()) && (
         <div className="notice notice-info" role="status">
           <p>
-            <strong>Fin d’année : exporte puis efface les résultats.</strong>
+            <strong>Fin d’année : exportez puis effacez les résultats.</strong>
             <Tip label="Pourquoi ?">
               Les élèves gardent leur code et repartent de zéro. Sinon, le serveur efface lui-même les parties de plus de {RETENTION_MONTHS} mois.
             </Tip>
@@ -261,7 +261,7 @@ export function ClassPanel({
               Élèves et résultats · {cls.name}
             </h2>
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" data-observe-ok className="btn btn-quiet" onClick={() => void reload()}>
+              <button type="button" data-observe-ok className="btn btn-ghost" onClick={() => void reload()}>
                 Actualiser
               </button>
               <button type="button" data-observe-ok className="btn btn-ghost" onClick={exportRuns}>
@@ -278,14 +278,14 @@ export function ClassPanel({
                 onClick={async () => {
                   if (confirm !== 'class-codes') {
                     setConfirm('class-codes');
-                    setMsg('Cela change le code de TOUS les élèves de la classe : les anciennes fiches ne marcheront plus. Clique encore pour confirmer.');
+                    setMsg('Cela change le code de TOUS les élèves de la classe : les anciennes fiches ne marcheront plus. Cliquez encore pour confirmer.');
                     return;
                   }
                   setConfirm(null);
                   const all = await act(() => T.resetClassCodes(cls.id));
                   if (all) {
                     remember(all);
-                    setMsg('Nouveaux codes créés. Clique sur « Imprimer les codes » maintenant : ils ne seront plus affichés ensuite.');
+                    setMsg('Nouveaux codes créés. Cliquez sur « Imprimer les codes » maintenant : ils ne seront plus affichés ensuite.');
                     await reload();
                   }
                 }}
@@ -365,10 +365,10 @@ export function ClassPanel({
                 </>
               )}
               <p className="text-[15px]">
-                Clique sur un prénom pour ouvrir sa fiche.
+                Cliquez sur un prénom pour ouvrir sa fiche.
                 <Tip label="Lire le tableau">« À revoir » : la réussite récente à un jeu est basse (moyenne des 5 dernières parties à ce jeu, 3 au minimum). « Réussite » : les jeux assez joués se passent bien. « Jeu à travailler » : le jeu où l’élève réussit le moins, avec le type d’exercice qu’il rate le plus. Frappe ! n’est pas compté : sa précision de frappe n’est pas une réussite. L’export CSV contient tous les chiffres.</Tip>
               </p>
-              <div className="tbl-wrap stu-wrap">
+              <div className="tbl-wrap stu-wrap" tabIndex={0} role="group" aria-label="Tableau">
                 <div className="stu-sort">
                   <label htmlFor="stu-sort">Trier par</label>
                   <select
@@ -448,7 +448,7 @@ export function ClassPanel({
                                                               const code = await act(() => T.resetCode(r.id));
                                                               if (code) {
                                                                 remember([{ id: r.id, name: r.name, access_code: String(code) }]);
-                                                                setMsg(`Nouveau code de ${r.name} : ${nice(String(code))} (l’ancien ne fonctionne plus). Note-le : il ne sera plus affiché.`);
+                                                                setMsg(`Nouveau code de ${r.name} : ${nice(String(code))} (l’ancien ne fonctionne plus). Notez-le : il ne sera plus affiché.`);
                                                                 await reload();
                                                               }
                                                             }}
@@ -528,7 +528,7 @@ export function ClassPanel({
                 ))}
               </ul>
               <p className="mt-1 text-[15px]">
-                <strong>Imprime-les maintenant :</strong> ils ne s’afficheront plus.
+                <strong>Imprimez-les maintenant :</strong> ils ne s’afficheront plus.
               </p>
               <p className="mt-1">
                 <button type="button" className="btn btn-ghost" onClick={() => window.print()}>

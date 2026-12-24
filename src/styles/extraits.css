@@ -43,7 +43,7 @@
   padding: clamp(14px, 3.6vw, 30px);
   border: 2px solid var(--color-ink);
   background: var(--color-paper-hi);
-  box-shadow: 6px 6px 0 var(--color-ink);
+  box-shadow: var(--ombre-2);
 }
 .page .title.title-wrap {
   font-size: clamp(34px, 9vw, 76px);
@@ -73,7 +73,7 @@
   padding: 22px;
   border: 2px solid var(--color-ink);
   background: var(--color-paper-hi);
-  box-shadow: 6px 6px 0 var(--color-ink);
+  box-shadow: var(--ombre-2);
 }
 .cheat-text {
   margin: 12px 0 16px;
@@ -102,7 +102,7 @@
   overflow: hidden;
   border: 2px solid var(--color-ink);
   background: var(--color-paper-hi);
-  box-shadow: 8px 8px 0 var(--color-ink);
+  box-shadow: var(--ombre-4);
   animation: card-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
 }
 .pw-bar {

@@ -46,7 +46,7 @@ export function InviteForm({ onAccepted, act }: { onAccepted: () => void; act: A
       />
       {bad && (
         <p id="inv-bad" className="text-[14px]" role="alert">
-          Ce code n’est pas valable : il est faux, expiré ou déjà utilisé. Vérifie-le ou demande-en un nouveau.
+          Ce code n’est pas valable : il est faux, expiré ou déjà utilisé. Vérifiez-le ou demandez-en un nouveau.
         </p>
       )}
       <div>
@@ -195,12 +195,14 @@ export function ClassBar({
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
   return (
-    <div className="class-bar" role="tablist" aria-label="Classes">
-      {classes.map((c) => (
-        <button key={c.id} type="button" role="tab" aria-selected={c.id === classId} className="class-tab" onClick={() => onPick(c.id)}>
-          {c.name}
-        </button>
-      ))}
+    <div className="class-bar">
+      <div className="class-bar" role="tablist" aria-label="Classes">
+        {classes.map((c) => (
+          <button key={c.id} type="button" role="tab" aria-selected={c.id === classId} className="class-tab" onClick={() => onPick(c.id)}>
+            {c.name}
+          </button>
+        ))}
+      </div>
       {adding ? (
         <form
           className="flex items-center gap-2"

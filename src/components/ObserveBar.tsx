@@ -8,7 +8,7 @@ export function ObserveBar({ label, onQuit }: { label: string; onQuit: () => voi
   return (
     <div className="observe-bar" role="region" aria-label="Mode observation">
       <p>
-        <strong>Observation en lecture seule</strong> — {label}. Rien de ce que tu fais ici n’est enregistré ni envoyé.
+        <strong>Observation en lecture seule</strong> — {label}. Rien de ce que vous faites ici n’est enregistré ni envoyé.
       </p>
       <button type="button" className="btn btn-ghost" onClick={onQuit}>
         Quitter l’observation

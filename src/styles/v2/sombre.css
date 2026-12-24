@@ -63,6 +63,7 @@ html[data-theme='dark'] [data-ds='enseignant'] {
   --degrade-marine-lueur: radial-gradient(120% 55% at 20% 0%, rgba(110, 150, 225, 0.16), transparent 70%);
   --degrade-ivoire: linear-gradient(180deg, #22375f 0%, #1d2f52 40%, #182948 100%);
   --degrade-carte: linear-gradient(180deg, #2a4274 0%, #243864 100%);
+  --voile-menu: linear-gradient(180deg, rgba(11, 24, 48, 0.93), rgba(5, 11, 26, 0.96));
   --voile-fenetre: radial-gradient(90% 70% at 50% 30%, rgba(4, 10, 24, 0.55), rgba(2, 6, 16, 0.82));
   /* utilitaires Tailwind des anciennes feuilles */
   --color-ink: #f3eee2;

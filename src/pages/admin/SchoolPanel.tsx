@@ -20,7 +20,7 @@ export function SchoolPanel({ sch, busy, onObserve }: { sch: AdminSchool; busy: 
       </section>
       <section className="ad-carte">
         <h3 className="ad-carte__t">Enseignants <small>{sch.teachers.length}</small></h3>
-      <div className="adm-wrap">
+      <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
         <table className="adm-table">
           <thead>
             <tr>
@@ -58,7 +58,7 @@ export function SchoolPanel({ sch, busy, onObserve }: { sch: AdminSchool; busy: 
               Voir la grotte de la classe
             </button>
           </div>
-          <div className="adm-wrap">
+          <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
             <table className="adm-table">
               <thead>
                 <tr>

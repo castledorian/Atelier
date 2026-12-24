@@ -1,3 +1,4 @@
+import { HowPic } from '../../components/HowPic';
 import { ConfirmButton } from '../../components/ConfirmButton';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -59,7 +60,7 @@ export function MenuScreen({ view, setView, level, diff, setDiff, settings, acco
             <span>Entrée, ↑ ou glisser vers le haut&nbsp;: l’étiquette tombe tout de suite.</span>
           </li>
           <li className="howto">
-            <kbd className="kbd">✓</kbd>
+            <HowPic id="valider" />
             <span>6 pages de plus en plus dures. Une erreur fait monter l’encre : si elle touche la plume, c’est perdu.</span>
           </li>
           <li className="howto howto-opt">
@@ -135,7 +136,7 @@ export function MenuScreen({ view, setView, level, diff, setDiff, settings, acco
       diff={{ options: COURSE_DIFFS, value: diff, hint: COURSE_DIFFS.find((d) => d.id === diff)?.hint, onChange: setDiff }}
       extra={
         level !== 'cp' && (
-          <button type="button" className="at-btn at-btn--discret gm-reviser" onClick={() => setView('tables')}>
+          <button type="button" className="at-btn at-btn--secondaire gm-reviser" onClick={() => setView('tables')}>
             Réviser une table
           </button>
         )

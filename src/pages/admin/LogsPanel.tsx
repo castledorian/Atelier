@@ -19,7 +19,7 @@ export function LogsPanel({ logs, onExport }: { logs: AdminLogs; onExport: (runs
 
       <section className="ad-carte">
         <h2 className="ad-carte__t">Inscriptions d’enseignants</h2>
-      <div className="adm-wrap">
+      <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
         <table className="adm-table">
           <thead>
             <tr>
@@ -50,7 +50,7 @@ export function LogsPanel({ logs, onExport }: { logs: AdminLogs; onExport: (runs
         Parties refusées (anti-triche)
         <Tip label="Parties refusées">Parties impossibles à réaliser normalement, non enregistrées. Effacées après 90 jours.</Tip>
       </h2>
-      <div className="adm-wrap">
+      <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
         <table className="adm-table">
           <thead>
             <tr>
@@ -83,7 +83,7 @@ export function LogsPanel({ logs, onExport }: { logs: AdminLogs; onExport: (runs
 
       <section className="ad-carte">
         <h2 className="ad-carte__t">Consultations de cet espace</h2>
-      <div className="adm-wrap">
+      <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
         <table className="adm-table">
           <thead>
             <tr>

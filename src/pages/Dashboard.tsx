@@ -114,7 +114,7 @@ export default function Dashboard({ email, onHome, onSignOut, onAccountDeleted, 
         {!observe && (
           <div className="ad-qui">
             <span className="ad-mail">{email}</span>
-            <button type="button" className="ad-refresh" onClick={onSignOut}>
+            <button type="button" className="ad-sortir" onClick={onSignOut}>
               Se déconnecter
             </button>
           </div>
@@ -132,8 +132,8 @@ export default function Dashboard({ email, onHome, onSignOut, onAccountDeleted, 
         <InviteForm onAccepted={() => setMayCreate(true)} act={act} />
       ) : schools.length === 0 ? (
         <NameForm
-          title="Crée ton école"
-          text="Donne le nom de ton école. Tes classes et tes élèves seront rangés dedans. Les autres enseignants de l’école auront leur propre compte."
+          title="Créez votre école"
+          text="Donnez le nom de votre école. Vos classes et vos élèves y seront rangés. Les autres enseignants de l’école auront leur propre compte."
           label="Nom de l’école"
           placeholder="École Jules Ferry, Lyon"
           button="Créer mon école"
@@ -167,8 +167,8 @@ export default function Dashboard({ email, onHome, onSignOut, onAccountDeleted, 
             <p className="mt-4 text-[15px]">Chargement des classes…</p>
           ) : classes.length === 0 ? (
             <NameForm
-              title="Crée ta première classe"
-              text="Par exemple « CM2 A ». Tu pourras ensuite y ajouter tes élèves."
+              title="Créez votre première classe"
+              text="Par exemple « CM2 A ». Vous pourrez ensuite y ajouter vos élèves."
               label="Nom de la classe"
               placeholder="CM2 A"
               button="Créer la classe"

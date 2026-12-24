@@ -408,7 +408,7 @@ html[data-comfort='on'] .title-sm {
   background: var(--color-paper-hi);
   color: var(--color-ink);
   border: 2px solid var(--color-ink);
-  box-shadow: 4px 4px 0 var(--color-ink);
+  box-shadow: var(--ombre-2);
   font-size: var(--texte-standard);
 }
 

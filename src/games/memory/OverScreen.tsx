@@ -99,7 +99,7 @@ export function OverScreen({ run, account, cloud, onRestart, onMenu, onHome }: O
               {r.maxSpan === 0
                 ? 'Pas de panique : regarde bien, respire, et réessaie\u00a0!'
                 : r.mode === 'suite'
-                  ? `Tu as retenu une suite de ${r.maxSpan} taches.`
+                  ? `Tu as retenu une suite de ${r.maxSpan} tache${r.maxSpan > 1 ? 's' : ''}.`
                   : `Tu as retrouvé jusqu’à ${r.maxSpan} taches sur la grille.`}
             </p>
             {run.stampsAfter > run.stampsBefore ? (

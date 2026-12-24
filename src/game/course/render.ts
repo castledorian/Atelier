@@ -1,9 +1,13 @@
 import { multFor } from '../scoring';
 import { fmtNum, PAGES, PER_PAGE, stageOf } from './questions';
-import { inkA, CARD_BAD, CARD_LO, CARD_OK, clamp, F_DISP, GREEN_UI, INK, INK_LIQ, INK_LIQ_HI, PAPER, PAPER_HI, rand, readTheme, RED, rr, TAU } from '../canvas';
-import { backOut, F_NUM, fmt, GOLD, GOLD_D, lerp, MAX_BONUS, PART_COLORS, SURFACE_STEPS } from './parts';
+import { inkA, GOLD_D, CARD_BAD, CARD_LO, CARD_OK, clamp, F_DISP, GREEN_UI, INK, INK_LIQ, INK_LIQ_HI, PAPER, PAPER_HI, rand, readTheme, RED, rr, TAU } from '../canvas';
+import { backOut, F_NUM, fmt, GOLD, lerp, MAX_BONUS, PART_COLORS, SURFACE_STEPS } from './parts';
 import type { Gate } from './parts';
 import { CourseBase } from './base';
+
+/** Yeux de l'encre : blanc clair et pupille sombre, quel que soit le thème. */
+const EYE = '#fffdf8';
+const PUPIL = '#142b50';
 
 /** Le dessin du jeu : tout ce qui s'affiche sur le canevas, sans toucher à la logique de la partie. */
 export abstract class CourseRender extends CourseBase {
@@ -183,16 +187,16 @@ export abstract class CourseRender extends CourseBase {
     const dx = this.penX - ex;
     const dy = this.penY - ey;
     const dl = Math.hypot(dx, dy) || 1;
-    c.fillStyle = angry ? '#ffe9e2' : PAPER_HI;
+    c.fillStyle = angry ? '#ffe9e2' : EYE;
     c.beginPath();
     c.arc(ex, ey, er, 0, TAU);
     c.fill();
-    c.fillStyle = angry ? RED : INK;
+    c.fillStyle = angry ? RED : PUPIL;
     c.beginPath();
     c.arc(ex + (dx / dl) * er * 0.45, ey + (dy / dl) * er * 0.45, er * 0.5, 0, TAU);
     c.fill();
-    // paupière en colère
-    c.fillStyle = INK;
+    // paupière en colère, de la couleur du liquide
+    c.fillStyle = INK_LIQ;
     c.beginPath();
     c.moveTo(ex + side * er * 1.4, ey - er * 1.1);
     c.lineTo(ex - side * er * 1.4, ey - er * 0.1);

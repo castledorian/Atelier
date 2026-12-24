@@ -1,3 +1,4 @@
+import { HowPic } from '../../components/HowPic';
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
@@ -173,7 +174,7 @@ export function MenuScreen({
       body = (
         <ul className="howto-list">
           <li className="howto">
-            <kbd className="kbd">◎</kbd>
+            <HowPic id="cible" />
             <span>
               Un <strong>mot</strong> au centre, une <strong>consigne</strong>{" "}
               (même sens, contraire, même famille).{" "}
@@ -181,14 +182,14 @@ export function MenuScreen({
             </span>
           </li>
           <li className="howto">
-            <kbd className="kbd">✱</kbd>
+            <HowPic id="onde" />
             <span>
               Bonne réponse&nbsp;: une onde détruit les mots, le mot central
               change et le rythme monte. On voit comment le mot est construit.
             </span>
           </li>
           <li className="howto">
-            <kbd className="kbd">♥</kbd>
+            <HowPic id="coeur" />
             <span>
               Un mauvais mot, ou la bonne réponse laissée arriver au centre,
               coûte une vie (5 en Apprenti, 3 sinon).

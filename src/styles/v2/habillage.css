@@ -155,7 +155,7 @@
 @media (max-width: 640px) {
   .seg-wide { flex-wrap: wrap; }
   .seg-wide .seg-b { flex: 1 1 30%; min-width: 0; padding-inline: 6px; }
-  .adm-bar span { font-size: 10px; }
+  .adm-bar span { font-size: var(--texte-mention); }
   .adm-bar:nth-child(even) span { visibility: hidden; }
   .adm-wrap { -webkit-overflow-scrolling: touch; }
 }

@@ -368,7 +368,7 @@
 .u-axis {
   fill: var(--color-ink);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--texte-mention);
   opacity: 0.8;
 }
 .u-target {
@@ -411,7 +411,7 @@
 .u-tip-s {
   fill: var(--color-paper);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--texte-mention);
 }
 .u-legend {
   display: flex;

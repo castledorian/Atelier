@@ -101,6 +101,8 @@
   --ombre-levee: var(--ombre-2);
   /* texte clair posé sur du marine ou une illustration : un voile d'ombre léger le détache du fond sans l'épaissir */
   --ombre-texte-clair: 0 1px 2px rgba(6, 16, 36, 0.55);
+  /* derrière un menu de jeu : marine presque plein, la scène se devine à peine */
+  --voile-menu: linear-gradient(180deg, rgba(27, 56, 102, 0.96), rgba(15, 33, 66, 0.98));
   --voile-fenetre: radial-gradient(90% 70% at 50% 30%, rgba(20, 43, 80, 0.50), rgba(8, 18, 38, 0.72));
 }
 [data-ds="enseignant"] {

@@ -44,14 +44,14 @@ export function AccountPanel({ email, act, onDeleted }: { email: string; act: <R
             <p className="text-[14px] font-bold">Ce qui va se passer</p>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-[14px] leading-snug">
               <li>
-                Ton compte (<em>{email}</em>) et ton mot de passe sont supprimés <strong>définitivement</strong>.
+                Votre compte (<em>{email}</em>) et votre mot de passe sont supprimés <strong>définitivement</strong>.
               </li>
               {preview.length === 0 && <li>Tu n’as aucune école : rien d’autre n’est supprimé.</li>}
               {preview.map((s) =>
                 s.members <= 1 ? (
                   <li key={s.name}>
-                    L’école <strong>{s.name}</strong> est <strong>supprimée avec toi</strong> : {s.classes} classe{s.classes > 1 ? 's' : ''}, {s.students} élève
-                    {s.students > 1 ? 's' : ''} et tous leurs scores (tu es le seul enseignant).
+                    L’école <strong>{s.name}</strong> est <strong>supprimée avec votre compte</strong> : {s.classes} classe{s.classes > 1 ? 's' : ''}, {s.students} élève
+                    {s.students > 1 ? 's' : ''} et tous leurs scores (vous êtes le seul enseignant).
                   </li>
                 ) : (
                   <li key={s.name}>
@@ -61,10 +61,10 @@ export function AccountPanel({ email, act, onDeleted }: { email: string; act: <R
               )}
             </ul>
             <p className="mt-2 text-[14px] leading-snug">
-              Pour garder une trace, exporte d’abord les résultats de tes classes (bouton « Exporter » de chaque classe).
+              Pour garder une trace, exportez d’abord les résultats de vos classes (bouton « Exporter » de chaque classe).
             </p>
             <label className="mt-2 flex flex-col gap-1 text-[14px]">
-              Pour confirmer, recopie ton adresse e-mail&nbsp;: <em>{email}</em>
+              Pour confirmer, recopiez votre adresse e-mail&nbsp;: <em>{email}</em>
               <input className="field" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} />
             </label>
             <label className="mt-2 flex items-start gap-2 text-[14px]">

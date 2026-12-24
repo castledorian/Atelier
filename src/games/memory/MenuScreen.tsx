@@ -1,3 +1,4 @@
+import { HowPic } from '../../components/HowPic';
 import { ConfirmButton } from '../../components/ConfirmButton';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -52,13 +53,13 @@ export function MenuScreen({ view, setView, grade, mode, setMode, diff, setDiff,
       body = (
         <ul className="howto-list">
           <li className="howto">
-            <kbd className="kbd">👁</kbd>
+            <HowPic id="oeil" />
             <span>
               <strong>La Suite</strong>&nbsp;: refais la suite des taches, qui s’allonge d’une tache à chaque réussite. <strong>Les Cases</strong>&nbsp;: retrouve leurs places.
             </span>
           </li>
           <li className="howto">
-            <kbd className="kbd">♥</kbd>
+            <HowPic id="coeur" />
             <span>Une erreur coûte une vie (5 en Apprenti, 3 sinon). Une page sans erreur en rend une&nbsp;!</span>
           </li>
           <li className="howto howto-opt">

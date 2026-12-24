@@ -32,8 +32,7 @@
   padding: 0 16px;
   border: 0;
   border-radius: 10px;
-  font: 700 15px/1 inherit;
-  font-family: inherit;
+  font: 700 15px/1 var(--font-texte);
   color: var(--marine-800, #142b50);
   background-image: var(--degrade-dore);
   box-shadow: var(--ombre-1);
@@ -73,7 +72,7 @@
 .ad-rail__b:hover:not(:disabled):not([aria-selected='true']) { background: rgba(255, 255, 255, 0.09); }
 .ad-rail__b:disabled { opacity: 0.45; cursor: not-allowed; }
 .ad-rail__t { font-weight: 700; font-size: var(--texte-standard); }
-.ad-rail__h { font-size: 13px; color: var(--marine-200, #b9c8e3); }
+.ad-rail__h { font-size: var(--texte-detail); color: var(--marine-200, #b9c8e3); }
 .ad-rail__b[aria-selected='true'] {
   background-image: var(--degrade-dore);
   color: var(--marine-800, #142b50);
@@ -216,13 +215,3 @@
 }
 @media (max-width: 720px) { .ip-head { grid-template-columns: minmax(0, 1fr); } .ip-main > .sec, .ip-main > details.sec { padding: 14px; } }
 @media print { .ip-corps { display: block; } }
-
-/* Thème sombre : l'encre devient claire, donc le texte posé sur « encre » doit devenir foncé (il restait blanc sur fond clair) */
-html[data-theme='dark'] .desk[data-theme='pro'] .btn-primary,
-html[data-theme='dark'] .desk[data-theme='pro'] .seg-b[aria-checked='true'],
-html[data-theme='dark'] .desk[data-theme='pro'] .seg-b[aria-selected='true'],
-html[data-theme='dark'] .desk[data-theme='pro'] .seg-b[aria-pressed='true'],
-html[data-theme='dark'] .desk[data-theme='pro'] .class-tab[aria-selected='true'],
-html[data-theme='dark'] .desk[data-theme='pro'] .tip-box {
-  color: #142b50;
-}

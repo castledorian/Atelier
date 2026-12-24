@@ -193,7 +193,7 @@
 }
 .rb-solution {
   margin: 0 0 4px;
-  font-size: 13px;
+  font-size: var(--texte-detail);
   color: var(--jeu-encre);
 }
 .rb-empty {
@@ -377,7 +377,7 @@
   position: absolute;
   top: 3px;
   right: 5px;
-  font-size: 11px;
+  font-size: var(--texte-mention);
   font-family: inherit;
   opacity: 0.8;
 }
@@ -468,17 +468,6 @@
   color: var(--jeu-encre);
   white-space: nowrap;
 }
-.rb-howto-ico {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--rayon-controle);
-  background: var(--jeu-voile);
-  color: var(--jeu-encre);
-}
-
 /* paysage bas (TBI, ordinateur portable) : le labyrinthe à gauche, le programme à droite */
 @media (min-aspect-ratio: 13/8) and (min-width: 760px) {
   .rb {

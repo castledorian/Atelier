@@ -6,7 +6,7 @@ import type { PageProps } from './shared';
 
 function CreditTable({ rows, caption }: { rows: Credit[]; caption: string }) {
   return (
-    <div className="tbl-wrap">
+    <div className="tbl-wrap" tabIndex={0} role="group" aria-label="Tableau">
       <table className="tbl credits-tbl">
         <caption className="sr-only">{caption}</caption>
         <thead>

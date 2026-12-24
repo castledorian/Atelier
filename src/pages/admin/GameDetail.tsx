@@ -75,7 +75,7 @@ export function Activity({ g }: { g: GameStats }) {
       {g.loyalty.length > 0 && (
         <>
           <h2 className="subhead">Fidélité</h2>
-          <div className="adm-wrap">
+          <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
             <table className="adm-table">
               <caption className="sr-only">Fidélité des joueurs par jeu</caption>
               <thead>
@@ -113,7 +113,7 @@ export function Activity({ g }: { g: GameStats }) {
             Parties refusées par le serveur
             <Tip label="Comment lire">Beaucoup de refus pour une même raison, chez plusieurs élèves : la borne est sans doute trop stricte.</Tip>
           </h2>
-          <div className="adm-wrap">
+          <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
             <table className="adm-table">
               <caption className="sr-only">Parties refusées, par jeu et par raison</caption>
               <thead>
@@ -162,7 +162,7 @@ function CheatWho({ rows }: { rows: GameStats['cheat_students'] }) {
           vraisemblablement de la triche ; des refus répétés avec des valeurs proches de la limite sont plutôt un signe de borne trop stricte.
         </Tip>
       </h3>
-      <div className="adm-wrap">
+      <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
         <table className="adm-table">
           <caption className="sr-only">Élèves dont des parties ont été refusées</caption>
           <thead>
@@ -286,7 +286,7 @@ export function ByGrade({ g }: { g: GameStats }) {
       {rows.length === 0 ? (
         <p className="adm-note">Aucune partie libre pour ce jeu sur la période.</p>
       ) : (
-        <div className="adm-wrap">
+        <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
           <table className="adm-table">
             <caption className="sr-only">{gameName(game)} : résultats par niveau de classe et par mode</caption>
             <thead>
@@ -356,7 +356,7 @@ export function ByGrade({ g }: { g: GameStats }) {
       {classes.length === 0 ? (
         <p className="adm-note">Aucune classe de 3 joueurs ou plus pour ce jeu.</p>
       ) : (
-        <div className="adm-wrap">
+        <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
           <table className="adm-table">
             <caption className="sr-only">{gameName(game)} : résultats par classe</caption>
             <thead>

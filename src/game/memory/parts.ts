@@ -88,7 +88,6 @@ export interface Mote {
 export const INK_HI = '#2d2a24';
 export const GREEN = '#1f6b3f';
 export const GOLD = '#d49a1a';
-export const GOLD_D = '#8a5a00';
 export const PART_COLORS = [INK, RED, GREEN, GOLD, PAPER_HI];
 export const MAX_PARTS = 200;
 export const LEAD = 0.6; // pause avant la première tache de la suite

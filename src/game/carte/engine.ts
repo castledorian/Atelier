@@ -1,5 +1,5 @@
 import type { Sfx, SfxName } from '../audio';
-import { inkA, F_DISP, F_WORD, INK, MAP_GRID, MAP_NEIGH, MAP_SEA, PAPER, PAPER_HI, RED, RED_HI, TAU, clamp, rand } from '../canvas';
+import { inkA, F_DISP, F_WORD, INK, MAP_GRID, MAP_NEIGH, MAP_SEA, PAPER, PAPER_HI, RED, RED_HI, TAU, clamp, rand, rr } from '../canvas';
 import type { Grade } from '../grade';
 import type { Diff } from '../scoring';
 import { juiceFor, scaledCount } from '../feedback';
@@ -1144,7 +1144,7 @@ export class CarteGame {
     const bw = nice / kmPerPx;
     const bx = fx + 12;
     const by = fy + fh - 14 - Math.round(4 * uh);
-    c.fillStyle = 'rgba(250,245,232,.88)';
+    c.fillStyle = PAPER_HI;
     c.fillRect(bx - 6, by - 17 * uh, bw + 12, 28 * uh);
     c.strokeStyle = INK;
     c.lineWidth = 2;
@@ -1423,7 +1423,7 @@ export class CarteGame {
     const tx = clamp(x, this.fx + w / 2 + 4, Math.max(this.fx + w / 2 + 4, this.fx + this.fw - w / 2 - 4));
     const ty = clamp(y, this.fy + size, Math.max(this.fy + size, this.fy + this.fh - size));
     c.lineJoin = 'round';
-    c.strokeStyle = 'rgba(250,245,232,.94)';
+    c.strokeStyle = PAPER_HI;
     c.lineWidth = Math.max(4, size * 0.32);
     c.strokeText(text, tx, ty);
     c.fillStyle = col;
@@ -1585,13 +1585,15 @@ export class CarteGame {
     const ch = nar ? 54 : sm ? 44 : Math.round(62 * uh);
     const cx = W / 2 - cw / 2;
     const cy = nar ? 60 : sm ? 5 : 7;
-    c.fillStyle = INK;
-    c.fillRect(cx + 3, cy + 3, cw, ch);
+    c.fillStyle = 'rgba(8,18,38,.16)';
+    rr(c, cx, cy + 4, cw, ch, 12);
+    c.fill();
     c.fillStyle = PAPER_HI;
-    c.fillRect(cx, cy, cw, ch);
-    c.strokeStyle = INK;
-    c.lineWidth = 2;
-    c.strokeRect(cx, cy, cw, ch);
+    c.strokeStyle = inkA(.35);
+    c.lineWidth = 1.5;
+    rr(c, cx, cy, cw, ch, 12);
+    c.fill();
+    c.stroke();
     const o = this.state === 'reveal' || this.state === 'end' ? this.outcome : null;
     const p = o ? o.place : run.current;
     c.textAlign = 'center';
@@ -1617,7 +1619,8 @@ export class CarteGame {
       const el = this.state === 'ask' ? (this.gt - run.shownAt) / 1000 : 0;
       const k = clamp(1 - el / (lim ?? 10), 0, 1);
       c.fillStyle = lim === null ? inkA(.25) : k < 0.3 && Math.floor(this.gt / 160) % 2 ? RED_HI : RED;
-      c.fillRect(cx + 2, cy + ch - 8, (cw - 4) * k, 6);
+      rr(c, cx + 12, cy + ch - 9, Math.max(5, (cw - 24) * k), 5, 2.5);
+      c.fill();
     }
   }
 
@@ -1634,10 +1637,11 @@ export class CarteGame {
       const y = this.H - 34;
       c.globalAlpha = this.hintT > 5 ? Math.max(0, 6 - this.hintT) : 1;
       c.fillStyle = PAPER_HI;
-      c.fillRect(cx - w / 2, y - 16, w, 32);
-      c.strokeStyle = INK;
-      c.lineWidth = 2;
-      c.strokeRect(cx - w / 2, y - 16, w, 32);
+      c.strokeStyle = inkA(.35);
+      c.lineWidth = 1.5;
+      rr(c, cx - w / 2, y - 16, w, 32, 10);
+      c.fill();
+      c.stroke();
       c.fillStyle = INK;
       c.fillText(text, cx, y + 1);
       c.globalAlpha = 1;
@@ -1654,10 +1658,11 @@ export class CarteGame {
     const y = this.fy + this.fh + Math.min(46, below / 2);
     c.globalAlpha = this.hintT > 6 ? Math.max(0, 7 - this.hintT) : 1;
     c.fillStyle = PAPER_HI;
-    c.fillRect(this.W / 2 - w / 2, y - 16, w, 32);
-    c.strokeStyle = INK;
-    c.lineWidth = 2;
-    c.strokeRect(this.W / 2 - w / 2, y - 16, w, 32);
+    c.strokeStyle = inkA(.35);
+    c.lineWidth = 1.5;
+    rr(c, this.W / 2 - w / 2, y - 16, w, 32, 10);
+    c.fill();
+    c.stroke();
     c.fillStyle = INK;
     c.fillText(text, this.W / 2, y + 1);
     c.globalAlpha = 1;
@@ -1688,11 +1693,12 @@ export class CarteGame {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     const w = c.measureText(b.text).width + 36;
-    c.fillStyle = 'rgba(250,245,232,.94)';
-    c.fillRect(-w / 2, -34, w, 60);
+    c.fillStyle = PAPER_HI;
     c.strokeStyle = RED;
     c.lineWidth = 3;
-    c.strokeRect(-w / 2, -34, w, 60);
+    rr(c, -w / 2, -34, w, 60, 14);
+    c.fill();
+    c.stroke();
     c.fillStyle = RED;
     c.fillText(b.text, 0, -2);
     c.font = `${Math.round(15 * this.wordScale)}px ${F_WORD}`;

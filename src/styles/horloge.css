@@ -156,7 +156,7 @@
 .hl-min {
   fill: var(--encre-douce);
   font-family: var(--font-body, inherit);
-  font-size: 10px;
+  font-size: var(--texte-mention);
   font-weight: 700;
 }
 .hl-clock[data-small] .hl-num {
@@ -426,17 +426,6 @@
   color: var(--jeu-encre);
   white-space: nowrap;
 }
-.hl-howto-ico {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--rayon-controle);
-  background: var(--jeu-voile);
-  color: var(--jeu-encre);
-}
-
 /* paysage bas (TBI, ordinateur portable) : le cadran à gauche, les réponses à droite */
 @media (min-aspect-ratio: 13/8) and (min-width: 760px) {
   .hl {
@@ -484,7 +473,7 @@
     font-size: var(--texte-chapo);
   }
   .hl-choice-words {
-    font-size: 12.5px;
+    font-size: var(--texte-detail);
   }
   .hl-step {
     width: 50px;

@@ -111,7 +111,7 @@ const BASE: Record<Exclude<Difficulty, 'perso'>, DiffConfig> = {
   },
   standard: {
     label: 'Standard',
-    tagline: 'Je tape déjà un peu : l’équilibre d’origine, avec une difficulté qui monte sans à-coups.',
+    tagline: 'Je tape déjà un peu. La difficulté monte doucement.',
     lives: 3,
     maxLives: MAX_LIVES,
     bossLife: true,

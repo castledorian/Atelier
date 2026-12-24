@@ -1,98 +1,146 @@
-/* Menu de lancement commun aux huit jeux (GameMenu.tsx) : composant « MenuJeu » du système de design.
-   Une seule feuille pour les huit menus ; la couleur vient de `data-jeu` (jetons jeu-*). Aucune valeur en dur. */
+/* Menu de lancement commun aux dix jeux (GameMenu.tsx) : composant « MenuJeu » du système de design.
+   Deux volets : à gauche l'identité du jeu, dans sa couleur ; à droite les choix, puis « Jouer » toujours visible.
+   La couleur vient de `data-jeu` (jetons jeu-*). La carte n'est jamais réduite : seuls les choix défilent si l'écran est bas. */
 
+/* Un seul fond derrière le menu, sur tout l'écran : la scène du jeu se devine dessous. */
+.overlay--menu {
+  position: fixed;
+  padding: var(--esp-5);
+  background: var(--voile-menu);
+}
 .gm {
   position: relative;
   width: 100%;
-  max-width: 580px;
-  max-height: calc(100dvh - 20px);
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-4);
-  padding: var(--esp-4) var(--esp-5) var(--esp-5);
+  max-width: 980px;
+  max-height: 100%;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  padding: 0;
   border-radius: var(--rayon-xxl);
+  background: var(--papier);
   background-image: none;
+  box-shadow: var(--ombre-4);
   font-family: var(--font-texte);
-  font-size: 17px;
-  line-height: 26px;
+  font-size: var(--texte-article);
+  line-height: 1.5;
   color: var(--encre);
   text-align: left;
 }
 .gm::before {
   display: none;
 }
-/* Sur un petit écran, le menu défile au lieu d'écraser son en-tête : aucun bloc ne rétrécit. */
-.gm > * {
-  flex-shrink: 0;
+
+/* Volet du jeu */
+.gm-volet,
+.gm-tete {
+  background-color: var(--marine);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 45%, rgba(8, 18, 38, 0.18));
+  color: var(--sur-accent);
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+  .gm-volet,
+  .gm-tete {
+    background-color: color-mix(in srgb, var(--jeu) 74%, var(--marine-950));
+  }
+}
+.gm-volet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  min-height: 0;
+  padding: var(--esp-4) var(--esp-5) var(--esp-6);
 }
 .gm-haut {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--esp-3);
-  margin: 0 0 calc(-1 * var(--esp-1)) calc(-1 * var(--esp-2));
+  margin-left: calc(-1 * var(--esp-3));
 }
-.gm-joueur {
-  margin: 0;
-  font-size: var(--texte-compact);
-  line-height: 20px;
-  color: var(--encre-douce);
+.gm-volet .gm-retour,
+.gm-tete .gm-retour {
+  color: var(--sur-accent);
 }
-
-/* L'en-tête : l'illustration du jeu (comme sur sa carte d'accueil), puis matière, nom et une phrase */
-.gm-couv {
-  position: relative;
-  overflow: hidden;
-  border-radius: 18px;
-  background: var(--jeu-voile);
-  box-shadow: var(--ombre-cahier);
+.gm-volet .gm-retour:hover,
+.gm-tete .gm-retour:hover {
+  background: rgba(255, 255, 255, 0.16);
 }
-.gm-couv {
-  display: grid;
-  grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
-  align-items: stretch;
+.gm-volet .gm-retour:focus-visible,
+.gm-tete .gm-retour:focus-visible {
+  outline: 3px solid var(--dore-300);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 .gm-art {
   overflow: hidden;
+  border-radius: var(--rayon-xl);
   background: var(--jeu-voile);
+  box-shadow: var(--ombre-3);
 }
 .gm-art .ga {
+  display: block;
+  width: 100%;
   height: 100%;
 }
 .gm-etiquette {
-  position: relative;
-  align-self: center;
-  padding: var(--esp-3) var(--esp-4);
-  background: var(--papier-clair);
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  min-width: 0;
 }
 .gm-matiere {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--esp-2);
+  gap: var(--esp-1) var(--esp-2);
   margin: 0;
-  align-self: flex-start;
-  color: var(--jeu-encre);
-  font: 700 14px/22px var(--font-texte);
-  text-transform: none;
-  letter-spacing: 0;
+  font: 700 15px/22px var(--font-texte);
+}
+.gm-volet .at-beta {
+  border-color: currentColor;
+  background: transparent;
+  color: var(--dore-200);
 }
 .gm-titre {
-  margin: 2px 0 0;
-  font: 700 clamp(30px, 6vw, 40px) / 1.1 var(--font-texte);
-  color: var(--encre);
+  margin: var(--esp-1) 0 0;
+  font: 700 clamp(30px, 3.2vw, 40px) / 1.12 var(--font-texte);
+  color: inherit;
+  text-wrap: balance;
 }
 .gm-phrase {
-  margin: var(--esp-1) 0 0;
+  margin: var(--esp-2) 0 0;
   font-size: var(--texte-article);
-  line-height: 26px;
-  color: var(--encre-douce);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.gm-joueur {
+  margin: var(--esp-3) 0 0;
+  font-size: var(--texte-compact);
+}
+
+/* Volet des choix : les choix (qui peuvent défiler), puis le pied toujours visible */
+.gm-reglage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.gm-defile {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  padding: var(--esp-6) var(--esp-6) var(--esp-4);
+}
+.gm-defile > * {
+  flex-shrink: 0;
+}
+.gm-pied {
+  flex: none;
+  display: grid;
+  gap: var(--esp-3);
+  padding: var(--esp-4) var(--esp-6) var(--esp-4);
+  border-top: 1px solid var(--trait);
+}
+.gm-pied > .gm-liens {
+  margin-left: calc(-1 * var(--esp-4));
 }
 
 /* Blocs : difficulté, choix du jeu, options */
@@ -136,6 +184,7 @@
   color: var(--sur-encre-jeu, var(--sur-accent));
 }
 .gm-aide {
+  text-wrap: pretty;
   margin: var(--esp-1) 0 0;
   font-size: var(--texte-standard);
   line-height: 22px;
@@ -186,6 +235,7 @@
   color: var(--jeu-encre);
 }
 .gm-carte__texte {
+  text-wrap: pretty;
   font-size: var(--texte-compact);
   line-height: 20px;
   color: var(--encre-douce);
@@ -202,10 +252,9 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--esp-3);
-  margin-top: var(--esp-1);
 }
 .gm-jouer {
-  min-width: 168px;
+  min-width: 180px;
 }
 .gm-record {
   margin: 0 0 0 auto;
@@ -213,7 +262,7 @@
   color: var(--encre-douce);
 }
 .gm-note {
-  margin: calc(-1 * var(--esp-2)) 0 0;
+  margin: 0;
   font-size: var(--texte-compact);
   line-height: 20px;
   color: var(--encre-douce);
@@ -223,8 +272,6 @@
   flex-wrap: wrap;
   gap: var(--esp-1) var(--esp-2);
   margin: 0;
-  padding-top: var(--esp-3);
-  border-top: 1px solid var(--trait);
 }
 .gm-liens .at-btn {
   min-height: 44px;
@@ -234,20 +281,73 @@
   color: var(--jeu-encre);
 }
 
-/* Rubriques (Comment jouer, Scores, Mes progrès, Réglages) */
+/* Rubriques (Comment jouer, Scores, Mes progrès, Réglages) : un bandeau à la couleur du jeu, puis le contenu */
 .gm--rubrique {
-  gap: var(--esp-3);
+  display: flex;
+  flex-direction: column;
+  max-width: 720px;
 }
-.gm-filet {
-  height: 8px;
-  margin: 0 calc(-1 * var(--esp-5));
-  background: var(--jeu);
+.gm-tete {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-3) var(--esp-4);
+}
+.gm-tete .gm-retour {
+  justify-self: start;
 }
 .gm-titre--rubrique {
-  font-size: 30px;
+  margin: 0;
+  font: 700 26px/1.2 var(--font-texte);
+  text-align: center;
 }
 .gm-corps {
+  flex: 1 1 auto;
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--esp-5) var(--esp-6) var(--esp-6);
+}
+
+/* Comment jouer : un pictogramme (ou une touche), une phrase */
+.gm .howto-list {
+  gap: var(--esp-4);
+  font-size: var(--texte-article);
+  line-height: 1.45;
+}
+.gm .howto {
+  grid-template-columns: minmax(52px, auto) 1fr;
+  gap: var(--esp-4);
+  align-items: center;
+}
+.howto-pic {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--rayon-l);
+  background: var(--jeu-voile);
+  color: var(--jeu-encre);
+}
+.howto-pic svg {
+  width: 26px;
+  height: 26px;
+}
+.gm .kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 var(--esp-2);
+  border: 2px solid var(--trait-fort);
+  border-bottom-width: 4px;
+  border-radius: var(--rayon-m);
+  background: var(--papier-clair);
+  box-shadow: none;
+  font: 700 16px/1 var(--font-texte);
 }
 
 /* Focus */
@@ -258,39 +358,108 @@
   box-shadow: 0 0 0 7px var(--papier-clair);
 }
 
-/* Téléphone */
-@media (max-width: 559px) {
+/* Aide du choix en cours : sur téléphone, elle remplace les textes de toutes les cartes */
+.gm-aide--choix {
+  display: none;
+}
+
+/* Tablette en portrait et téléphone : un volet au-dessus de l'autre */
+@media (max-width: 819px) {
   .gm {
-    gap: var(--esp-3);
-    padding: var(--esp-3) var(--esp-3) var(--esp-4);
-    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    max-width: 620px;
   }
-  .gm-couv {
-    grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+  .gm-volet {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+    gap: var(--esp-3) var(--esp-4);
+    align-items: center;
+    padding: var(--esp-3) var(--esp-5) var(--esp-5);
   }
-  .gm-etiquette {
-    padding: var(--esp-2) var(--esp-3);
+  .gm-haut {
+    grid-column: 1 / -1;
+  }
+  .gm-reglage {
+    flex: 1 1 auto;
+  }
+  .gm-defile {
+    padding: var(--esp-5) var(--esp-5) var(--esp-4);
+  }
+  .gm-pied {
+    padding: var(--esp-3) var(--esp-5) var(--esp-4);
+  }
+}
+
+/* Téléphone : le menu est l'écran */
+@media (max-width: 559px) {
+  .overlay--menu {
+    padding: 0;
+    align-items: stretch;
+  }
+  .gm,
+  .gm--rubrique {
+    max-width: none;
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .gm-volet {
+    grid-template-columns: 104px minmax(0, 1fr);
+    padding: max(var(--esp-1), env(safe-area-inset-top)) var(--esp-4) var(--esp-4);
+    gap: var(--esp-1) var(--esp-4);
+  }
+  .gm-art {
+    border-radius: var(--rayon-l);
+  }
+  .gm-matiere {
+    font-size: var(--texte-detail);
+    line-height: 20px;
   }
   .gm-titre {
+    margin: 0;
     font-size: 26px;
   }
-  .gm-filet {
-    margin: 0 calc(-1 * var(--esp-3));
-  }
   .gm-phrase {
-    font-size: 17px;
-    line-height: 24px;
+    margin-top: var(--esp-1);
+    font-size: var(--texte-standard);
+    line-height: 1.35;
+  }
+  .gm-joueur {
+    margin-top: var(--esp-1);
+    font-size: var(--texte-detail);
+  }
+  .gm-defile {
+    gap: var(--esp-4);
+    padding: var(--esp-4) var(--esp-4) var(--esp-3);
+  }
+  .gm-pied {
+    gap: var(--esp-1);
+    padding: var(--esp-3) var(--esp-4) max(var(--esp-2), env(safe-area-inset-bottom));
+    background: var(--papier-clair);
+    box-shadow: 0 -6px 18px -12px rgba(8, 18, 38, 0.5);
+  }
+  .gm-action {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: var(--esp-2);
+  }
+  .gm-action .at-btn {
+    min-width: 0;
+    min-height: 54px;
+    padding-inline: var(--esp-2);
   }
   .gm-record {
-    margin-left: 0;
-    width: 100%;
+    grid-column: 1 / -1;
+    margin: 0;
+    text-align: center;
   }
-  .gm-jouer {
-    min-width: 0;
-    padding: 0 var(--esp-5);
-  }
-  .gm-liens {
+  .gm-pied > .gm-liens {
+    flex-wrap: nowrap;
+    justify-content: space-between;
     gap: 0;
+    margin: 0 calc(-1 * var(--esp-2));
   }
   .gm-liens .at-btn {
     padding: 0 var(--esp-2);
@@ -300,12 +469,118 @@
     width: 18px;
     height: 18px;
   }
+  .gm-carte {
+    align-content: center;
+  }
+  .gm-carte__texte {
+    display: none;
+  }
+  .gm-aide--choix {
+    display: block;
+  }
+  .gm-seg {
+    max-width: none;
+  }
+  .gm-corps {
+    padding: var(--esp-4) var(--esp-4) var(--esp-5);
+  }
+  .gm-tete {
+    grid-template-columns: auto 1fr;
+    padding: max(var(--esp-2), env(safe-area-inset-top)) var(--esp-2) var(--esp-2);
+  }
+  .gm-titre--rubrique {
+    font-size: 22px;
+    text-align: left;
+  }
+}
+
+/* Écran bas (portable d'école 1024 × 600, téléphone couché) : on resserre au lieu de réduire */
+@media (min-width: 820px) and (max-height: 700px) {
+  .overlay--menu {
+    padding: var(--esp-3);
+  }
+  .gm-volet {
+    gap: var(--esp-3);
+    padding-bottom: var(--esp-4);
+  }
+  .gm-art {
+    max-height: 32vh;
+  }
+  .gm-defile {
+    gap: var(--esp-4);
+    padding: var(--esp-4) var(--esp-5) var(--esp-3);
+  }
+  .gm-pied {
+    gap: var(--esp-2);
+    padding: var(--esp-3) var(--esp-5);
+  }
+}
+
+/* Téléphone couché : deux volets, l'illustration s'efface */
+@media (orientation: landscape) and (max-height: 460px) {
+  .overlay--menu {
+    padding: 0;
+    align-items: stretch;
+  }
+  .gm:not(.gm--rubrique) {
+    display: grid;
+    grid-template-columns: minmax(0, 32fr) minmax(0, 68fr);
+    max-width: none;
+    height: 100%;
+    border-radius: 0;
+  }
+  .gm-volet {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-3);
+    padding: var(--esp-2) var(--esp-4) var(--esp-3);
+  }
+  .gm-haut {
+    align-self: flex-start;
+  }
+  .gm-art,
+  .gm-carte__texte {
+    display: none;
+  }
+  .gm-aide--choix {
+    display: block;
+  }
+  .gm-titre {
+    font-size: 26px;
+  }
+  .gm-choix[data-n] {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+  .gm-defile {
+    gap: var(--esp-3);
+    padding: var(--esp-3) var(--esp-4);
+  }
+  .gm-pied {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--esp-3);
+    padding: var(--esp-2) var(--esp-4);
+  }
+}
+
+/* Grand écran et tableau interactif : tout grandit d'un même pas, lisible du fond de la classe */
+@media (min-width: 1500px) and (min-height: 860px) {
+  .gm {
+    zoom: 1.15;
+  }
+}
+@media (min-width: 1900px) and (min-height: 1000px) {
+  .gm {
+    zoom: 1.35;
+  }
 }
 
 /* Réviser une table (Course à l'encre) */
 .gm-reviser {
   min-height: 44px;
-  justify-self: center;
+  justify-self: start;
 }
 .gm-tables {
   display: grid;

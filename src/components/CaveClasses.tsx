@@ -22,7 +22,7 @@ export default function CaveClasses({ onNames, count, onPick }: { onNames: (name
         const all = await Promise.all(schools.map(async (school) => ({ school, classes: await T.listClasses(school.id) })));
         if (alive) setGroups(all);
       } catch {
-        if (alive) setError('Impossible de charger tes classes pour l’instant.');
+        if (alive) setError('Impossible de charger vos classes pour l’instant.');
       }
     })();
     return () => {

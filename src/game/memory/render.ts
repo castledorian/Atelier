@@ -1,7 +1,7 @@
 import { multFor } from '../scoring';
 import { MAX_LIVES, MEMORY_DIFF, PAGES, perPage, stageOf, suiteStep, totalOf } from './rounds';
-import { clamp, F_DISP, INK, PAPER_HI, rand, readTheme, RED, TAU } from '../canvas';
-import { backOut, BLOT, fmt, FRONT, GOLD, GOLD_D, GREEN, heart, HINT, LEAD, PART_COLORS, smooth, VARIANTS } from './parts';
+import { clamp, F_DISP, GOLD_D, INK, PAPER_HI, rand, readTheme, RED, TAU } from '../canvas';
+import { backOut, BLOT, fmt, FRONT, GOLD, GREEN, heart, HINT, LEAD, PART_COLORS, smooth, VARIANTS } from './parts';
 import { MemoryBase } from './base';
 
 /** Le dessin du jeu : tout ce qui s'affiche sur le canevas, sans toucher à la logique de la partie. */

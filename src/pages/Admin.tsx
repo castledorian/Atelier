@@ -180,7 +180,7 @@ export default function Admin({ email, onHome, onSignOut }: Props) {
 
           {tab === 'invites' && <AdminInvitations onSignOut={onSignOut} />}
           {tab === 'overview' && (ov ? <OverviewPanel ov={ov} query={q} onQuery={setQ} onOpenSchool={(id) => void openSchool(id)} /> : wait(ov))}
-          {tab === 'school' && (sch ? <SchoolPanel sch={sch} busy={busy} onObserve={(w) => void observe(w)} /> : wait(sch, 'Choisis une école dans la vue d’ensemble.'))}
+          {tab === 'school' && (sch ? <SchoolPanel sch={sch} busy={busy} onObserve={(w) => void observe(w)} /> : wait(sch, 'Choisissez une école dans la vue d’ensemble.'))}
           {tab === 'balance' &&
             (bal ? (
               <AdminBalance

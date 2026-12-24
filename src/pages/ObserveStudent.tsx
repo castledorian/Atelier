@@ -131,7 +131,7 @@ function Runs({ account }: { account: StudentAccount }) {
       {!runs && !err && <p className="mt-4 text-[15px]">Chargement…</p>}
       {runs && runs.length === 0 && <p className="mt-4 text-[15px]">Aucune partie envoyée pour l’instant.</p>}
       {runs && runs.length > 0 && (
-        <div className="adm-wrap">
+        <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
           <table className="adm-table">
             <thead>
               <tr>

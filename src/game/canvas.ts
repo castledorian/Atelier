@@ -24,6 +24,8 @@ export let CARD_LO = '#efe5cc';
 export let CARD_OK = '#dff0e4';
 export let CARD_BAD = '#f7d9d2';
 export let GREEN_UI = '#1f6b3f';
+/** Doré assez contrasté pour du texte (points, vitesse, multiplicateur). */
+export let GOLD_D = '#8a5a00';
 /** Cartographe : mer, pays voisins, quadrillage. */
 export let INK_RGB = '27,25,21';
 /** Encre du moment (sombre sur papier clair, ivoire sur papier sombre) avec transparence. */
@@ -33,8 +35,8 @@ export let MAP_NEIGH = '#e9e0c7';
 export let MAP_GRID = 'rgba(27,25,21,.2)';
 
 /** Palette du thème sombre : papier bleu nuit, encre ivoire. Les moteurs relisent ces valeurs à chaque dessin. */
-const LIGHT = { INK: '#142b50', PAPER: '#f7f3ec', PAPER_HI: '#fffdf8', HEAD: '#ece6d8', RED: '#b02a18', RED_HI: '#f2603f', INK_LIQ: '#142b50', INK_LIQ_HI: '#2d2a24', CARD_LO: '#efe5cc', CARD_OK: '#dff0e4', CARD_BAD: '#f7d9d2', GREEN_UI: '#1f6b3f', MAP_SEA: '#e1e3d3', MAP_NEIGH: '#e9e0c7', MAP_GRID: 'rgba(27,25,21,.2)', INK_RGB: '27,25,21' };
-const DARK = { INK: '#f3eee2', PAPER: '#1d2f52', PAPER_HI: '#243864', HEAD: '#172746', RED: '#e8664f', RED_HI: '#ff8a6d', INK_LIQ: '#2c4a8c', INK_LIQ_HI: '#3d62ac', CARD_LO: '#1b2c4d', CARD_OK: '#244a39', CARD_BAD: '#53303a', GREEN_UI: '#86d0a2', MAP_SEA: '#13213c', MAP_NEIGH: '#22385f', MAP_GRID: 'rgba(243,238,226,.16)', INK_RGB: '243,238,226' };
+const LIGHT = { INK: '#142b50', PAPER: '#f7f3ec', PAPER_HI: '#fffdf8', HEAD: '#ece6d8', RED: '#b02a18', RED_HI: '#f2603f', INK_LIQ: '#142b50', INK_LIQ_HI: '#2d2a24', CARD_LO: '#efe5cc', CARD_OK: '#dff0e4', CARD_BAD: '#f7d9d2', GREEN_UI: '#1f6b3f', GOLD_D: '#8a5a00', MAP_SEA: '#e1e3d3', MAP_NEIGH: '#e9e0c7', MAP_GRID: 'rgba(27,25,21,.2)', INK_RGB: '27,25,21' };
+const DARK = { INK: '#f3eee2', PAPER: '#1d2f52', PAPER_HI: '#243864', HEAD: '#172746', RED: '#e8664f', RED_HI: '#ff8a6d', INK_LIQ: '#2c4a8c', INK_LIQ_HI: '#3d62ac', CARD_LO: '#1b2c4d', CARD_OK: '#244a39', CARD_BAD: '#53303a', GREEN_UI: '#86d0a2', GOLD_D: '#f5b536', MAP_SEA: '#13213c', MAP_NEIGH: '#22385f', MAP_GRID: 'rgba(243,238,226,.16)', INK_RGB: '243,238,226' };
 
 function setPalette(t: Theme_) {
   const p = t === 'dark' ? DARK : LIGHT;
@@ -50,6 +52,7 @@ function setPalette(t: Theme_) {
   CARD_OK = p.CARD_OK;
   CARD_BAD = p.CARD_BAD;
   GREEN_UI = p.GREEN_UI;
+  GOLD_D = p.GOLD_D;
   MAP_SEA = p.MAP_SEA;
   MAP_NEIGH = p.MAP_NEIGH;
   MAP_GRID = p.MAP_GRID;

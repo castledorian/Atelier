@@ -1,3 +1,4 @@
+import { HowPic } from '../components/HowPic';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { GameMenu, GameSub } from '../components/GameMenu';
@@ -75,19 +76,19 @@ export function SpellingMenu({ view, setView, level, diff, setDiff, hint, settin
       body = (
         <ul className="howto-list">
           <li className="howto">
-            <kbd className="kbd">👁</kbd>
+            <HowPic id="oeil" />
             <span>Une phrase cache <strong>une faute</strong>&nbsp;: trouve-la.</span>
           </li>
           <li className="howto">
-            <kbd className="kbd">☝</kbd>
+            <HowPic id="main" />
             <span>Touche le mot mal écrit, puis choisis (ou écris) la bonne orthographe.</span>
           </li>
           <li className="howto">
-            <kbd className="kbd">♥</kbd>
+            <HowPic id="coeur" />
             <span>Une erreur coûte une vie. Dix phrases par partie.</span>
           </li>
           <li className="howto">
-            <kbd className="kbd">💡</kbd>
+            <HowPic id="ampoule" />
             <span>Chaque phrase donne une astuce pour retenir la règle (voir « Mes progrès »).</span>
           </li>
         </ul>

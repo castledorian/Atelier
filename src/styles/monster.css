@@ -195,7 +195,7 @@
   background: transparent;
   color: rgba(236, 226, 203, 0.8);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--texte-detail);
   letter-spacing: 0.04em;
   text-transform: none;
   text-decoration: underline;

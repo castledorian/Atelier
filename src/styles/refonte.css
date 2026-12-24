@@ -300,7 +300,6 @@
   border-radius: 2px;
   background: transparent;
   font-size: var(--texte-detail);
-  mix-blend-mode: multiply;
 }
 
 /* ─── L'accueil ─── */

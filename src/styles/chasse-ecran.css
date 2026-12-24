@@ -537,7 +537,7 @@
   background-position: 0 calc(-0.6em);
   background-origin: content-box;
   background-clip: padding-box;
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: var(--ombre-2);
   font-size: clamp(20px, 4.2cqi, 34px);
   line-height: var(--lh);
 }
@@ -1035,7 +1035,7 @@ button.hx-w:enabled:active {
 }
 .pw-doc .hx-demo .hx-sheet {
   font-size: clamp(13px, min(3.4cqi, 9cqh), 26px);
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: var(--ombre-1);
 }
 .pw-doc .hx-demo .hx-choices {
   font-size: clamp(12px, min(3cqi, 7cqh), 20px);
@@ -1077,7 +1077,7 @@ button.hx-w:enabled:active {
   text-align: center;
 }
 .prog-tiles dt {
-  font-size: 13px;
+  font-size: var(--texte-detail);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1155,7 +1155,7 @@ button.hx-w:enabled:active {
   font-size: var(--texte-standard);
 }
 .prog-badge {
-  font-size: 13px;
+  font-size: var(--texte-detail);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-ink);

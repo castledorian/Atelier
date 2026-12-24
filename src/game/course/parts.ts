@@ -82,7 +82,6 @@ export const INK_HI = '#2d2a24';
 export const GREEN = '#1f6b3f';
 export const GOLD = '#d49a1a';
 /** doré foncé pour le texte : lisible sur le papier (contraste ≥ 4,5:1) */
-export const GOLD_D = '#8a5a00';
 export const F_NUM = 'Andika, "Segoe UI", system-ui, sans-serif';
 export const PART_COLORS = [INK, RED, GREEN, GOLD, PAPER_HI];
 export const MAX_PARTS = 260;

@@ -85,19 +85,19 @@ export const remove = (table: string, query: string, token: string) =>
 export function explain(e: unknown): string {
   const code = e instanceof ApiError ? e.code : '';
   const map: Record<string, string> = {
-    network: 'Pas de connexion au serveur. Vérifie ta connexion internet puis réessaie.',
+    network: 'Pas de connexion au serveur. Vérifier la connexion internet, puis réessayer.',
     no_server: 'Le serveur n’est pas configuré dans ce site.',
     invalid_code: 'Ce code n’existe pas. Vérifie-le (8 caractères) ou demande-le à ton enseignant.',
-    rate_limited: 'Trop d’essais. Attends quelques minutes puis réessaie.',
-    invalid_credentials: 'Email ou mot de passe incorrect.',
-    email_not_confirmed: 'Email pas encore confirmé : clique sur le lien reçu par email.',
-    user_already_exists: 'Un compte existe déjà avec cet email : connecte-toi.',
+    rate_limited: 'Trop d’essais. Il faut attendre quelques minutes avant de réessayer.',
+    invalid_credentials: 'E-mail ou mot de passe incorrect.',
+    email_not_confirmed: 'E-mail pas encore confirmé : cliquez sur le lien reçu par e-mail.',
+    user_already_exists: 'Un compte existe déjà avec cet e-mail. Connectez-vous.',
     weak_password: 'Mot de passe trop faible (8 caractères minimum).',
-    over_email_send_rate_limit: 'Trop d’emails envoyés pour l’instant. Réessaie dans une heure.',
-    over_request_rate_limit: 'Trop de demandes. Réessaie dans quelques minutes.',
-    email_address_invalid: 'Adresse email invalide.',
+    over_email_send_rate_limit: 'Trop d’e-mails envoyés pour l’instant. Réessayez dans une heure.',
+    over_request_rate_limit: 'Trop de demandes. Réessayer dans quelques minutes.',
+    email_address_invalid: 'Adresse e-mail invalide.',
     signup_disabled: 'Les inscriptions sont fermées sur ce serveur.',
-    not_authenticated: 'Session expirée : reconnecte-toi.',
+    not_authenticated: 'Session expirée : il faut se reconnecter.',
     forbidden: 'Action non autorisée.',
     invalid_name: 'Nom invalide (2 à 80 caractères pour une école, 1 à 24 pour un élève).',
     too_many_schools: 'Limite atteinte : 3 écoles par compte.',
@@ -109,9 +109,9 @@ export function explain(e: unknown): string {
     confirmation_mismatch: 'L’adresse e-mail recopiée n’est pas la bonne. Rien n’a été supprimé.',
     limit_reached: 'Limite atteinte pour cette école.',
     too_many: 'Trop de noms d’un coup (60 maximum).',
-    invitation_required: 'La création d’une école demande un code d’invitation. Demande-le à l’administrateur du site.',
+    invitation_required: 'La création d’une école demande un code d’invitation. Demandez-le à l’administrateur du site.',
   };
   if (map[code]) return map[code];
   if (/password/i.test(code)) return 'Mot de passe refusé (8 caractères minimum).';
-  return 'Une erreur est survenue. Réessaie dans un instant.';
+  return 'Une erreur est survenue. Réessayer dans un instant.';
 }

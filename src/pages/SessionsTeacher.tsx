@@ -25,7 +25,7 @@ import { fmt } from '../game/format';
 
 /** Détail de chaque jeu, montré dans la bulle « i » du formulaire (la page reste courte). */
 const GAME_HELP: Record<string, string> = {
-  typing: 'Choisis la difficulté ; « Perso » ouvre les réglages détaillés.',
+  typing: 'Choisissez la difficulté ; « Perso » ouvre les réglages détaillés.',
   math: 'Les calculs suivent le programme du niveau ; la difficulté règle le temps et l’indulgence.',
   spelling: 'Dix phrases par essai. La difficulté règle le nombre de propositions et l’indice.',
   lexique: 'Synonymes, contraires, familles de mots. La difficulté règle vitesse, nombre de mots et vies.',
@@ -267,7 +267,7 @@ export function SessionsPanel({ cls, act }: { cls: ClassRow; act: Act }) {
         <h2 id="sform-h" className="subhead mb-2">
           {draft.id ? 'Modifier la séance' : 'Nouvelle séance'}
           <Tip label="À propos de ce réglage">
-            {GAME_HELP[draft.game]} Seul le meilleur essai de chaque élève compte ; tu vois tous ses essais.
+            {GAME_HELP[draft.game]} Seul le meilleur essai de chaque élève compte ; vous voyez tous ses essais.
           </Tip>
         </h2>
         <form className="form" onSubmit={save}>

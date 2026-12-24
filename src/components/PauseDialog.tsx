@@ -24,7 +24,7 @@ export function PauseDialog({
   return (
     <PausePanel onResume={onResume} onRestart={onRestart} onMenu={onMenu} onHome={onHome}>
       <Switch checked={settings.sound} onChange={(v) => onChange({ sound: v })} label="Son" hint="Bruitages et voix du jeu." />
-      <Switch checked={settings.shake} onChange={(v) => onChange({ shake: v })} label="Secousses" hint="L'écran tremble quand on se trompe." />
+      <Switch checked={settings.shake} onChange={(v) => onChange({ shake: v })} label="Secousses" hint="L’écran tremble quand on se trompe." />
       <Switch checked={settings.comfort} onChange={(v) => onChange({ comfort: v })} label="Lecture confortable" hint="Lettres plus espacées, lignes plus aérées." />
     </PausePanel>
   );

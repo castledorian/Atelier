@@ -67,7 +67,7 @@ export function Sheet({ round, sfx, tuto, corrected, onWritten, onTap }: { round
               <button type="button" className={`hx-w${bad ? ' bad' : ''}`} disabled={step !== 'tap' || bad} onClick={() => onTap(i)}>
                 {text}
               </button>
-              {tuto && i === target && step === 'tap' && round.badTaps.length === 0 && <span className="hx-point">Touche ce mot !</span>}
+              {tuto && i === target && step === 'tap' && round.badTaps.length === 0 && <span className="hx-point"><span className="sr-only">Touche ce mot !</span></span>}
             </span>
           );
         })}

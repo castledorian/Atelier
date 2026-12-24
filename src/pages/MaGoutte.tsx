@@ -4,6 +4,7 @@ import { FoodArt } from '../components/FoodArt';
 import GiftReveal from '../components/GiftReveal';
 import { GoutteArt } from '../components/GoutteArt';
 import type { ArtMood } from '../components/GoutteArt';
+import { ICONS } from '../components/SideNav';
 import { Tip } from '../components/Tip';
 import { useGoutte } from '../components/useGoutte';
 import { useGoutteSound } from '../components/useGoutteSound';
@@ -197,7 +198,7 @@ export default function MaGoutte({ token, onBack, readOnly = false }: { token: s
 
   const soundBtn = (
     <button type="button" className="mg-sound" aria-pressed={sound.on} onClick={sound.toggle}>
-      <span aria-hidden="true">{sound.on ? '♪' : '×'}</span> Son {sound.on ? 'activé' : 'coupé'}
+      {sound.on ? ICONS.son : ICONS.muet} Son {sound.on ? 'activé' : 'coupé'}
     </button>
   );
 
@@ -221,12 +222,12 @@ export default function MaGoutte({ token, onBack, readOnly = false }: { token: s
   // ─── Une rubrique ouverte : elle prend toute la page, avec un retour vers la goutte ───
   if (menu) {
     return (
-      <Frame theme="cahier">
+      <Frame theme="cahier" wide>
         <div className="card-top">
           <BackButton label="Ma goutte" onClick={() => setMenu(null)} />
           {soundBtn}
         </div>
-        <h1 className="subhead mg-title">{MENU_TITLE[menu]}</h1>
+        <h1 className="title-sm mg-title">{MENU_TITLE[menu]}</h1>
 
         {menu === 'dress' && (
           <section className="mg-dress" aria-label="Habiller ta goutte">
@@ -423,12 +424,12 @@ export default function MaGoutte({ token, onBack, readOnly = false }: { token: s
 
   // ─── L'écran principal : la goutte, ses besoins, la nourrir, la caresser ───
   return (
-    <Frame theme="cahier">
+    <Frame theme="cahier" wide>
       <div className="card-top">
         <BackButton onClick={onBack} />
         {!readOnly && soundBtn}
       </div>
-      <h1 className="sr-only">Ma goutte</h1>
+      <h1 className="title-sm mg-title">Ma goutte</h1>
 
       <section className="mg-hero" aria-label="Ta goutte">
         <div className="mg-habitat" data-stage={stage} style={{ ['--gc' as string]: color }}>

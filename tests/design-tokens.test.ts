@@ -33,6 +33,6 @@ test('couleurs : pas plus de 207 hexadécimaux écrits en dur', () => {
   assert.ok(distinct(/#[0-9a-fA-F]{6}\b/g) <= 207);
 });
 
-test('tailles de texte : au plus 19 valeurs en pixels écrites en dur', () => {
-  assert.ok(distinct(/font-size: ?\d+(?:\.\d+)?px/g) <= 19);
+test('tailles de texte : au plus 15 valeurs en pixels écrites en dur', () => {
+  assert.ok(distinct(/font-size: ?\d+(?:\.\d+)?px/g) <= 15);
 });

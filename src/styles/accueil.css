@@ -39,10 +39,10 @@
   gap: clamp(14px, 2.2vw, 22px);
 }
 .lair > .cave-door {
-  box-shadow: 2px 2px 0 var(--color-ink);
+  box-shadow: var(--ombre-1);
 }
 .lair > .cave-door:hover {
-  box-shadow: 4px 4px 0 var(--color-ink);
+  box-shadow: var(--ombre-2);
 }
 
 @media (min-width: 560px) {
@@ -69,7 +69,7 @@
   padding: 12px;
   border: 2px solid var(--color-ink);
   background: var(--color-paper-hi);
-  box-shadow: 2px 2px 0 var(--color-ink);
+  box-shadow: var(--ombre-1);
   animation: hm-pop 0.16s ease-out;
 }
 @keyframes hm-pop {

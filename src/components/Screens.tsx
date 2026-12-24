@@ -1,3 +1,4 @@
+import { HowPic } from './HowPic';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { weakLetters } from '../game/analysis';
@@ -13,8 +14,7 @@ import { ScoresPanel } from './Extras';
 import { GameMenu, GameSub } from './GameMenu';
 import { GameEndActions, GamePanel, GamePause, GameResult } from './GamePanels';
 import { Choix, Groupe, Switch } from './Controls';
-import SoundPanel from './SoundPanel';
-import { PlayerName } from './MenuParts';
+import { AllSettingsRow, PlayerName } from './MenuParts';
 
 /** milliers séparés par une espace fine insécable (typographie française) */
 const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
@@ -42,7 +42,7 @@ export function Options({ settings, kbOn, onChange }: OptionsProps) {
   return (
     <>
       <Switch checked={settings.sound} onChange={(v) => onChange({ sound: v })} label="Son" hint="Bruitages et voix du jeu." />
-      <Switch checked={settings.shake} onChange={(v) => onChange({ shake: v })} label="Secousses" hint="L'écran tremble quand on se trompe." />
+      <Switch checked={settings.shake} onChange={(v) => onChange({ shake: v })} label="Secousses" hint="L’écran tremble quand on se trompe." />
       <Switch checked={kbOn} onChange={(v) => onChange({ keyboard: v })} label="Clavier à l’écran" hint="Pour jouer au doigt, sans clavier." />
       {kbOn && (
         <Choix
@@ -57,24 +57,6 @@ export function Options({ settings, kbOn, onChange }: OptionsProps) {
       )}
       <Switch checked={settings.comfort} onChange={(v) => onChange({ comfort: v })} label="Lecture confortable" hint="Lettres plus espacées, lignes plus aérées." />
       <Switch checked={settings.motion} onChange={(v) => onChange({ motion: v })} label="Animations" hint="Pages et jeux plus vivants." />
-    </>
-  );
-}
-
-/** Ligne « Tous les réglages » : ouvre le panneau complet (volumes, thème, taille du texte). */
-function AllSettingsRow() {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      {open && <SoundPanel reading onClose={() => setOpen(false)} />}
-      <div className="rg-ligne rg-action">
-        <span className="rg-texte">
-          <span className="rg-nom">Volumes, thème, taille du texte</span>
-        </span>
-        <button type="button" className="at-btn at-btn--secondaire rg-essai" onClick={() => setOpen(true)}>
-          Tous les réglages
-        </button>
-      </div>
     </>
   );
 }
@@ -291,7 +273,7 @@ function HowTo({ assist, kbOn }: { assist: boolean; kbOn: boolean }) {
       </li>
       {assist && (
         <li className="howto">
-          <kbd className="kbd">•</kbd>
+          <HowPic id="cible" />
           <span>Points sous les touches : 1 index, 2 majeur, 3 annulaire, 4 auriculaire.</span>
         </li>
       )}
@@ -304,7 +286,7 @@ function HowTo({ assist, kbOn }: { assist: boolean; kbOn: boolean }) {
         <span>Changer de cible{kbOn ? '.' : ' · Échap met le jeu en pause.'}</span>
       </li>
       <li className="howto">
-        <kbd className="kbd">♥</kbd>
+        <HowPic id="coeur" />
         <span>Une tache qui touche la marge fait perdre une vie.</span>
       </li>
     </ul>

@@ -1,17 +1,19 @@
 import type { ReactNode } from 'react';
-import { useFit } from './FitCard';
 import { BetaBadge } from './MenuParts';
 import { GameArt } from './GameArt';
 import { JEU_THEME } from '../content/games';
 import type { GameId } from '../game/goutte/rules';
+import { viewTitle } from '../nav';
 
 /**
  * Le menu de lancement commun aux dix jeux (composant « MenuJeu » du système de design), toujours dans le même ordre :
- *  1. l'identité : la couverture du cahier (couleur du jeu) et son étiquette (matière, niveau, nom, une phrase) ;
+ *  1. l'identité, dans le volet à la couleur du jeu : illustration, matière et niveau, nom, une phrase ;
  *  2. « Difficulté » (Apprenti, Standard, Expert) quand le jeu en a ;
  *  3. le choix propre au jeu (son, consigne, jeu, carte…) : des cartes à choisir, qui ne lancent rien seules ;
  *  4. les options propres au jeu, s'il en a ;
  *  5. « Jouer » (seul bouton principal, couleur du jeu) et « Comment jouer » ; puis Scores, Mes progrès, Réglages.
+ * Deux volets côte à côte sur grand écran, l'un sous l'autre sur téléphone. Rien n'est jamais réduit : si les choix ne tiennent pas,
+ * eux seuls défilent, et « Jouer » reste toujours visible en bas.
  * Les rubriques (Comment jouer, Scores…) s'ouvrent dans `GameSub`, sur la même feuille.
  */
 
@@ -49,8 +51,6 @@ interface Props<D extends string, V extends string> {
   onScores?: () => void;
   onProgress?: () => void;
   onSettings?: () => void;
-  /** clé de recalcul de l'ajustement à l'écran */
-  fitKey?: unknown;
   /** focus sur « Jouer » à l'ouverture (non quand le clavier tactile du jeu est affiché) */
   focusPlay?: boolean;
 }
@@ -83,25 +83,23 @@ const Gear = () => (
 );
 
 export function GameMenu<D extends string, V extends string>(p: Props<D, V>) {
-  const fit = useFit<HTMLElement>(p.fitKey);
+  const choisi = p.variant?.options.find((o) => o.id === p.variant?.value);
   const label = p.grade ? `${p.subject} · ${p.grade}` : p.subject;
   return (
-    <div className="overlay">
-      <section ref={fit} className="at-feuille gm" data-jeu={JEU_THEME[p.game]} aria-labelledby="gm-title">
-        <div className="gm-haut">
-          <button type="button" className="at-btn at-btn--discret gm-retour" onClick={p.onHome}>
-            <Back />
-            Accueil
-          </button>
-          {p.player && <p className="gm-joueur">{p.player}</p>}
-        </div>
-
-        <header className="gm-couv">
+    <div className="overlay overlay--menu">
+      <section className="at-feuille gm" data-jeu={JEU_THEME[p.game]} aria-labelledby="gm-title">
+        <header className="gm-volet">
+          <div className="gm-haut">
+            <button type="button" className="at-btn at-btn--discret gm-retour" onClick={p.onHome}>
+              <Back />
+              Accueil
+            </button>
+          </div>
           <div className="gm-art" aria-hidden="true">
             <GameArt id={p.game} entier />
           </div>
           <div className="gm-etiquette">
-            <p className="at-etiquette gm-matiere">
+            <p className="gm-matiere">
               {label}
               {p.beta && <BetaBadge className="at-beta" />}
             </p>
@@ -109,112 +107,119 @@ export function GameMenu<D extends string, V extends string>(p: Props<D, V>) {
               {p.title}
             </h1>
             <p className="gm-phrase">{p.phrase}</p>
+            {p.player && <p className="gm-joueur">{p.player}</p>}
           </div>
         </header>
 
-        {p.diff && (
-          <div className="gm-bloc">
-            <h2 className="gm-legende" id="gm-diff">
-              Difficulté
-            </h2>
-            <div className="at-seg gm-seg" role="radiogroup" aria-labelledby="gm-diff">
-              {p.diff.options.map((d) => (
-                <button key={d.id} type="button" role="radio" aria-checked={p.diff?.value === d.id} onClick={() => p.diff?.onChange(d.id)}>
-                  <span>{d.label}</span>
-                </button>
-              ))}
+        <div className="gm-reglage">
+          <div className="gm-defile">
+            {p.diff && (
+              <div className="gm-bloc">
+                <h2 className="gm-legende" id="gm-diff">
+                  Difficulté
+                </h2>
+                <div className="at-seg gm-seg" role="radiogroup" aria-labelledby="gm-diff">
+                  {p.diff.options.map((d) => (
+                    <button key={d.id} type="button" role="radio" aria-checked={p.diff?.value === d.id} onClick={() => p.diff?.onChange(d.id)}>
+                      <span>{d.label}</span>
+                    </button>
+                  ))}
+                </div>
+                {p.diff.hint && (
+                  <p className="at-aide gm-aide" aria-live="polite">
+                    {p.diff.hint}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {p.variant && (
+              <div className="gm-bloc">
+                <h2 className="gm-legende" id="gm-var">
+                  {p.variant.legend}
+                </h2>
+                <div className="gm-choix" role="radiogroup" aria-labelledby="gm-var" data-n={p.variant.options.length}>
+                  {p.variant.options.map((o) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={p.variant?.value === o.id}
+                      disabled={o.disabled}
+                      className="gm-carte"
+                      onClick={() => p.variant?.onChange(o.id)}
+                    >
+                      <span className="gm-carte__nom">{o.label}</span>
+                      {o.hint && <span className="gm-carte__texte">{o.hint}</span>}
+                      {o.record && <span className="gm-carte__record">{o.record}</span>}
+                    </button>
+                  ))}
+                </div>
+                {choisi?.hint && <p className="at-aide gm-aide gm-aide--choix">{choisi.hint}</p>}
+              </div>
+            )}
+
+            {p.extra && <div className="gm-bloc">{p.extra}</div>}
+          </div>
+
+          <div className="gm-pied">
+            <div className="gm-action">
+              <button type="button" className="at-btn at-btn--principal at-btn--large gm-jouer" autoFocus={p.focusPlay ?? true} disabled={p.playDisabled} onClick={p.onPlay}>
+                <Play />
+                Jouer
+              </button>
+              <button type="button" className="at-btn at-btn--secondaire" onClick={p.onHowto}>
+                Comment jouer
+              </button>
+              {p.record && <p className="gm-record">{p.record}</p>}
             </div>
-            {p.diff.hint && (
-              <p className="at-aide gm-aide" aria-live="polite">
-                {p.diff.hint}
-              </p>
+            {p.note && <p className="gm-note">{p.note}</p>}
+
+            {(p.onScores || p.onProgress || p.onSettings) && (
+              <nav className="gm-liens" aria-label="Plus d’options">
+                {p.onScores && (
+                  <button type="button" className="at-btn at-btn--discret" onClick={p.onScores}>
+                    <Star />
+                    Scores
+                  </button>
+                )}
+                {p.onProgress && (
+                  <button type="button" className="at-btn at-btn--discret" onClick={p.onProgress}>
+                    <Trend />
+                    Mes progrès
+                  </button>
+                )}
+                {p.onSettings && (
+                  <button type="button" className="at-btn at-btn--discret" onClick={p.onSettings}>
+                    <Gear />
+                    Réglages
+                  </button>
+                )}
+              </nav>
             )}
           </div>
-        )}
-
-        {p.variant && (
-          <div className="gm-bloc">
-            <h2 className="gm-legende" id="gm-var">
-              {p.variant.legend}
-            </h2>
-            <div className="gm-choix" role="radiogroup" aria-labelledby="gm-var" data-n={p.variant.options.length}>
-              {p.variant.options.map((o) => (
-                <button
-                  key={o.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={p.variant?.value === o.id}
-                  disabled={o.disabled}
-                  className="gm-carte"
-                  onClick={() => p.variant?.onChange(o.id)}
-                >
-                  <span className="gm-carte__nom">{o.label}</span>
-                  {o.hint && <span className="gm-carte__texte">{o.hint}</span>}
-                  {o.record && <span className="gm-carte__record">{o.record}</span>}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {p.extra && <div className="gm-bloc">{p.extra}</div>}
-
-        <div className="gm-action">
-          <button type="button" className="at-btn at-btn--principal at-btn--large gm-jouer" autoFocus={p.focusPlay ?? true} disabled={p.playDisabled} onClick={p.onPlay}>
-            <Play />
-            Jouer
-          </button>
-          <button type="button" className="at-btn at-btn--secondaire" onClick={p.onHowto}>
-            Comment jouer
-          </button>
-          {p.record && <p className="gm-record">{p.record}</p>}
         </div>
-        {p.note && <p className="gm-note">{p.note}</p>}
-
-        {(p.onScores || p.onProgress || p.onSettings) && (
-          <nav className="gm-liens" aria-label="Plus d’options">
-            {p.onScores && (
-              <button type="button" className="at-btn at-btn--discret" onClick={p.onScores}>
-                <Star />
-                Scores
-              </button>
-            )}
-            {p.onProgress && (
-              <button type="button" className="at-btn at-btn--discret" onClick={p.onProgress}>
-                <Trend />
-                Mes progrès
-              </button>
-            )}
-            {p.onSettings && (
-              <button type="button" className="at-btn at-btn--discret" onClick={p.onSettings}>
-                <Gear />
-                Réglages
-              </button>
-            )}
-          </nav>
-        )}
       </section>
     </div>
   );
 }
 
 /** Une rubrique du menu (Comment jouer, Scores, Mes progrès, Réglages) : même feuille, même couleur, « Retour » en haut. */
-export function GameSub({ game, title, onBack, children, fitKey }: { game: GameId; title: string; onBack: () => void; children: ReactNode; fitKey?: unknown }) {
-  const fit = useFit<HTMLElement>(fitKey ?? title);
+export function GameSub({ game, title, onBack, children }: { game: GameId; title: string; onBack: () => void; children: ReactNode }) {
   return (
-    <div className="overlay">
-      <section ref={fit} className="at-feuille gm gm--rubrique" data-jeu={JEU_THEME[game]} aria-labelledby="gm-sub-title">
-        <div className="gm-haut">
+    <div className="overlay overlay--menu">
+      <section className="at-feuille gm gm--rubrique" data-jeu={JEU_THEME[game]} aria-labelledby="gm-sub-title">
+        <header className="gm-tete">
           <button type="button" className="at-btn at-btn--discret gm-retour" onClick={onBack} autoFocus>
             <Back />
             Retour
           </button>
-        </div>
-        <div className="gm-filet" aria-hidden="true" />
-        <h2 id="gm-sub-title" className="gm-titre gm-titre--rubrique">
-          {title}
-        </h2>
-        <div className="gm-corps">{children}</div>
+          <h1 className="sr-only">{viewTitle(game).replace(' — Atelier', '')}</h1>
+          <h2 id="gm-sub-title" className="gm-titre--rubrique">
+            {title}
+          </h2>
+        </header>
+        <div className="gm-corps" tabIndex={0} role="group" aria-label={title}>{children}</div>
       </section>
     </div>
   );

@@ -61,7 +61,7 @@ export function OverviewPanel({ ov, query, onQuery, onOpenSchool }: { ov: AdminO
           </label>
           <input id="adm-q" className="adm-search" type="search" placeholder="Chercher une école ou un e-mail…" value={query} onChange={(e) => onQuery(e.target.value)} />
         </div>
-      <div className="adm-wrap">
+      <div className="adm-wrap" tabIndex={0} role="group" aria-label="Tableau">
         <table className="adm-table">
           <thead>
             <tr>

@@ -995,7 +995,7 @@ button.ac-goutte .at-goutte__nom {
     line-height: 21px;
   }
   .ac-jeu__matiere {
-    font-size: 13px;
+    font-size: var(--texte-detail);
   }
   .ac-jeu__tag {
     padding: 0 10px;

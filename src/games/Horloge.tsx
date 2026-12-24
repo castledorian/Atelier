@@ -557,7 +557,7 @@ export default function Horloge({ account, onHome }: Props) {
       view === 'howto' ? (
         <ul className="howto-list">
           <li className="howto">
-            <span className="hl-howto-ico">
+            <span className="howto-pic">
               <Ico d={ICO_EYE} />
             </span>
             <span>
@@ -565,7 +565,7 @@ export default function Horloge({ account, onHome }: Props) {
             </span>
           </li>
           <li className="howto">
-            <span className="hl-howto-ico">
+            <span className="howto-pic">
               <Ico d={ICO_HAND} />
             </span>
             <span>
@@ -573,7 +573,7 @@ export default function Horloge({ account, onHome }: Props) {
             </span>
           </li>
           <li className="howto">
-            <span className="hl-howto-ico">
+            <span className="howto-pic">
               <Ico d={ICO_SPAN} />
             </span>
             <span>

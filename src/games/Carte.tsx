@@ -1,3 +1,4 @@
+import { HowPic } from '../components/HowPic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { BackButton, useFitRows } from '../components/BackButton';
@@ -337,19 +338,19 @@ export default function Carte({ account, onHome }: Props) {
       view === 'howto' ? (
         <ul className="howto-list">
           <li className="howto">
-            <kbd className="kbd">◎</kbd>
+            <HowPic id="cible" />
             <span>Un lieu s’affiche en haut. Touche la carte à cet endroit : une goutte d’encre tombe.</span>
           </li>
           <li className="howto">
-            <kbd className="kbd">⚡</kbd>
+            <HowPic id="eclair" />
             <span>Plus tu es près et rapide, plus tu gagnes. Trois bonnes réponses d’affilée font monter la série (×2, ×3…).</span>
           </li>
           <li className="howto">
-            <kbd className="kbd">♥</kbd>
+            <HowPic id="coeur" />
             <span>Trop loin, ou le temps est écoulé : tu perds une vie, et la carte te montre où était le lieu. Il reviendra plus tard.</span>
           </li>
           <li className="howto">
-            <kbd className="kbd">▦</kbd>
+            <HowPic id="grille" />
             <span>Chaque carte complète sans erreur rapporte un bonus. La suivante va plus vite et demande des lieux nouveaux.</span>
           </li>
           <li className="howto howto-opt">
@@ -357,7 +358,7 @@ export default function Carte({ account, onHome }: Props) {
             <span>Au clavier&nbsp;: les flèches déplacent le viseur (Maj pour viser finement), Entrée ou Espace pose l’encre, + et − agrandissent la carte, Échap met en pause.</span>
           </li>
           <li className="howto howto-opt">
-            <kbd className="kbd">☝</kbd>
+            <HowPic id="main" />
             <span>À la souris&nbsp;: la molette agrandit, le clic droit déplace la carte. Sur tablette&nbsp;: garde le doigt appuyé, une loupe apparaît ; lâche pour poser l’encre. Pince avec deux doigts (ou touche +) pour agrandir la carte.</span>
           </li>
         </ul>
