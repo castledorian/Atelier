@@ -24,6 +24,21 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.112',
+    date: '24 décembre 2026',
+    iso: '2026-12-24',
+    title: 'Audit complet : menus de jeu en grand, thème sombre fiable, dernières pages alignées',
+    changes: [
+      { kind: 'better', text: 'Menus des dix jeux redessinés : un volet à la couleur du jeu, les choix à côté, « Jouer » toujours visible. Sur téléphone, le menu occupe tout l’écran et n’est plus jamais rapetissé.' },
+      { kind: 'better', text: '« Comment jouer » : des pictogrammes dessinés remplacent les emojis, qui changeaient d’un appareil à l’autre.' },
+      { kind: 'better', text: 'Connexion, « Ma goutte », « Mes séances », Nouveautés et fins de partie : mêmes cartes, mêmes jauges et mêmes ombres que le reste du site.' },
+      { kind: 'fix', text: 'Thème sombre : onglets et boutons de la connexion redevenus lisibles, étiquettes et échelle du Cartographe, points de vitesse et yeux de l’encre dans la Course, mention « Bêta ».' },
+      { kind: 'fix', text: 'Téléphone : plus de bande claire au-dessus de la barre du bas, bouton « Accueil » à sa taille normale, avancement de l’Horloge visible.' },
+      { kind: 'fix', text: 'Course à l’encre : flèches et « Valider » bien centrés. Chasse aux fautes : l’aide de la première phrase ne cache plus la suite du texte.' },
+      { kind: 'better', text: 'Espace enseignant : le site vous vouvoie partout, « Se déconnecter » n’est plus le bouton le plus voyant, et les tableaux larges défilent aussi au clavier.' },
+    ],
+  },
+  {
     version: '1.111',
     date: '18 décembre 2026',
     iso: '2026-12-18',
