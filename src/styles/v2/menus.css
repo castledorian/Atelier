@@ -7,6 +7,8 @@
   position: fixed;
   padding: var(--esp-5);
   background: var(--voile-menu);
+  /* pas de fondu : chaque rubrique remonte le voile, qui repartirait de l'opacité 0 et laisserait voir le jeu */
+  animation: none;
 }
 .gm {
   position: relative;

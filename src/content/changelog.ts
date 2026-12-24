@@ -24,6 +24,15 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.113',
+    date: '24 décembre 2026',
+    iso: '2026-12-24',
+    title: 'Menus de jeu : fini le flash sur téléphone',
+    changes: [
+      { kind: 'fix', text: 'Dans le menu d’un jeu, ouvrir « Comment jouer », « Scores », « Mes progrès » ou « Réglages » (puis revenir) ne laisse plus voir le jeu derrière le temps d’un éclair.' },
+    ],
+  },
+  {
     version: '1.112',
     date: '24 décembre 2026',
     iso: '2026-12-24',
