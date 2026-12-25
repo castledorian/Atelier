@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.115',
+    date: '25 décembre 2026',
+    iso: '2026-12-25',
+    title: 'Fins de partie harmonisées et réactions de jeu',
+    changes: [
+      { kind: 'better', text: "Fin de partie : titre centré, étoiles qui arrivent une à une et grand score qui monte. Course, Mémoire, Mots en orbite, Chasse aux fautes et Cartographe ont le même score animé." },
+      { kind: 'new', text: "Le facteur : un cachet « Posté » tombe sur la bonne boîte." },
+      { kind: 'new', text: "Pliage : la feuille se rouvre comme une vraie page. Le robot : son chemin réussi se dessine en doré. L'Horloge : deux ondes, comme une sonnerie, à chaque bonne réponse." },
+    ],
+  },
+  {
     version: '1.114',
     date: '25 décembre 2026',
     iso: '2026-12-25',

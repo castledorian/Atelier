@@ -1,4 +1,5 @@
 import { HowPic } from '../components/HowPic';
+import { CountUp } from '../components/EndScore';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { BackButton, useFitRows } from '../components/BackButton';
@@ -461,7 +462,7 @@ export default function Carte({ account, onHome }: Props) {
             <>
               <div className="mt-2 flex items-end gap-3">
                 <div className="score-big" aria-label={`Score : ${r.score}`}>
-                  {fmt(r.score)}
+                  <CountUp value={r.score} />
                 </div>
                 <div className="pb-2 text-[14px] uppercase tracking-[0.12em] text-ink/65">points{run.rank > 0 ? ` · n° ${run.rank}` : ''}</div>
               </div>

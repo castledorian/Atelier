@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CountUp } from '../../components/EndScore';
 import { Dialog } from '../../components/Dialog';
 import { BackButton, useFitRows } from '../../components/BackButton';
 import { DuelResult, ReviewNote } from '../../components/EncreNotes';
@@ -8,7 +9,7 @@ import type { Missed } from '../../game/course/questions';
 import { loadCourseScores } from '../../game/course/scores';
 import type { StudentAccount } from '../../server/types';
 import type { Cloud, Run } from './types';
-import { fmt, levelLabel } from './helpers';
+import { levelLabel } from './helpers';
 import { Board, LocalTable } from './Tables';
 
 // ───────────────────────── Fin de partie ─────────────────────────
@@ -65,7 +66,7 @@ export function OverScreen({ run, account, cloud, onRestart, onDrill, onDuel, on
             {!r.drill && (
               <div className="mt-2 flex items-end gap-3">
                 <div className="score-big" aria-label={`Score : ${r.score}`}>
-                  {fmt(r.score)}
+                  <CountUp value={r.score} />
                 </div>
                 <div className="pb-2 text-[14px] uppercase tracking-[0.12em] text-ink/65">
                   points{run.rank > 0 ? ` · n° ${run.rank}` : ''} · page {r.page}/{PAGES}

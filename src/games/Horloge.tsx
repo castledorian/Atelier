@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { EndScore } from '../components/EndScore';
 import TopScores from '../components/TopScores';
 import type { ReactNode } from 'react';
 import { BackButton } from '../components/BackButton';
@@ -224,6 +225,7 @@ export default function Horloge({ account, onHome }: Props) {
       inkBurstOn(stageRef.current, stageRef.current?.querySelector('.hl-clocks') ?? null, { red: o.first, mult: g.mult });
       shakeEl(stageRef.current, false, g.mult);
       popEl(stageRef.current?.querySelector('.hl-clocks, .hl-two') ?? null, 'fx-clockwin', 900);
+      popEl(stageRef.current?.querySelector('.hl-clocks, .hl-two') ?? null, 'fx-bell', 1300);
       setSaid({ text: o.first ? `Bravo ! +${fmt(o.points)}` : `Réussi ! +${fmt(o.points)}`, ok: true });
       setStep('verdict');
       if (r.kind !== 'duree' && live.current.settings.sound) later(250, () => speak(wordsOf(r.time)));
@@ -495,7 +497,7 @@ export default function Horloge({ account, onHome }: Props) {
 
   // ───────────── Fin ─────────────
   if (phase === 'over' && result) {
-    const { r, record } = result;
+    const { r } = result;
     const nextDiff = r.stars >= 2 && !r.noLives ? NEXT_DIFF[r.diff] : null;
     return (
       <div className="desk" data-jeu="horloge">
@@ -510,13 +512,10 @@ export default function Horloge({ account, onHome }: Props) {
                   {r.noLives ? 'Plus de vies, mais bien essayé !' : r.stars === 3 ? 'Bravo, tu lis l’heure comme un pro !' : r.stars === 2 ? 'Très bien !' : 'Bien joué !'}
                 </h2>
                 <StarRow n={r.stars} />
+                <EndScore value={r.score} />
                 <div className="rule" aria-hidden="true" />
                 <p className="text-[18px] leading-snug">
                   Du premier coup : <strong>{r.firstTry}</strong> question{r.firstTry > 1 ? 's' : ''} sur {r.rounds}.
-                </p>
-                <p className="mt-1 text-[16px]">
-                  Score : <strong>{fmt(r.score)}</strong>
-                  {record && <span className="text-ribbon"> · nouveau record !</span>}
                 </p>
                 <p className="mt-1 text-[14px] text-ink/75">
                   Plus longue série : {r.bestStreak} · Temps moyen : {r.avgSeconds.toFixed(1).replace('.', ',')} s

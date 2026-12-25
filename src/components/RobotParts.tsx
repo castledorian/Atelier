@@ -59,7 +59,7 @@ export function RobotBoard({ level, robot, hands, trail, label, won }: BoardProp
       </g>
       <rect className="rb-frame" x="0" y="0" width={W} height={H} rx="6" />
 
-      {trail && trail.length > 1 && <polyline className="rb-trail" points={trail.map((p) => `${center(p.x)},${center(p.y)}`).join(' ')} />}
+      {trail && trail.length > 1 && <polyline className="rb-trail" pathLength={won ? 1 : undefined} points={trail.map((p) => `${center(p.x)},${center(p.y)}`).join(' ')} />}
 
       <g className="rb-goal" transform={`translate(${center(level.goal.x)} ${center(level.goal.y)})`}>
         <circle r="15" />

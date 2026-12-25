@@ -1,4 +1,5 @@
 import { HowPic } from '../components/HowPic';
+import { EndScore } from '../components/EndScore';
 import TopScores from '../components/TopScores';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, StarRow } from '../components/StarRow';
@@ -219,7 +220,7 @@ export default function Pliage({ account, onHome }: Props) {
       sfx.play('correct', juiceFor(g.mult).pitch);
       inkBurstOn(stageRef.current, stageRef.current?.querySelector('.plg-board') ?? null, { red: o.first, mult: g.mult });
       shakeEl(stageRef.current, false, g.mult);
-      popEl(stageRef.current?.querySelector('.plg-board') ?? null, 'fx-bloom', 900);
+      popEl(stageRef.current?.querySelector('.plg-board') ?? null, 'fx-unfold', 800);
       setSay({ text: o.first ? `Bravo ! +${fmt(o.points)}` : `Réussi ! +${fmt(o.points)}`, ok: true });
       if (r.mode === 'miroir') {
         // la preuve : on plie la figure sur son axe, les deux moitiés se recouvrent
@@ -262,7 +263,7 @@ export default function Pliage({ account, onHome }: Props) {
       sfx.play('correct', juiceFor(g.mult).pitch);
       inkBurstOn(stageRef.current, stageRef.current?.querySelector('.plg-board') ?? null, { red: true, mult: g.mult });
       shakeEl(stageRef.current, false, g.mult);
-      popEl(stageRef.current?.querySelector('.plg-board') ?? null, 'fx-bloom', 900);
+      popEl(stageRef.current?.querySelector('.plg-board') ?? null, 'fx-unfold', 800);
       setSay({ text: r.none ? `Bien vu : aucun pli ne marche ! +${fmt(o.points)}` : o.first ? `Les deux moitiés se recouvrent ! +${fmt(o.points)}` : `Voilà ! +${fmt(o.points)}`, ok: true });
       setStep('verdict');
       later(1400, advance);
@@ -537,7 +538,7 @@ export default function Pliage({ account, onHome }: Props) {
 
   // ───────────── Fin ─────────────
   if (phase === 'over' && result) {
-    const { r, record } = result;
+    const { r } = result;
     const nextDiff = r.stars >= 2 && !r.noLives ? NEXT_DIFF[r.diff] : null;
     return (
       <div className="desk" data-jeu="pliage">
@@ -552,13 +553,10 @@ export default function Pliage({ account, onHome }: Props) {
                   {r.noLives ? 'Plus de vies, mais bien essayé !' : r.stars === 3 ? 'Bravo, quel plieur !' : r.stars === 2 ? 'Très bien !' : 'Bien joué !'}
                 </h2>
                 <StarRow n={r.stars} />
+                <EndScore value={r.score} />
                 <div className="rule" aria-hidden="true" />
                 <p className="text-[18px] leading-snug">
                   Du premier coup : <strong>{r.firstTry}</strong> feuille{r.firstTry > 1 ? 's' : ''} sur {r.rounds}.
-                </p>
-                <p className="mt-1 text-[16px]">
-                  Score : <strong>{fmt(r.score)}</strong>
-                  {record && <span className="text-ribbon"> · nouveau record !</span>}
                 </p>
                 <p className="mt-1 text-[14px] text-ink/75">
                   Plus longue série : {r.bestStreak} · Temps moyen : {r.avgSeconds.toFixed(1).replace('.', ',')} s

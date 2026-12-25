@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { EndScore } from '../components/EndScore';
 import TopScores from '../components/TopScores';
 import type { ReactNode } from 'react';
 import { BackButton } from '../components/BackButton';
@@ -267,6 +268,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
         inkBurstOn(stageRef.current, stageRef.current?.querySelectorAll('.fct-box')[i] ?? null, { red: r.first, mult: g.mult });
         shakeEl(stageRef.current, false, g.mult);
         window.setTimeout(() => popEl(stageRef.current?.querySelectorAll('.fct-box')[i] ?? null, 'fx-boxok', 800), 380);
+        window.setTimeout(() => popEl(stageRef.current?.querySelectorAll('.fct-box')[i] ?? null, 'fx-stamp', 1100), 420);
         if (live.current.settings.sound) window.setTimeout(() => readAloud(p.word.mark), 250);
         // le colis part de l'endroit exact où il se trouve sur le tapis, et vole jusqu'à la boîte touchée
         const pr = stageRef.current?.querySelector('.fct-parcel')?.getBoundingClientRect();
@@ -401,7 +403,7 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
   }
 
   if (phase === 'over' && result) {
-    const { r, record } = result;
+    const { r } = result;
     const next = r.level < 4 && r.stars >= 2 ? ((r.level + 1) as FLevel) : null;
     return (
       <div className="desk" data-jeu="facteur">
@@ -416,13 +418,10 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
                   {r.stars === 3 ? 'Bravo, facteur !' : r.stars === 2 ? 'Très bien !' : 'Bien joué !'}
                 </h2>
                 <StarRow n={r.stars} />
+                <EndScore value={r.score} />
                 <div className="rule" aria-hidden="true" />
                 <p className="text-[18px] leading-snug">
                   Tu as rangé <strong>{r.delivered}</strong> colis, dont <strong>{r.firstTry}</strong> du premier coup.
-                </p>
-                <p className="mt-1 text-[16px]">
-                  Score : <strong>{fmt(r.score)}</strong>
-                  {record && <span className="text-ribbon"> · nouveau record !</span>}
                 </p>
                 {cloud !== 'off' && (
                   <p className="mt-1 text-[14px] text-ink/75" role="status" aria-live="polite">

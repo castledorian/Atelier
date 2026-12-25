@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CountUp } from '../../components/EndScore';
 import { Dialog } from '../../components/Dialog';
 import { BackButton, useFitRows } from '../../components/BackButton';
 import { memBoard, PAGES } from '../../game/memory/rounds';
@@ -6,7 +7,7 @@ import type { Mode } from '../../game/memory/rounds';
 import { loadMemoryScores } from '../../game/memory/scores';
 import type { StudentAccount } from '../../server/types';
 import type { Cloud, Run } from './types';
-import { diffLabel, fmt, modeLabel, spanLabel } from './helpers';
+import { diffLabel, modeLabel, spanLabel } from './helpers';
 import { Board, LocalTable } from './Tables';
 
 // ───────────────────────── Fin de partie ─────────────────────────
@@ -77,7 +78,7 @@ export function OverScreen({ run, account, cloud, onRestart, onMenu, onHome }: O
           <>
             <div className="mt-2 flex items-end gap-3">
               <div className="score-big" aria-label={`Score : ${r.score}`}>
-                {fmt(r.score)}
+                <CountUp value={r.score} />
               </div>
               <div className="pb-2 text-[14px] uppercase tracking-[0.12em] text-ink/65">
                 points{run.rank > 0 ? ` · n° ${run.rank}` : ''} · {r.mode === 'suite' ? 'palier' : 'page'} {r.page}/{PAGES}

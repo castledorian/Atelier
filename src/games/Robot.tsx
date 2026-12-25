@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { EndScore } from '../components/EndScore';
 import TopScores from '../components/TopScores';
 import type { ReactNode } from 'react';
 import { BackButton } from '../components/BackButton';
@@ -272,6 +273,7 @@ export default function Robot({ account, onHome }: Props) {
       shakeEl(stageRef.current, false, g.mult);
       setSaid({ text: `${o.first ? 'Bravo !' : 'Réussi !'} +${fmt(o.points)}${o.short ? ' Programme le plus court !' : ''}`, ok: true });
       setWon(true);
+      setTrail(trailOf(o.run.states));
       setStep('verdict');
       later(o.short ? 2100 : 1800, advance);
     } else {
@@ -474,7 +476,7 @@ export default function Robot({ account, onHome }: Props) {
 
   // ───────────── Fin ─────────────
   if (phase === 'over' && result) {
-    const { r, record } = result;
+    const { r } = result;
     const nextDiff = r.stars >= 2 ? NEXT_DIFF[r.diff] : null;
     return (
       <div className="desk" data-jeu="robot">
@@ -489,13 +491,10 @@ export default function Robot({ account, onHome }: Props) {
                   {r.stars === 3 ? 'Bravo, tu sais programmer le robot !' : r.stars === 2 ? 'Très bien !' : 'Bien joué !'}
                 </h2>
                 <StarRow n={r.stars} />
+                <EndScore value={r.score} />
                 <div className="rule" aria-hidden="true" />
                 <p className="text-[18px] leading-snug">
                   Du premier coup : <strong>{r.firstTry}</strong> labyrinthe{r.firstTry > 1 ? 's' : ''} sur {r.rounds}.
-                </p>
-                <p className="mt-1 text-[16px]">
-                  Score : <strong>{fmt(r.score)}</strong>
-                  {record && <span className="text-ribbon"> · nouveau record !</span>}
                 </p>
                 <p className="mt-1 text-[14px] text-ink/75">
                   Plus longue série : {r.bestStreak} · Programmes les plus courts : {r.shortest}

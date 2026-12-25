@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CountUp } from '../../components/EndScore';
 import { BackButton, useFitRows } from '../../components/BackButton';
 import { Dialog } from '../../components/Dialog';
 import { lexBoard } from '../../game/lexique/rounds';
@@ -6,7 +7,7 @@ import { loadLexScores } from '../../game/lexique/scores';
 import { morphText } from '../../game/lexique/data';
 import type { StudentAccount } from '../../server/types';
 import type { Cloud, Run } from './types';
-import { boardRel, diffLabel, fmt, relLabel } from './helpers';
+import { boardRel, diffLabel, relLabel } from './helpers';
 import { Board, LocalTable } from './Tables';
 
 // ───────────────────────── Fin de partie ─────────────────────────
@@ -60,7 +61,7 @@ export function OverScreen({ run, account, cloud, onRestart, onMenu, onHome }: O
           <>
             <div className="mt-2 flex items-end gap-3">
               <div className="score-big" aria-label={`Score : ${r.score}`}>
-                {fmt(r.score)}
+                <CountUp value={r.score} />
               </div>
               <div className="pb-2 text-[14px] uppercase tracking-[0.12em] text-ink/65">points{run.rank > 0 ? ` · n° ${run.rank}` : ''}</div>
             </div>

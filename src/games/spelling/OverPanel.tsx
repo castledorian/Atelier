@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
+import { CountUp } from '../../components/EndScore';
 import { DuelResult, ReviewNote } from '../../components/EncreNotes';
 import type { RuleId } from '../../game/encre/rules';
 import type { Cloud, Over } from './types';
-import { fmt } from './helpers';
 
 export function OverPanel({ over, cloud, account, onRestart, onDuel, onMenu }: { over: Over; cloud: Cloud; account: boolean; onRestart: () => void; onDuel: (r: RuleId) => void; onMenu: () => void }) {
   const duel = !!over.duel;
@@ -21,7 +21,7 @@ export function OverPanel({ over, cloud, account, onRestart, onDuel, onMenu }: {
       {!duel && (
         <>
           <p className="mt-2 text-[16px]">
-            <strong className="score-big">{fmt(over.score)}</strong> points{over.rank > 0 ? ` · n° ${over.rank} sur cet appareil` : ''}
+            <strong className="score-big"><CountUp value={over.score} /></strong> points{over.rank > 0 ? ` · n° ${over.rank} sur cet appareil` : ''}
           </p>
           <p className="mt-2 text-[16px] font-bold">{line}</p>
         </>
