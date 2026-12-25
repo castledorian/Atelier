@@ -115,7 +115,7 @@ export function OverScreen({ run, account, cloud, onRestart, onMenu, onHome }: O
         )}
 
         <div className="mt-[var(--sp)] flex flex-wrap gap-3">
-          <button type="button" className="btn btn-primary" autoFocus disabled={!armed} onClick={onRestart}>
+          <button type="button" data-rejouer className="btn btn-primary" autoFocus disabled={!armed} onClick={onRestart}>
             Rejouer
           </button>
           <button type="button" className="btn btn-ghost" onClick={onMenu}>

@@ -24,6 +24,17 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.114',
+    date: '25 décembre 2026',
+    iso: '2026-12-25',
+    title: 'Fin de partie : tes meilleures parties, ton record à battre, et R pour rejouer',
+    changes: [
+      { kind: 'new', text: "Le facteur, Pliage, L'Horloge et Le robot : à la fin, les cinq meilleures parties du niveau sur cet appareil, avec la tienne surlignée (sans prénom)." },
+      { kind: 'new', text: "Les mêmes jeux disent combien de points il manquait pour battre ton record, et le fêtent d'une gerbe d'encre quand c'est fait." },
+      { kind: 'new', text: "La touche R relance une partie depuis l'écran de fin (sauf dans Frappe !, où R est une lettre à taper)." },
+    ],
+  },
+  {
     version: '1.113',
     date: '24 décembre 2026',
     iso: '2026-12-24',

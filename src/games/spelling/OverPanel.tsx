@@ -51,7 +51,7 @@ export function OverPanel({ over, cloud, account, onRestart, onDuel, onMenu }: {
         </p>
       )}
       <div className="mt-[var(--sp)] flex flex-wrap gap-3">
-        <button type="button" className="btn btn-primary" autoFocus onClick={onRestart}>
+        <button type="button" data-rejouer className="btn btn-primary" autoFocus onClick={onRestart}>
           Rejouer
         </button>
         <button type="button" className="btn btn-ghost" onClick={onMenu}>

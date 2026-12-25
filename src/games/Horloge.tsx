@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import TopScores from '../components/TopScores';
 import type { ReactNode } from 'react';
 import { BackButton } from '../components/BackButton';
 import { ConfirmButton } from '../components/ConfirmButton';
@@ -520,6 +521,7 @@ export default function Horloge({ account, onHome }: Props) {
                 <p className="mt-1 text-[14px] text-ink/75">
                   Plus longue série : {r.bestStreak} · Temps moyen : {r.avgSeconds.toFixed(1).replace('.', ',')} s
                 </p>
+                <TopScores game="horloge" board={hBoard(r.step, r.diff)} />
                 {r.missed.length > 0 && (
                   <div className="hl-review">
                     <h3>À relire</h3>
@@ -536,7 +538,7 @@ export default function Horloge({ account, onHome }: Props) {
                       Essayer {H_DIFFS.find((d) => d.id === nextDiff)?.label} →
                     </button>
                   )}
-                  <button type="button" className={nextDiff ? 'btn btn-ghost' : 'btn btn-primary'} autoFocus={!nextDiff} onClick={() => begin(r.step, r.diff)}>
+                  <button type="button" data-rejouer className={nextDiff ? 'btn btn-ghost' : 'btn btn-primary'} autoFocus={!nextDiff} onClick={() => begin(r.step, r.diff)}>
                     Rejouer
                   </button>
                   <button type="button" className="btn btn-ghost" onClick={toMenu}>

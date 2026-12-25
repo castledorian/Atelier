@@ -1,3 +1,4 @@
+import { startReplayKey } from "./game/replayKey";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
@@ -6,6 +7,7 @@ import { registerServiceWorker } from "./pwa";
 import { startTheme } from "./game/theme";
 
 startTheme();
+startReplayKey();
 
 /** Lien d'évitement (premier élément atteint au clavier) : envoie le focus sur le contenu principal de l'écran affiché. */
 document.getElementById("lien-evitement")?.addEventListener("click", (e) => {

@@ -1,4 +1,5 @@
 import { HowPic } from '../components/HowPic';
+import TopScores from '../components/TopScores';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, StarRow } from '../components/StarRow';
 import type { ReactNode } from 'react';
@@ -562,13 +563,14 @@ export default function Pliage({ account, onHome }: Props) {
                 <p className="mt-1 text-[14px] text-ink/75">
                   Plus longue série : {r.bestStreak} · Temps moyen : {r.avgSeconds.toFixed(1).replace('.', ',')} s
                 </p>
+                <TopScores game="pliage" board={pBoard(r.mode, r.grade, r.diff)} />
                 <div className="mt-[var(--sp)] grid gap-3">
                   {nextDiff && (
                     <button type="button" className="btn btn-primary" autoFocus onClick={() => begin(r.mode, nextDiff)}>
                       Essayer {P_DIFFS.find((d) => d.id === nextDiff)?.label} →
                     </button>
                   )}
-                  <button type="button" className={nextDiff ? 'btn btn-ghost' : 'btn btn-primary'} autoFocus={!nextDiff} onClick={() => begin(r.mode, r.diff)}>
+                  <button type="button" data-rejouer className={nextDiff ? 'btn btn-ghost' : 'btn btn-primary'} autoFocus={!nextDiff} onClick={() => begin(r.mode, r.diff)}>
                     Rejouer
                   </button>
                   <button type="button" className="btn btn-ghost" onClick={toMenu}>

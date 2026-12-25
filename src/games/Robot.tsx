@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import TopScores from '../components/TopScores';
 import type { ReactNode } from 'react';
 import { BackButton } from '../components/BackButton';
 import { ConfirmButton } from '../components/ConfirmButton';
@@ -499,6 +500,7 @@ export default function Robot({ account, onHome }: Props) {
                 <p className="mt-1 text-[14px] text-ink/75">
                   Plus longue série : {r.bestStreak} · Programmes les plus courts : {r.shortest}
                 </p>
+                <TopScores game="robot" board={hBoard(r.step, r.diff)} />
                 {r.missed.length > 0 && (
                   <div className="rb-review">
                     <h3>À relire</h3>
@@ -515,7 +517,7 @@ export default function Robot({ account, onHome }: Props) {
                       Essayer {R_DIFFS.find((d) => d.id === nextDiff)?.label} →
                     </button>
                   )}
-                  <button type="button" className={nextDiff ? 'btn btn-ghost' : 'btn btn-primary'} autoFocus={!nextDiff} onClick={() => begin(r.step, r.diff)}>
+                  <button type="button" data-rejouer className={nextDiff ? 'btn btn-ghost' : 'btn btn-primary'} autoFocus={!nextDiff} onClick={() => begin(r.step, r.diff)}>
                     Rejouer
                   </button>
                   <button type="button" className="btn btn-ghost" onClick={toMenu}>

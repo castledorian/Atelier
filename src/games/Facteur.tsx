@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import TopScores from '../components/TopScores';
 import type { ReactNode } from 'react';
 import { BackButton } from '../components/BackButton';
 import { ConfirmButton } from '../components/ConfirmButton';
@@ -445,13 +446,14 @@ export default function Facteur({ account, onHome, onSessionLost, session, onSes
                     </p>
                   </>
                 )}
+                <TopScores game="facteur" board={`n${r.level}`} />
                 <div className="mt-[var(--sp)] grid gap-3">
                   {next ? (
                     <button type="button" className="btn btn-primary" autoFocus onClick={() => begin(next)}>
                       {stepName(next)} →
                     </button>
                   ) : null}
-                  <button type="button" className={next ? 'btn btn-ghost' : 'btn btn-primary'} autoFocus={!next} onClick={() => begin(r.level)}>
+                  <button type="button" data-rejouer className={next ? 'btn btn-ghost' : 'btn btn-primary'} autoFocus={!next} onClick={() => begin(r.level)}>
                     Rejouer
                   </button>
                   <button type="button" className="btn btn-ghost" onClick={toMenu}>

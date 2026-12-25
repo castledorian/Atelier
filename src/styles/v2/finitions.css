@@ -217,3 +217,56 @@ html[data-motion='off'] .mg-tile:hover { transform: none; }
 .overlay > .card .score-big { font-weight: 700; }
 @media (max-width: 559px) { .overlay > .gp { padding: var(--esp-4); } }
 .desk[data-jeu] .back-btn { background: var(--papier-clair); }
+
+/* ─── v1.114 : fin de partie, meilleures parties et touche R ─── */
+.top-scores {
+  position: relative;
+  margin-top: var(--esp-3);
+}
+.top-msg {
+  margin: 0 0 var(--esp-2);
+  font-size: var(--texte-standard);
+}
+.top-msg--record {
+  font-weight: 700;
+}
+.top-scores table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texte-compact);
+}
+.top-scores caption {
+  text-align: left;
+  font-weight: 700;
+  font-size: var(--texte-detail);
+  padding-bottom: var(--esp-1);
+}
+.top-scores td {
+  padding: var(--esp-1) var(--esp-2);
+  border-top: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 18%, transparent);
+}
+.top-scores tr[data-current] td {
+  font-weight: 700;
+  background: color-mix(in srgb, #f5b536 30%, transparent);
+}
+.top-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.top-pop {
+  animation: top-pop 0.9s ease-out;
+}
+@keyframes top-pop {
+  30% {
+    transform: scale(1.06);
+  }
+}
+/* rappel de la touche, seulement avec une souris (donc un clavier) */
+@media (hover: hover) and (pointer: fine) {
+  [data-rejouer]::after {
+    content: ' (R)';
+    opacity: 0.7;
+    font-size: var(--texte-mention);
+  }
+}
