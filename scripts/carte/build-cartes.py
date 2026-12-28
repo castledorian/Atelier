@@ -180,11 +180,23 @@ def enc_ring(pts, closed):
     return s + ('z' if closed else '')
 
 
+def densify(ring, step=2.0):
+    """
+    Ajoute des points sur les longs côtés : un segment droit en longitude/latitude est courbe une fois projeté
+    (sans cela, le bord du Pacifique à 180° était tracé en corde et laissait un trou de plusieurs centaines de km).
+    """
+    out = []
+    for (ax, ay), (bx, by) in zip(ring, ring[1:]):
+        n = max(1, math.ceil(max(abs(bx - ax), abs(by - ay)) / step))
+        out += [(ax + (bx - ax) * i / n, ay + (by - ay) * i / n) for i in range(n)]
+    return out + [ring[-1]]
+
+
 def enc_polys(frame, plist, tol, min_area=1.5, pad=30):
     out = []
     for poly in plist:
         for ring in poly:
-            pts = [frame.p(lon, lat) for lon, lat in ring]
+            pts = [frame.p(lon, lat) for lon, lat in densify(ring)]
             pts = clip_ring(pts, -pad, -pad, W + pad, frame.h + pad)
             if len(pts) < 3:
                 continue
@@ -319,6 +331,27 @@ rivers = load('ne_10m_rivers_lake_centerlines.geojson')
 adm1 = load('ne_10m_admin_1_states_provinces.geojson')
 
 C = {f['properties']['ADM0_A3']: f for f in countries}
+
+
+def rendre_la_crimee_a_l_ukraine():
+    """
+    Natural Earth dessine les frontières « de fait » : la Crimée y est rangée avec la Russie. La France ne reconnaît pas
+    son annexion (diplomatie.gouv.fr) : on la rattache à l'Ukraine, comme sur les cartes scolaires françaises.
+    """
+    def est_crimee(p):
+        xs, ys = [c[0] for c in p[0]], [c[1] for c in p[0]]
+        return min(xs) > 32 and max(xs) < 37 and min(ys) > 44 and max(ys) < 46.5
+
+    rus, ukr = polys(C['RUS']['geometry']), polys(C['UKR']['geometry'])
+    crimee = [p for p in rus if est_crimee(p)]
+    if len(crimee) != 1:
+        raise SystemExit(f'Crimée introuvable dans Natural Earth ({len(crimee)} formes) : vérifier la source')
+    C['RUS']['geometry'] = {'type': 'MultiPolygon', 'coordinates': [p for p in rus if not est_crimee(p)]}
+    fusion = dissolve(ukr + crimee)
+    C['UKR']['geometry'] = {'type': 'MultiPolygon', 'coordinates': fusion}
+
+
+rendre_la_crimee_a_l_ukraine()
 marine_by = {}
 for f in marine:
     marine_by.setdefault(f['properties'].get('name'), []).extend(polys(f['geometry']))

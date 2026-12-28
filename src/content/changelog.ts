@@ -24,6 +24,18 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.116',
+    date: '28 décembre 2026',
+    iso: '2026-12-28',
+    title: 'Le cartographe : des cartes plus justes et plus belles',
+    changes: [
+      { kind: 'fix', text: "Les distances et les directions sont maintenant réelles, surtout sur la carte du monde." },
+      { kind: 'fix', text: "La Crimée est bien en Ukraine et l'océan Pacifique n'a plus de trou." },
+      { kind: 'better', text: "Après une erreur, un petit repère aide à retrouver le lieu, et Mon atlas devient un carnet." },
+      { kind: 'better', text: "Nouveau dessin des mers, des montagnes et de l'équateur." },
+    ],
+  },
+  {
     version: '1.115',
     date: '25 décembre 2026',
     iso: '2026-12-25',

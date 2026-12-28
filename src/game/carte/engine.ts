@@ -8,6 +8,7 @@ import type { SceneId } from './geo';
 import { KIND_LABEL, isWater, placesFor } from './places';
 import type { Tiered } from './places';
 import { reviewIds } from './review';
+import { toMapXY } from './geodesy';
 import { glowRadius, startZoom } from './layout';
 import { C_TUNE, CarteRun, GRADE_TEXT, labelPoint, placeRings } from './rules';
 import type { CarteResult, Outcome } from './rules';
@@ -23,6 +24,8 @@ import { motionReduced } from '../motion';
 export interface CarteCallbacks {
   onOver: (r: CarteResult) => void;
   onAnnounce: (text: string) => void;
+  /** la correction s'affiche (le lieu et la note), ou disparaît (null) */
+  onReveal?: (r: { id: string; ok: boolean; top: boolean } | null) => void;
 }
 
 type Mode = 'demo' | 'play' | 'over';
@@ -230,13 +233,13 @@ export class CarteGame {
 
   // ───────────────────────── API ─────────────────────────
 
-  start(scene: SceneId, grade: Grade, diff: Diff) {
+  start(scene: SceneId, grade: Grade, diff: Diff, owner: string | null = null) {
     this.setScene(scene);
     this.diff = diff;
     this.mode = 'play';
     this.paused = false;
     this.gt = 0;
-    this.run = new CarteRun(scene, grade, diff, Math.random, 0, reviewIds(scene));
+    this.run = new CarteRun(scene, grade, diff, Math.random, 0, reviewIds(scene, owner));
     this.splats = [];
     this.parts = [];
     this.pops = [];
@@ -268,6 +271,7 @@ export class CarteGame {
   }
 
   startDemo(scene: SceneId, grade: Grade) {
+    this.cb.onReveal?.(null);
     this.mode = 'demo';
     this.run = null;
     this.setScene(scene);
@@ -507,6 +511,7 @@ export class CarteGame {
     const delay = newWave ? (first ? 750 : 1100) : 120;
     const p = run.next(this.gt + delay);
     this.restoreView();
+    this.cb.onReveal?.(null);
     this.state = 'intro';
     this.until = this.gt + delay;
     this.lastTick = -1;
@@ -530,15 +535,19 @@ export class CarteGame {
       this.shake(7);
     }
     const ok = o.grade !== 'miss';
-    this.until = this.gt + (ok ? (o.waveDone ? 1300 : 750) : 1900);
+    // une erreur laisse le temps de regarder la carte et de lire le repère (un appui passe à la suite)
+    this.until = this.gt + (ok ? (o.waveDone ? 1300 : 750) : 4200);
     if (!ok) this.frameReveal(o, mx, my);
     const [lx, ly] = this.toScreen(o.nx, o.ny);
+    // la fiche du repère se met à l'opposé du lieu, pour ne pas le cacher
+    const [, py] = this.toScreen(...labelPoint(o.place));
+    if (!ok) this.cb.onReveal?.({ id: o.place.id, ok, top: py > this.H * 0.55 });
     if (ok) {
       this.pops.push({ x: lx, y: ly - 18, text: `+${o.points}`, col: GREEN, t: 0, size: 22 });
       if (o.bonus) this.pops.push({ x: this.W / 2, y: this.fy + this.fh / 2, text: `Carte complète ! +${o.bonus}`, col: RED, t: -0.35, size: 30 });
       this.cb.onAnnounce(`${GRADE_TEXT[o.grade]} +${o.points}${o.waveDone ? '. Carte complète.' : ''}`);
     } else {
-      this.cb.onAnnounce(o.late ? `Temps écoulé : ${o.place.name} était ici.` : `Pas tout à fait : ${o.place.name} est à ${o.km} km, vers ${o.dir}.`);
+      this.cb.onAnnounce(o.late ? `Temps écoulé : ${o.place.name} était ici.` : `Pas tout à fait : ${o.place.name} est à environ ${o.km} km, vers ${o.dir}${o.wraps ? ', en passant par le bord de la carte' : ''}.`);
     }
     if (o.waveDone && !o.over) {
       this.snd('clear');
@@ -551,7 +560,7 @@ export class CarteGame {
   }
 
   private skip() {
-    if (this.state !== 'reveal' || this.gt < this.until - (this.outcome && this.outcome.grade === 'miss' ? 1500 : 450)) return;
+    if (this.state !== 'reveal' || (this.outcome?.grade === 'miss' ? this.gt < this.revealAt + 500 : this.gt < this.until - 450)) return;
     this.until = this.gt;
   }
 
@@ -1031,6 +1040,21 @@ export class CarteGame {
       c.lineWidth = Math.max(w / s, (w * 0.6) / s);
       c.stroke(this.paths.land);
     }
+    // des vaguelettes d'encre, semées sur la mer (la terre est peinte par-dessus)
+    c.strokeStyle = 'rgba(47,93,138,.3)';
+    c.lineWidth = 1.2 / s;
+    c.beginPath();
+    const step = 74 / s;
+    for (let j = 0, y = step / 2; y < g.h; j++, y += step * 0.72) {
+      for (let x = ((j % 2) * step) / 2 + step / 4; x < g.w; x += step) {
+        const u = 4 / s;
+        const wx = x + Math.sin(x * 12.9898 + y * 78.233) * step * 0.2;
+        c.moveTo(wx - u * 2, y);
+        c.quadraticCurveTo(wx - u, y - u, wx, y);
+        c.quadraticCurveTo(wx + u, y - u, wx + u * 2, y);
+      }
+    }
+    c.stroke();
     // quadrillage
     c.strokeStyle = MAP_GRID;
     c.lineWidth = 1 / s;
@@ -1064,11 +1088,11 @@ export class CarteGame {
       c.fill(this.paths.desert);
     }
     if (this.paths.relief) {
-      c.fillStyle = this.pattern(c, 'hatch') ?? 'rgba(120,80,40,.22)';
+      // un lavis brun très léger et de petits sommets au crayon : pas de contour, les limites d'un massif sont floues
+      c.fillStyle = 'rgba(150,108,62,.12)';
       c.fill(this.paths.relief);
-      c.strokeStyle = 'rgba(110,72,36,.4)';
-      c.lineWidth = 1 / s;
-      c.stroke(this.paths.relief);
+      c.fillStyle = this.pattern(c, 'peaks') ?? 'rgba(120,80,40,.22)';
+      c.fill(this.paths.relief);
     }
     if (this.paths.inner) {
       c.strokeStyle = 'rgba(27,25,21,.5)';
@@ -1084,6 +1108,18 @@ export class CarteGame {
       c.strokeStyle = WATER;
       c.lineWidth = 2.3 / s;
       c.stroke(this.paths.rivers);
+    }
+    // l'équateur, sur le planisphère : un repère scolaire qui partage le monde en deux hémisphères
+    if (this.scene === 'monde') {
+      const [, eq] = toMapXY('monde', 0, 0);
+      c.strokeStyle = 'rgba(176,42,24,.6)';
+      c.lineWidth = 1.4 / s;
+      c.setLineDash([9 / s, 6 / s]);
+      c.beginPath();
+      c.moveTo(0, eq);
+      c.lineTo(g.w, eq);
+      c.stroke();
+      c.setLineDash([]);
     }
     c.restore();
     // cadre double et lettres du quadrillage
@@ -1136,7 +1172,15 @@ export class CarteGame {
     c.fillStyle = INK;
     c.fillText('N', rx, ry + R + 10 * uh > fy + fh ? ry - R - 8 * uh : ry + R + 9 * uh);
     // l'échelle : une barre dont la longueur en kilomètres est ronde (pas sur le planisphère, où elle varie trop)
-    if (this.scene === 'monde') return;
+    if (this.scene === 'monde') {
+      const [, eq] = toMapXY('monde', 0, 0);
+      c.textAlign = 'left';
+      c.font = `${Math.round(12 * uh)}px ${F_WORD}`;
+      c.fillStyle = RED;
+      c.fillText('équateur', fx + 8, oy + eq * s - 8 * uh);
+      this.composeBase();
+      return;
+    }
     const kmPerPx = g.km / s;
     const want = 110 * uh * kmPerPx;
     const pow = Math.pow(10, Math.floor(Math.log10(want)));
@@ -1158,6 +1202,16 @@ export class CarteGame {
     c.fillStyle = INK;
     c.textAlign = 'left';
     c.fillText(`${nice.toLocaleString('fr-FR')} km`, bx + 2, by - 9 * uh);
+    // les fonds de carte scolaires montrent les outre-mer : ici, on dit clairement qu'ils ne sont pas dessinés
+    if (this.scene === 'france') {
+      const t = 'France métropolitaine';
+      const tw = c.measureText(t).width;
+      const ty = by - 30 * uh;
+      c.fillStyle = PAPER_HI;
+      c.fillRect(bx - 6, ty - 9 * uh, tw + 12, 18 * uh);
+      c.fillStyle = INK;
+      c.fillText(t, bx, ty);
+    }
     this.composeBase();
   }
 
@@ -1176,10 +1230,10 @@ export class CarteGame {
     this.baseCam = { ...this.cacheCam };
   }
 
-  private pattern(c: CanvasRenderingContext2D, kind: 'hatch' | 'dots'): CanvasPattern | null {
+  private pattern(c: CanvasRenderingContext2D, kind: 'peaks' | 'dots'): CanvasPattern | null {
     const key = `${kind}${this.dpr}`;
     let t = this.tiles.get(key);
-    const k = Math.round(7 * this.dpr);
+    const k = Math.round((kind === 'peaks' ? 13 : 7) * this.dpr);
     if (!t) {
       t = document.createElement('canvas');
       this.tiles.set(key, t);
@@ -1196,19 +1250,19 @@ export class CarteGame {
     return p;
   }
 
-  private drawTile(t: HTMLCanvasElement, kind: 'hatch' | 'dots', k: number) {
+  private drawTile(t: HTMLCanvasElement, kind: 'peaks' | 'dots', k: number) {
     t.width = t.height = k;
     const pc = t.getContext('2d') as CanvasRenderingContext2D;
-    if (kind === 'hatch') {
-      pc.strokeStyle = 'rgba(110,72,36,.42)';
-      pc.lineWidth = Math.max(1, this.dpr * 0.9);
+    if (kind === 'peaks') {
+      pc.strokeStyle = 'rgba(110,72,36,.62)';
+      pc.lineWidth = Math.max(1, this.dpr);
+      pc.lineJoin = 'round';
       pc.beginPath();
-      pc.moveTo(0, k);
-      pc.lineTo(k, 0);
-      pc.moveTo(-k / 2, k / 2);
-      pc.lineTo(k / 2, -k / 2);
-      pc.moveTo(k / 2, k * 1.5);
-      pc.lineTo(k * 1.5, k / 2);
+      pc.moveTo(k * 0.12, k * 0.7);
+      pc.lineTo(k * 0.42, k * 0.28);
+      pc.lineTo(k * 0.72, k * 0.7);
+      pc.moveTo(k * 0.42, k * 0.28);
+      pc.lineTo(k * 0.45, k * 0.55);
       pc.stroke();
     } else {
       pc.fillStyle = 'rgba(176,130,50,.5)';
@@ -1329,8 +1383,11 @@ export class CarteGame {
       if (kind === 'a') {
         this.inMap(c, () => {
           if (isWater(o.place.kind) && this.paths) c.clip(this.paths.water, 'evenodd');
-          c.fillStyle = soft(rgb, (ok ? 0.26 : 0.24) * pulse);
+          const water = isWater(o.place.kind);
+          c.fillStyle = soft(rgb, (ok ? 0.26 : water ? 0.34 : 0.24) * pulse);
           c.fill(this.featPath(o.place), 'evenodd');
+          // une mer est faite de plusieurs bassins accolés : les cerner tracerait de fausses frontières en pleine eau
+          if (water) return;
           c.strokeStyle = soft(rgb, 1);
           c.lineWidth = (2.6 * uh) / s;
           c.stroke(this.featPath(o.place));
@@ -1369,7 +1426,7 @@ export class CarteGame {
           c.lineTo(bx, by);
           c.stroke();
           c.setLineDash([]);
-          if (o.km > 0) this.tag(c, `${o.km} km`, (ax + bx) / 2, (ay + by) / 2 - 12 * uh, 16 * uh, o.grade === 'miss' ? RED : INK);
+          if (o.km > 0) this.tag(c, `≈ ${o.km} km`, (ax + bx) / 2, (ay + by) / 2 - 12 * uh, 16 * uh, o.grade === 'miss' ? RED : INK);
         }
       }
     }
@@ -1605,7 +1662,7 @@ export class CarteGame {
       c.fillText(head, W / 2, cy + ch * 0.36);
       c.font = `${Math.round((nar ? 15 : sm ? 13 : 15 * uh) * ws)}px ${F_WORD}`;
       c.fillStyle = INK;
-      const line = o.grade === 'hit' ? o.place.name : o.late || !o.dir ? `${o.place.name} était ici.` : `${o.place.name} : ${o.km} km plus vers ${o.dir}`;
+      const line = o.grade === 'hit' ? o.place.name : o.late || !o.dir ? `${o.place.name} était ici.` : `${o.place.name} : environ ${o.km} km vers ${o.dir}`;
       this.fitText(c, line, W / 2, cy + ch * 0.75, cw - 16);
     } else if (p) {
       c.fillStyle = RED;
@@ -1646,6 +1703,15 @@ export class CarteGame {
       c.fillText(text, cx, y + 1);
       c.globalAlpha = 1;
       return;
+    }
+    // planisphère sur un téléphone tenu droit : la carte est deux fois plus large que haute
+    if (this.mode === 'play' && this.state === 'ask' && this.scene === 'monde' && this.narrow && this.H > this.W * 1.3 && this.hintT <= 6) {
+      const text = 'Astuce : tourne l’écran pour voir le monde en grand';
+      c.font = `700 14px ${F_WORD}`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = inkA(.8);
+      this.fitText(c, text, this.W / 2, Math.min(this.H - 70, this.fy + this.fh + 28), this.W - 24);
     }
     if (this.mode !== 'play' || this.state !== 'ask' || this.zoom > 1.01 || this.hintT > 7 || this.mw > 560 || this.zoomMax <= 1) return;
     const below = this.H - (this.fy + this.fh);

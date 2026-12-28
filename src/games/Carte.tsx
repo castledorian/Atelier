@@ -13,11 +13,12 @@ import { feedBoss } from '../game/boss/state';
 import { CarteGame } from '../game/carte/engine';
 import { SCENES } from '../game/carte/geo';
 import type { SceneId } from '../game/carte/geo';
-import { KIND_LABEL, SCENE_INFO, scenesFor } from '../game/carte/places';
+import { KIND_LABEL, SCENE_INFO, placesFor, scenesFor } from '../game/carte/places';
 import { C_DIFFS, cBoard } from '../game/carte/rules';
 import type { CarteResult } from '../game/carte/rules';
-import { atlasStats, loadAtlas, noteAtlas } from '../game/carte/atlas';
-import { noteCarteReview } from '../game/carte/review';
+import { atlasStats, loadAtlas, noteAtlas, KNOWN_AT } from '../game/carte/atlas';
+import { FACTS } from '../game/carte/facts';
+import { noteCarteReview, reviewIds } from '../game/carte/review';
 import { addCScore, bestC, clearCScores, loadCPrefs, loadCScores, saveCPrefs } from '../game/carte/scores';
 import type { CScore } from '../game/carte/scores';
 import { effectiveGrade, gradeLabel, levelOf } from '../game/grade';
@@ -56,27 +57,57 @@ interface Run {
   fresh: number;
 }
 
-/** « Mon atlas » : lieux repérés et bien connus, par carte, pour la classe de l'élève. */
-function AtlasBlock({ grade }: { grade: Grade }) {
-  const stats = atlasStats(loadAtlas(), grade);
+/** « Mon atlas » : un cahier de géographie par carte (lieux trouvés, à revoir, à découvrir), pour la classe de l'élève. */
+function AtlasBlock({ grade, owner }: { grade: Grade; owner: string | null }) {
+  const atlas = loadAtlas(owner);
+  const stats = atlasStats(atlas, grade);
   return (
     <section className="mt-3" aria-labelledby="atlas-t">
       <h3 id="atlas-t" className="gm-legende">
         Mon atlas
       </h3>
-      <ul className="mt-1 grid gap-2">
-        {stats.map((s) => (
-          <li key={s.scene}>
-            <p className="text-[15px] leading-snug">
-              <strong>{SCENE_INFO[s.scene].label}</strong>&nbsp;: {s.seen} lieu{s.seen > 1 ? 'x' : ''} repéré{s.seen > 1 ? 's' : ''} sur {s.total}
-              {s.known > 0 ? `, dont ${s.known} bien connu${s.known > 1 ? 's' : ''}` : ''}
-            </p>
-            <div className="atlas-bar" role="img" aria-label={`${s.seen} sur ${s.total}`}>
-              <span className="atlas-bar__seen" style={{ width: `${s.total ? (100 * s.seen) / s.total : 0}%` }} />
-              <span className="atlas-bar__known" style={{ width: `${s.total ? (100 * s.known) / s.total : 0}%` }} />
-            </div>
-          </li>
-        ))}
+      <ul className="mt-1 grid gap-3">
+        {stats.map((s) => {
+          const places = placesFor(s.scene, grade);
+          const due = new Set(reviewIds(s.scene, owner));
+          const review = places.filter((p) => due.has(p.id));
+          const found = places.filter((p) => (atlas[p.id] ?? 0) > 0 && !due.has(p.id));
+          const page = (title: string, list: typeof places) =>
+            list.length > 0 && (
+              <>
+                <h4 className="subhead mt-2">{title}</h4>
+                <ul className="atlas-fiches">
+                  {list.map((p) => (
+                    <li key={p.id}>
+                      <strong>{p.name}</strong>
+                      {(atlas[p.id] ?? 0) >= KNOWN_AT && !due.has(p.id) ? <span className="atlas-sceau">bien connu</span> : null}
+                      <br />
+                      <span className="text-ink/75">{FACTS[p.id]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            );
+          return (
+            <li key={s.scene}>
+              <p className="text-[15px] leading-snug">
+                <strong>{SCENE_INFO[s.scene].label}</strong>&nbsp;: {s.seen} lieu{s.seen > 1 ? 'x' : ''} repéré{s.seen > 1 ? 's' : ''} sur {s.total}
+                {s.known > 0 ? `, dont ${s.known} bien connu${s.known > 1 ? 's' : ''}` : ''}
+              </p>
+              <div className="atlas-bar" role="img" aria-label={`${s.seen} sur ${s.total}`}>
+                <span className="atlas-bar__seen" style={{ width: `${s.total ? (100 * s.seen) / s.total : 0}%` }} />
+                <span className="atlas-bar__known" style={{ width: `${s.total ? (100 * s.known) / s.total : 0}%` }} />
+              </div>
+              {(review.length > 0 || found.length > 0) && (
+                <details className="atlas-page">
+                  <summary>Ouvrir la page « {SCENE_INFO[s.scene].label} »</summary>
+                  {page('À revoir', review)}
+                  {page('Trouvés', found)}
+                </details>
+              )}
+            </li>
+          );
+        })}
       </ul>
       <p className="at-aide gm-aide">Un lieu est repéré dès que tu le trouves, et bien connu après trois parties. Rien ne se perd.</p>
     </section>
@@ -134,6 +165,8 @@ export default function Carte({ account, onHome }: Props) {
   const [diff, setDiff] = useState<Diff>(prefs.diff);
   const [run, setRun] = useState<Run | null>(null);
   const [say, setSay] = useState('');
+  const [fiche, setFiche] = useState<{ id: string; top: boolean } | null>(null);
+  const owner = account?.student.id ?? null;
   const [tab, setTab] = useState<'bilan' | 'classement'>('bilan');
   const [, setTick] = useState(0);
   const rows = useFitRows(430, 30, 3, 8);
@@ -163,8 +196,8 @@ export default function Carte({ account, onHome }: Props) {
     const before = loadCScores(board);
     const record = r.score > 0 && (before.length === 0 || r.score > before[0].score);
     const rank = r.score > 0 ? addCScore(board, { id, name, score: r.score, waves: r.waves, date: Date.now() }).rank : -1;
-    noteCarteReview(r.missedIds, r.foundIds);
-    const fresh = noteAtlas(r.foundIds);
+    noteCarteReview(r.missedIds, r.foundIds, acct?.student.id ?? null);
+    const fresh = noteAtlas(r.foundIds, acct?.student.id ?? null);
     if (r.correct + r.wrong > 0) {
       addLog('carte', { t: Date.now(), ok: r.correct, err: r.wrong, score: r.score, board });
       feedBoss(r.correct, r.wrong);
@@ -180,7 +213,7 @@ export default function Carte({ account, onHome }: Props) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const game = new CarteGame(canvas, sfx, { onOver: (r) => onOver.current(r), onAnnounce: setSay });
+    const game = new CarteGame(canvas, sfx, { onOver: (r) => onOver.current(r), onAnnounce: setSay, onReveal: setFiche });
     gameRef.current = game;
     game.startDemo(live.current.scene, grade);
     try {
@@ -223,7 +256,7 @@ export default function Carte({ account, onHome }: Props) {
       saveCPrefs(s, d);
       setScene(s);
       setDiff(d);
-      gameRef.current?.start(s, grade, d);
+      gameRef.current?.start(s, grade, d, accountRef.current?.student.id ?? null);
       setRun(null);
       setSay('');
       setPhase('play');
@@ -258,7 +291,7 @@ export default function Carte({ account, onHome }: Props) {
       if (!game || e.ctrlKey || e.metaKey || e.altKey) return;
       const p = live.current.phase;
       const target = e.target as HTMLElement | null;
-      const interactive = !!target?.closest?.('button, input, a, select, textarea');
+      const interactive = !!target?.closest?.('button, input, a, select, textarea, summary');
       if (p === 'play') {
         if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
           e.preventDefault();
@@ -392,7 +425,7 @@ export default function Carte({ account, onHome }: Props) {
       ) : view === 'progress' ? (
         <>
           <GameProgress game="carte" />
-          <AtlasBlock grade={grade} />
+          <AtlasBlock grade={grade} owner={owner} />
         </>
       ) : (
         <SettingsRow settings={settings} onChange={change} shake askName={!account} />
@@ -538,6 +571,12 @@ export default function Carte({ account, onHome }: Props) {
             onPointerCancel={() => gameRef.current?.pointerCancel()}
             onContextMenu={(e) => e.preventDefault()}
           />
+          {phase === 'play' && fiche && FACTS[fiche.id] && (
+            <div className={`carte-fiche${fiche.top ? ' carte-fiche--haut' : ''}`} aria-live="polite">
+              <p>{FACTS[fiche.id]}</p>
+              <span>Touche la carte pour continuer</span>
+            </div>
+          )}
           {phase === 'play' && (
             <>
               <button type="button" className="pause-btn" tabIndex={-1} aria-label="Pause" onClick={pause}>
