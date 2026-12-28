@@ -2,6 +2,7 @@ import type { Grade } from '../grade';
 import { ANSWER_POINTS, PAGE_BONUS, answerPoints, multFor, streakAfterLoss } from '../scoring';
 import type { Diff } from '../scoring';
 import { FEATS, SCENES } from './geo';
+import { greatCircleKm, heading, roundKm, toLonLat } from './geodesy';
 import type { SceneId } from './geo';
 import { isWater, placesFor } from './places';
 import type { Kind, Tiered } from './places';
@@ -246,12 +247,29 @@ function computeLabel(p: Pick<Tiered, 'scene' | 'feats'>): [number, number] {
   return best;
 }
 
-const DIRS = ['l’est', 'le sud-est', 'le sud', 'le sud-ouest', 'l’ouest', 'le nord-ouest', 'le nord', 'le nord-est'];
-/** Direction à prendre pour aller de (x, y) vers (tx, ty) : « le nord-est »… (y vers le bas, comme à l'écran). */
-export function direction(x: number, y: number, tx: number, ty: number): string {
-  const a = Math.atan2(ty - y, tx - x);
-  const i = ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
-  return DIRS[i];
+/**
+ * Ce qu'on annonce à l'élève : le chemin réel (à vol d'oiseau) de son appui au lieu le plus proche, et la direction.
+ * Cela ne change ni la note ni les points (jugés sur la carte, voir `judge`).
+ */
+export function realGap(p: Pick<Tiered, 'scene' | 'feats' | 'kind'>, x: number, y: number, near: { x: number; y: number }): { km: number; dir: string; wraps: boolean } {
+  const from = toLonLat(p.scene, x, y);
+  let to = toLonLat(p.scene, near.x, near.y);
+  let km = greatCircleKm(from, to);
+  // sur le planisphère, le point le plus proche « à la règle » n'est pas toujours le plus proche sur le globe
+  if (p.scene === 'monde') {
+    for (const r of placeRings(p).rings) {
+      for (let i = 0; i < r.pts.length; i += 2) {
+        const c = toLonLat(p.scene, r.pts[i], r.pts[i + 1]);
+        const d = greatCircleKm(from, c);
+        if (d < km) {
+          km = d;
+          to = c;
+        }
+      }
+    }
+  }
+  const h = heading(from, to);
+  return { km: roundKm(km), dir: h.text, wraps: h.wraps };
 }
 
 // ───────────── Réglages ─────────────
@@ -326,10 +344,12 @@ export interface Outcome extends Judge {
   seconds: number;
   /** le temps était écoulé */
   late: boolean;
-  /** kilomètres entre l'appui et le lieu (arrondis) */
+  /** kilomètres réels entre l'appui et le lieu (arrondis) */
   km: number;
   /** direction pour aller de l'appui au lieu */
   dir: string;
+  /** le plus court chemin passe par le bord du planisphère */
+  wraps: boolean;
   /** fin de la carte : bonus éventuel */
   waveDone: boolean;
   bonus: number;
@@ -478,8 +498,10 @@ export class CarteRun {
     const late = x === null || y === null || this.late(now);
     const lp = labelPoint(p);
     const j: Judge = late || x === null || y === null ? { grade: 'miss', acc: 0, d: Infinity, nx: lp[0], ny: lp[1] } : judge(p, x, y, this.diff, unitsPerPx);
-    const km = Number.isFinite(j.d) ? Math.round((j.d * SCENES[this.scene].km) / 10) * 10 : 0;
-    const dir = x === null || y === null ? '' : direction(x, y, j.nx, j.ny);
+    const gap = !late && x !== null && y !== null && j.d > 0 ? realGap(p, x, y, { x: j.nx, y: j.ny }) : null;
+    const km = gap?.km ?? 0;
+    const dir = gap?.dir ?? '';
+    const wraps = gap?.wraps ?? false;
     let points = 0;
     if (j.grade !== 'miss') {
       const window = this.limit ?? BONUS_WINDOW;
@@ -512,7 +534,7 @@ export class CarteRun {
         this.score += bonus;
       }
     }
-    return { ...j, place: p, points, seconds, late, km, dir, waveDone, bonus, over: this.over };
+    return { ...j, place: p, points, seconds, late, km, dir, wraps, waveDone, bonus, over: this.over };
   }
 
   result(now: number): CarteResult {

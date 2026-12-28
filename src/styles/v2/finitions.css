@@ -409,3 +409,59 @@ html[data-motion='off'] .mg-tile:hover { transform: none; }
 html[data-motion='off'] .rb-board[data-won] .rb-trail {
   animation: none;
 }
+
+/* Le cartographe : la fiche du repère à la correction (elle laisse passer l'appui vers la carte) */
+.carte-fiche {
+  position: absolute;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%) rotate(-0.4deg);
+  width: min(94%, 480px);
+  padding: 10px 16px;
+  text-align: center;
+  pointer-events: none;
+  background: var(--color-paper-hi);
+  color: var(--color-ink);
+  border: 2px solid currentColor;
+  border-radius: var(--rayon-m);
+  box-shadow: 0 4px 0 rgb(8 18 38 / 0.16);
+}
+.carte-fiche--haut {
+  top: 128px;
+  bottom: auto;
+}
+.carte-fiche p {
+  font-size: var(--texte-article);
+  line-height: 1.35;
+}
+.carte-fiche span {
+  font-size: var(--texte-mention);
+  opacity: 0.75;
+}
+
+/* Mon atlas : les pages du cahier de géographie */
+.atlas-page summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.atlas-fiches {
+  display: grid;
+  gap: 8px;
+  font-size: var(--texte-standard);
+  line-height: 1.35;
+}
+.atlas-fiches li {
+  border-bottom: 1px dashed currentColor;
+  padding-bottom: 6px;
+}
+.atlas-sceau {
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--rayon-xs);
+  font-size: var(--texte-mention);
+}

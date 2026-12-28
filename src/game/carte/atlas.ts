@@ -9,6 +9,8 @@ import { placesFor, scenesFor } from './places';
  */
 
 const KEY = 'atelier.carte.atlas.v1';
+/** Sur un poste partagé, chaque élève connecté a son propre atlas ; sans compte, l'atlas est celui de l'appareil. */
+export const atlasKey = (owner: string | null = null) => (owner ? `${KEY}.${owner}` : KEY);
 export const KNOWN_AT = 3;
 
 export type Atlas = Record<string, number>;
@@ -57,19 +59,19 @@ export function atlasStat(store: Atlas, scene: SceneId, grade: Grade): AtlasStat
 
 export const atlasStats = (store: Atlas, grade: Grade): AtlasStat[] => scenesFor(grade).map((s) => atlasStat(store, s, grade));
 
-export function loadAtlas(): Atlas {
+export function loadAtlas(owner: string | null = null): Atlas {
   try {
-    return cleanAtlas(JSON.parse(localStorage.getItem(KEY) ?? 'null'));
+    return cleanAtlas(JSON.parse(localStorage.getItem(atlasKey(owner)) ?? 'null'));
   } catch {
     return {};
   }
 }
 
 /** Enregistre une partie ; renvoie le nombre de lieux nouveaux. */
-export function noteAtlas(found: readonly string[]): number {
-  const { store, fresh } = atlasAfter(loadAtlas(), found);
+export function noteAtlas(found: readonly string[], owner: string | null = null): number {
+  const { store, fresh } = atlasAfter(loadAtlas(owner), found);
   try {
-    localStorage.setItem(KEY, JSON.stringify(store));
+    localStorage.setItem(atlasKey(owner), JSON.stringify(store));
   } catch {
     /* stockage refusé : on joue quand même */
   }

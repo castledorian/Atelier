@@ -1,4 +1,6 @@
 import { test } from 'node:test';
+import { loadAtlas, noteAtlas } from '../src/game/carte/atlas';
+import { noteCarteReview, reviewIds } from '../src/game/carte/review';
 import assert from 'node:assert/strict';
 import { atlasAfter, atlasStat, cleanAtlas, KNOWN_AT } from '../src/game/carte/atlas';
 import { placesFor } from '../src/game/carte/places';
@@ -25,4 +27,26 @@ test('atlas : les comptes sont bornés aux lieux de la classe, et les données d
   assert.equal(atlasStat(full, 'france', 'cp').total, placesFor('france', 'cp').length);
   assert.deepEqual(cleanAtlas({ 'france:x': 9, bad: 2, 'a:b': -1, 'a:c': 'x' }), { 'france:x': KNOWN_AT });
   assert.deepEqual(cleanAtlas([1, 2]), {});
+});
+
+test('poste partagé : chaque élève connecté a son atlas et sa liste à revoir', () => {
+  const mem = new Map<string, string>();
+  const prev = (globalThis as { localStorage?: unknown }).localStorage;
+  (globalThis as { localStorage?: unknown }).localStorage = {
+    getItem: (k: string) => mem.get(k) ?? null,
+    setItem: (k: string, v: string) => void mem.set(k, v),
+    removeItem: (k: string) => void mem.delete(k),
+  };
+  try {
+    noteAtlas(['france:paris'], 'eleve-a');
+    noteCarteReview(['france:lyon'], [], 'eleve-a');
+    assert.deepEqual(loadAtlas('eleve-a'), { 'france:paris': 1 });
+    assert.deepEqual(loadAtlas('eleve-b'), {});
+    assert.deepEqual(loadAtlas(), {});
+    assert.deepEqual(reviewIds('france', 'eleve-a'), ['france:lyon']);
+    assert.deepEqual(reviewIds('france', 'eleve-b'), []);
+    assert.deepEqual(reviewIds('france'), []);
+  } finally {
+    (globalThis as { localStorage?: unknown }).localStorage = prev;
+  }
 });

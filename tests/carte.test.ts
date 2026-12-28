@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import { FEATS, SCENES } from '../src/game/carte/geo';
 import type { SceneId } from '../src/game/carte/geo';
 import { allPlaces, placesFor, scenesFor } from '../src/game/carte/places';
-import { C_TUNE, CarteRun, direction, distanceTo, inside, judge, labelPoint, landRings, nearestOn, parsePath, placeRings } from '../src/game/carte/rules';
+import { C_TUNE, CarteRun, distanceTo, inside, judge, labelPoint, landRings, nearestOn, parsePath, placeRings } from '../src/game/carte/rules';
+import { heading } from '../src/game/carte/geodesy';
 import { GRADES } from '../src/game/grade';
 import type { Diff } from '../src/game/scoring';
 import { seeded } from './helpers';
@@ -121,9 +122,9 @@ test('La cible n’est jamais minuscule à l’écran : au moins 13 pixels pour 
 });
 
 test('Directions : nord en haut, est à droite', () => {
-  assert.equal(direction(0, 0, 10, 0), 'l’est');
-  assert.equal(direction(0, 0, 0, -10), 'le nord');
-  assert.equal(direction(0, 0, -10, 10), 'le sud-ouest');
+  assert.equal(heading([0, 0], [10, 0]).text, 'l’est');
+  assert.equal(heading([0, 0], [0, 10]).text, 'le nord');
+  assert.equal(heading([0, 0], [-10, -10]).text, 'le sud-ouest');
 });
 
 // ───────────── Contenus ─────────────
